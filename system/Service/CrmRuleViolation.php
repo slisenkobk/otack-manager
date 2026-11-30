@@ -14,6 +14,8 @@ namespace App\Service;
  *                       moved to another phase
  *   stage_not_empty   — stage delete without a target stage for its cards
  *   invalid_stage     — unknown stage / target equals the deleted stage
+ *   forbidden         — the acting user may not do this (finance data for a
+ *                       non-admin, reminder outside one's projects) → 403
  */
 final class CrmRuleViolation extends \DomainException
 {

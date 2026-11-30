@@ -318,7 +318,9 @@ final class ProjectController extends BaseController {
         try {
             $this->lifecycle->deleteProject($id);
         } catch (\App\Service\CrmRuleViolation $e) {
-            Response::json(['error' => t('crm.error.delete_paid_payments'), 'code' => $e->reason], 409); return;
+            // Only finance roles learn why (D9): payments are admin-only data.
+            $msg = \App\Service\RolePolicy::canSeeCrmFinance($this->user) ? t('crm.error.delete_paid_payments') : t('crm.error.delete_refused');
+            Response::json(['error' => $msg, 'code' => $e->reason], 409); return;
         }
         $this->domainEvents->projectDeleted($this->user, $project);
         Response::json(['ok' => true]);

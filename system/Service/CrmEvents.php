@@ -12,8 +12,9 @@ use App\Repository\ProjectCrmRepository;
  * Activity only — no EventBus/Telegram events for these.
  *
  * Money (D9): events carrying amounts are named `crm.finance.*`;
- * ActivityLogRepository::recentForUser hides that prefix from non-admins,
- * and summaries never contain amounts (those live in meta only).
+ * ActivityLogRepository::recentForUser hides that prefix from non-admins and
+ * every crm.* row from users without CRM access (D2); summaries never
+ * contain amounts (those live in meta only).
  */
 final class CrmEvents
 {

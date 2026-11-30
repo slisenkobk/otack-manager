@@ -542,6 +542,7 @@ return [
     'activity.crm.finance.payment_unpaid' => 'marked a payment as unpaid',
     'activity.crm.finance.payment_deleted' => 'deleted a payment',
     'crm.error.delete_paid_payments' => 'This client project has received payments and can\'t be deleted. Archive it instead.',
+    'crm.error.delete_refused' => 'This project can\'t be deleted. Archive it instead.',
     'activity.task.deleted'       => 'deleted task',
     'activity.task.linked'        => 'linked tasks',
     'activity.task.unlinked'      => 'unlinked tasks',

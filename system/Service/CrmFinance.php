@@ -12,9 +12,16 @@ namespace App\Service;
  * units, one entry per currency, never converted or mixed (D1). Maps are
  * key-sorted so output is stable.
  *
- * Input rows:
- *   project: project_id, phase (stage phase), amount_minor, currency
- *   payment: project_id, amount_minor, planned_date ?string, paid_date ?string
+ * Input rows (the canonical keys of ProjectCrmRepository / CrmPaymentRepository):
+ *   project: project_id, phase (stage phase), amount_minor, currency,
+ *            project_status? ('archived' rows stay out of the pipeline tiles)
+ *   payment: project_id, amount_minor, planned_date ?string, paid_date ?string,
+ *            currency?, phase? (CrmPaymentRepository::listAllForFinance carries
+ *            both; without them the project row supplies them)
+ *
+ * Feed it ProjectCrmRepository::listForFinance() + CrmPaymentRepository::
+ * listAllForFinance(): both include archived projects, so money received on
+ * a project archived instead of deleted (D8) stays in the totals.
  */
 final class CrmFinance
 {
@@ -65,6 +72,7 @@ final class CrmFinance
         $byId = [];
         foreach ($projects as $p) {
             $byId[(int)$p['project_id']] = $p;
+            if (($p['project_status'] ?? '') === 'archived') continue;
             $cur = (string)$p['currency'];
             $amount = (int)$p['amount_minor'];
             switch ((string)$p['phase']) {
@@ -76,9 +84,10 @@ final class CrmFinance
 
         $b = self::monthBounds($today);
         foreach ($payments as $pay) {
-            $p = $byId[(int)$pay['project_id']] ?? null;
-            if (!$p) continue;
-            $cur = (string)$p['currency'];
+            $p = $byId[(int)$pay['project_id']] ?? [];
+            $cur = (string)($pay['currency'] ?? $p['currency'] ?? '');
+            $phase = (string)($pay['phase'] ?? $p['phase'] ?? '');
+            if ($cur === '') continue; // no currency known — can't be totalled
             $amount = (int)$pay['amount_minor'];
             $paid = (string)($pay['paid_date'] ?? '');
             if ($paid !== '') {
@@ -86,7 +95,7 @@ final class CrmFinance
                 continue;
             }
             $planned = (string)($pay['planned_date'] ?? '');
-            if ($planned === '' || !in_array((string)$p['phase'], self::BILLABLE, true)) continue;
+            if ($planned === '' || !in_array($phase, self::BILLABLE, true)) continue;
             if ($planned < $today) {
                 self::add($out['overdue'], $cur, $amount);
             } elseif ($planned <= $b['month_end']) {
@@ -114,7 +123,7 @@ final class CrmFinance
     {
         $out = [];
         foreach ($projects as $p) {
-            if (!$includeParked && in_array((string)($p['phase'] ?? ''), ['lost', 'on_hold'], true)) continue;
+            if (!$includeParked && in_array((string)$p['phase'], ['lost', 'on_hold'], true)) continue;
             self::add($out, (string)$p['currency'], (int)$p['amount_minor']);
         }
         ksort($out);

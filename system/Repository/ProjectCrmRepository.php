@@ -27,7 +27,7 @@ final class ProjectCrmRepository
 
     private const SELECT =
         'SELECT pc.*, p.name AS project_name, p.status AS project_status, p.color AS project_color,
-                s.name AS stage_name, s.phase AS stage_phase, s.color AS stage_color, s.position AS stage_order,
+                s.name AS stage_name, s.phase AS phase, s.color AS stage_color, s.position AS stage_order,
                 c.name AS client_name, ct.name AS contact_name, ty.name AS type_name, u.name AS owner_name
          FROM project_crm pc
          INNER JOIN projects p ON p.id = pc.project_id
@@ -46,8 +46,13 @@ final class ProjectCrmRepository
         return (bool)$st->fetchColumn();
     }
 
-    /** @return array<string,mixed>|null raw row, unscoped, money included — internal use */
-    public function find(int $projectId): ?array
+    /**
+     * INTERNAL: the raw project_crm row — unscoped, money included. Never
+     * hand it to a view or JSON; use findForViewer() for anything a user sees.
+     *
+     * @return array<string,mixed>|null
+     */
+    public function findRaw(int $projectId): ?array
     {
         $st = $this->pdo->prepare('SELECT * FROM project_crm WHERE project_id = ?');
         $st->execute([$projectId]);
@@ -88,21 +93,46 @@ final class ProjectCrmRepository
     }
 
     /**
+     * Money view of every client project, archived ones included — archiving
+     * instead of deleting (D8) must keep the money in the reports. Rows are
+     * shaped for CrmFinance: project_id, phase, amount_minor, currency.
+     * Admin only (D9).
+     *
+     * @return list<array<string,mixed>>
+     * @throws CrmRuleViolation forbidden — $viewer can't see finances
+     */
+    public function listForFinance(array $viewer): array
+    {
+        if (!RolePolicy::canSeeCrmFinance($viewer)) throw new CrmRuleViolation('forbidden');
+        return $this->pdo->query(
+            'SELECT pc.project_id, s.phase, pc.amount_minor, pc.currency, p.status AS project_status
+             FROM project_crm pc
+             INNER JOIN projects p ON p.id = pc.project_id
+             INNER JOIN crm_stages s ON s.id = pc.stage_id
+             ORDER BY pc.project_id ASC'
+        )->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Put an existing project into the pipeline (D3). Lands at the end of
      * $stageId, or of the default (first lead) stage. Writes the entry row of
      * the stage history (from_stage_id NULL). Returns false when the project
      * already is a client project (nothing written).
      *
-     * @param array<string,mixed> $fields same keys as update(); money is
-     *        written as given — callers strip it for non-finance actors
+     * @param array<string,mixed> $fields same keys and rules as update();
+     *        money is dropped when $actor can't see finances
      */
-    public function enroll(int $projectId, array $fields, ?int $stageId, ?int $actorId): bool
+    public function enroll(int $projectId, array $fields, ?int $stageId, array $actor): bool
     {
         if ($this->isClientProject($projectId)) return false;
+        $actorId = (int)($actor['id'] ?? 0) ?: null;
+        if (!RolePolicy::canSeeCrmFinance($actor)) {
+            $fields = array_diff_key($fields, array_flip(self::FINANCE_FIELDS));
+        }
         $stages = new CrmStageRepository($this->pdo);
         $stage = $stageId !== null ? $stages->findById($stageId) : $stages->defaultStage();
         if (!$stage) throw new CrmRuleViolation('invalid_stage');
-        $row = $this->cleanFields($fields, null);
+        $row = $this->cleanFields($projectId, $fields, null, $actor);
         $now = iso_now_utc();
         $row += [
             'project_id' => $projectId, 'stage_id' => (int)$stage['id'],
@@ -130,12 +160,12 @@ final class ProjectCrmRepository
      */
     public function update(int $projectId, array $fields, array $viewer): array
     {
-        $current = $this->find($projectId);
+        $current = $this->findRaw($projectId);
         if (!$current) return [];
         if (!RolePolicy::canSeeCrmFinance($viewer)) {
             $fields = array_diff_key($fields, array_flip(self::FINANCE_FIELDS));
         }
-        $row = $this->cleanFields($fields, $current);
+        $row = $this->cleanFields($projectId, $fields, $current, $viewer);
         $changes = [];
         foreach ($row as $k => $v) {
             $old = $current[$k];
@@ -163,7 +193,7 @@ final class ProjectCrmRepository
      */
     public function moveToStage(int $projectId, int $stageId, ?float $position, ?int $actorId): ?array
     {
-        $current = $this->find($projectId);
+        $current = $this->findRaw($projectId);
         if (!$current) return null;
         $stages = new CrmStageRepository($this->pdo);
         $to = $stages->findById($stageId);
@@ -199,17 +229,33 @@ final class ProjectCrmRepository
     }
 
     /**
-     * Whitelist + normalise fields. A contact must belong to the project's
-     * client: an explicitly given foreign contact is rejected, a stale one
-     * (client changed) is cleared.
+     * Whitelist + normalise + validate fields; anything invalid throws
+     * InvalidArgumentException (callers answer 422), nothing is written.
+     *   • ids: null/''/0 clear the field, anything else must be a positive
+     *     integer of an existing row;
+     *   • client_id must be visible to $viewer (CrmClientRepository scope),
+     *     so a manager can't attach — and then read — someone else's client;
+     *   • owner_id must be an admin or a member of the project;
+     *   • a contact must belong to the project's client: an explicitly given
+     *     foreign contact is rejected, a stale one (client changed) cleared.
      *
      * @return array<string,mixed>
      */
-    private function cleanFields(array $fields, ?array $current): array
+    private function cleanFields(int $projectId, array $fields, ?array $current, array $viewer): array
     {
         $row = [];
         foreach (self::ID_FIELDS as $k) {
-            if (array_key_exists($k, $fields)) $row[$k] = (int)$fields[$k] > 0 ? (int)$fields[$k] : null;
+            if (array_key_exists($k, $fields)) $row[$k] = self::parseId($k, $fields[$k]);
+        }
+        if (($row['client_id'] ?? null) !== null
+            && !(new CrmClientRepository($this->pdo))->findForViewer($row['client_id'], $viewer)) {
+            throw new \InvalidArgumentException('Unknown client');
+        }
+        if (($row['type_id'] ?? null) !== null && !(new CrmProjectTypeRepository($this->pdo))->findById($row['type_id'])) {
+            throw new \InvalidArgumentException('Unknown project type');
+        }
+        if (($row['owner_id'] ?? null) !== null && !$this->canOwn($projectId, $row['owner_id'])) {
+            throw new \InvalidArgumentException('Owner must be an admin or a member of the project');
         }
         if (array_key_exists('amount_minor', $fields)) {
             $amount = filter_var($fields['amount_minor'], FILTER_VALIDATE_INT);
@@ -244,6 +290,25 @@ final class ProjectCrmRepository
             }
         }
         return $row;
+    }
+
+    /** null / '' / 0 → null; a positive integer (int or digit string) → int; else invalid. */
+    private static function parseId(string $field, mixed $v): ?int
+    {
+        if ($v === null || $v === '' || $v === 0 || $v === '0') return null;
+        $id = filter_var($v, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false || is_bool($v) || is_float($v)) throw new \InvalidArgumentException("$field must be an id");
+        return $id;
+    }
+
+    private function canOwn(int $projectId, int $userId): bool
+    {
+        $st = $this->pdo->prepare(
+            "SELECT 1 FROM users u WHERE u.id = ? AND (u.role = 'admin'
+                OR EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = ? AND pm.user_id = u.id))"
+        );
+        $st->execute([$userId, $projectId]);
+        return (bool)$st->fetchColumn();
     }
 
     public static function isDate(string $d): bool

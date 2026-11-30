@@ -533,6 +533,7 @@ return [
     'activity.crm.finance.payment_unpaid' => 'зняв(-ла) позначку оплати платежу',
     'activity.crm.finance.payment_deleted' => 'видалив(-ла) платіж',
     'crm.error.delete_paid_payments' => 'Цей клієнтський проєкт має отримані оплати, тому його не можна видалити. Заархівуйте його.',
+    'crm.error.delete_refused' => 'Цей проєкт не можна видалити. Заархівуйте його.',
     'activity.task.deleted'       => 'видалив(-ла) завдання',
     'activity.task.linked'        => 'пов’язав(-ла) завдання',
     'activity.task.unlinked'      => 'видалив(-ла) зв’язок завдань',

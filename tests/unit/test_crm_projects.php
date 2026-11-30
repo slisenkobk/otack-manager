@@ -18,10 +18,10 @@ it('crm project: enroll once, defaults, field validation, contact must belong to
         $pid = _crm_project($s, 'Site', null, ['client_id' => $client, 'contact_id' => $c1, 'amount_minor' => 150000,
             'currency' => 'eur', 'deadline' => '2026-12-24', 'url_live' => 'https://acme.test']);
         assert_true($s['crm']->isClientProject($pid));
-        assert_true(!$s['crm']->enroll($pid, [], null, null), 'second enroll is a no-op');
+        assert_true(!$s['crm']->enroll($pid, [], null, $s['admin']), 'second enroll is a no-op');
         $row = $s['crm']->findForViewer($pid, $s['admin']);
         assert_eq(['Acme', 'Ann', 150000, 'EUR', '2026-12-24', 'Site', 'lead'],
-            [$row['client_name'], $row['contact_name'], (int)$row['amount_minor'], $row['currency'], $row['deadline'], $row['project_name'], $row['stage_phase']]);
+            [$row['client_name'], $row['contact_name'], (int)$row['amount_minor'], $row['currency'], $row['deadline'], $row['project_name'], $row['phase']]);
 
         foreach ([['currency' => 'GBP'], ['amount_minor' => -1], ['amount_minor' => '1.5'], ['deadline' => '2026-02-30'],
                   ['url_brief' => 'javascript:alert(1)'], ['contact_id' => $c2]] as $bad) {
@@ -58,7 +58,7 @@ it('crm project: D9 — manager sees only member projects, never money; employee
         // Manager edits: money silently dropped, the rest applied.
         $changes = $s['crm']->update($mine, ['amount_minor' => 1, 'currency' => 'EUR', 'deadline' => '2027-01-10'], $s['manager']);
         assert_eq(['deadline'], array_keys($changes));
-        $raw = $s['crm']->find($mine);
+        $raw = $s['crm']->findRaw($mine);
         assert_eq([5000, 'USD'], [(int)$raw['amount_minor'], $raw['currency']]);
 
         // Archived projects leave the board unless asked for.
@@ -75,14 +75,14 @@ it('crm project: "new project" makes the creator owner, seeds columns, lands on 
         $m = $s['services']['members'];
         assert_true($m->isOwner($pid, (int)$s['manager']['id']), 'creator is owner (A11)');
         assert_eq(4, count($s['services']['columns']->listForProject($pid)));
-        $raw = $s['crm']->find($pid);
+        $raw = $s['crm']->findRaw($pid);
         assert_eq([(int)_crm_stage($s, 'lead')['id'], 0, (int)$s['manager']['id'], '2027-02-01'],
             [(int)$raw['stage_id'], (int)$raw['amount_minor'], (int)$raw['owner_id'], $raw['deadline']], 'manager money dropped');
         assert_eq(1, count($s['history']->listForProject($pid)));
 
         $won = _crm_stage($s, 'won');
         $pid2 = $s['crm_projects']->createClientProject($s['admin'], 'Won Y', ['amount_minor' => 999], (int)$won['id']);
-        assert_eq([999, (int)$won['id']], [(int)$s['crm']->find($pid2)['amount_minor'], (int)$s['crm']->find($pid2)['stage_id']]);
+        assert_eq([999, (int)$won['id']], [(int)$s['crm']->findRaw($pid2)['amount_minor'], (int)$s['crm']->findRaw($pid2)['stage_id']]);
 
         $before = (int)$s['pdo']->query('SELECT COUNT(*) FROM projects')->fetchColumn();
         try { $s['crm_projects']->createClientProject($s['admin'], 'Bad', ['currency' => 'XYZ']); throw new RuntimeException('no throw'); }
@@ -125,7 +125,7 @@ it('crm clients: scope by role, search (Unicode, case-insensitive), contacts pri
         assert_eq('VIP', $s['clients']->findById($zolw)['notes']);
         $s['clients']->delete($zolw);
         assert_eq([], $s['contacts']->listForClient($zolw), 'contacts cascade');
-        $raw = $s['crm']->find($pid);
+        $raw = $s['crm']->findRaw($pid);
         assert_eq([null, null], [$raw['client_id'], $raw['contact_id']], 'project keeps running without client');
     } finally { _de_cleanup($s); }
 });
@@ -134,23 +134,23 @@ it('crm payments: CRUD, setPaid, hasPaid, finance listing carries currency + pha
     $s = _crm_setup();
     try {
         $pid = _crm_project($s, 'Pay', (int)_crm_stage($s, 'active')['id'], ['currency' => 'EUR', 'amount_minor' => 1000]);
-        $p1 = $s['payments']->create($pid, ['label' => 'Prepayment', 'amount_minor' => 300, 'planned_date' => '2026-12-01'], (int)$s['admin']['id']);
-        $p2 = $s['payments']->create($pid, ['label' => 'Final', 'amount_minor' => 700], (int)$s['admin']['id']);
-        assert_eq([$p1, $p2], array_map('intval', array_column($s['payments']->listForProject($pid), 'id')), 'undated last');
+        $p1 = $s['payments']->create($s['admin'], $pid, ['label' => 'Prepayment', 'amount_minor' => 300, 'planned_date' => '2026-12-01']);
+        $p2 = $s['payments']->create($s['admin'], $pid, ['label' => 'Final', 'amount_minor' => 700]);
+        assert_eq([$p1, $p2], array_map('intval', array_column($s['payments']->listForProject($s['admin'], $pid), 'id')), 'undated last');
         assert_true(!$s['payments']->hasPaid($pid));
-        $s['payments']->setPaid($p1, '2026-11-30');
+        $s['payments']->setPaid($s['admin'], $p1, '2026-11-30');
         assert_true($s['payments']->hasPaid($pid));
-        $fin = $s['payments']->listAllForFinance();
+        $fin = $s['payments']->listAllForFinance($s['admin']);
         assert_eq(['EUR', 'active'], [$fin[0]['currency'], $fin[0]['phase']]);
-        $s['payments']->setPaid($p1, null);
+        $s['payments']->setPaid($s['admin'], $p1, null);
         assert_true(!$s['payments']->hasPaid($pid));
-        try { $s['payments']->update($p2, ['paid_date' => '30.11.2026']); throw new RuntimeException('no throw'); }
+        try { $s['payments']->update($s['admin'], $p2, ['paid_date' => '30.11.2026']); throw new RuntimeException('no throw'); }
         catch (InvalidArgumentException $e) { /* expected */ }
-        $s['payments']->update($p2, ['label' => 'Rest', 'amount_minor' => 650, 'note' => '']);
-        $row = $s['payments']->findById($p2);
+        $s['payments']->update($s['admin'], $p2, ['label' => 'Rest', 'amount_minor' => 650, 'note' => '']);
+        $row = $s['payments']->findById($s['admin'], $p2);
         assert_eq(['Rest', 650, null], [$row['label'], (int)$row['amount_minor'], $row['note']]);
-        $s['payments']->delete($p2);
-        assert_eq(1, count($s['payments']->listForProject($pid)));
+        $s['payments']->delete($s['admin'], $p2);
+        assert_eq(1, count($s['payments']->listForProject($s['admin'], $pid)));
     } finally { _de_cleanup($s); }
 });
 
@@ -160,9 +160,10 @@ it('crm reminders: next action = earliest open, done/reopen, user widget window,
         $a = _crm_project($s, 'A');
         $b = _crm_project($s, 'B');
         $uid = (int)$s['manager']['id'];
-        $r1 = $s['reminders']->create($a, $uid, 'Call', '2026-12-05', (int)$s['admin']['id']);
-        $r2 = $s['reminders']->create($a, $uid, 'Mail', '2026-12-01', (int)$s['admin']['id']);
-        $r3 = $s['reminders']->create($b, (int)$s['admin']['id'], 'Offer', '2026-11-20', (int)$s['admin']['id']);
+        $s['services']['members']->add($a, $uid, 'member');
+        $r1 = $s['reminders']->create($s['admin'], $a, $uid, 'Call', '2026-12-05');
+        $r2 = $s['reminders']->create($s['admin'], $a, $uid, 'Mail', '2026-12-01');
+        $r3 = $s['reminders']->create($s['admin'], $b, (int)$s['admin']['id'], 'Offer', '2026-11-20');
         $next = $s['reminders']->nextOpenForProjects([$a, $b, $b]);
         assert_eq([$r2, $r3], [(int)$next[$a]['id'], (int)$next[$b]['id']]);
         $s['reminders']->setDone($r2, true);

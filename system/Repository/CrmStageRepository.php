@@ -59,6 +59,7 @@ final class CrmStageRepository
 
     public function create(string $name, string $phase = 'lead', string $color = '#8B7C68'): int
     {
+        $name = self::cleanName($name);
         self::assertPhase($phase);
         $pos = (int)$this->pdo->query('SELECT COALESCE(MAX(position), -1) FROM crm_stages')->fetchColumn() + 1;
         $this->pdo->prepare(
@@ -72,8 +73,10 @@ final class CrmStageRepository
     {
         $stage = $this->findById($id);
         if (!$stage) throw new CrmRuleViolation('invalid_stage');
-        if (isset($fields['phase'])) {
-            self::assertPhase((string)$fields['phase']);
+        if (array_key_exists('name', $fields)) $fields['name'] = self::cleanName((string)$fields['name']);
+        if (array_key_exists('phase', $fields)) {
+            if (!is_string($fields['phase'])) throw new \InvalidArgumentException('Unknown stage phase');
+            self::assertPhase($fields['phase']);
             if ($stage['phase'] === 'lead' && $fields['phase'] !== 'lead' && $this->leadCount() <= 1) {
                 throw new CrmRuleViolation('last_lead_stage');
             }
@@ -151,6 +154,17 @@ final class CrmStageRepository
     private function leadCount(): int
     {
         return (int)$this->pdo->query("SELECT COUNT(*) FROM crm_stages WHERE phase = 'lead'")->fetchColumn();
+    }
+
+    /**
+     * Stage / project type name: trimmed, non-empty, at most 120 characters
+     * (the column width). Shared with CrmProjectTypeRepository.
+     */
+    public static function cleanName(string $name): string
+    {
+        $name = trim($name);
+        if ($name === '') throw new \InvalidArgumentException('name is required');
+        return mb_substr($name, 0, 120);
     }
 
     private static function assertPhase(string $phase): void

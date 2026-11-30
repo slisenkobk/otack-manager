@@ -596,11 +596,16 @@ paths:
     delete:
       tags: [Projects]
       summary: Delete a project (admin only)
+      description: >-
+        A client (pipeline) project that has received payments can't be
+        deleted — the response is 409 with error `crm_paid_payments`; archive
+        the project instead (PATCH status `archived`).
       responses:
         '204': { $ref: '#/components/responses/NoContent' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /projects/{id}/pin:

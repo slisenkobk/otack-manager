@@ -532,6 +532,7 @@ return [
     'activity.crm.finance.payment_unpaid' => 'cofnął(-ęła) oznaczenie płatności',
     'activity.crm.finance.payment_deleted' => 'usunął(-ęła) płatność',
     'crm.error.delete_paid_payments' => 'Ten projekt klienta ma otrzymane płatności i nie można go usunąć. Zarchiwizuj go.',
+    'crm.error.delete_refused' => 'Tego projektu nie można usunąć. Zarchiwizuj go.',
     'activity.task.deleted'       => 'usunął(-ęła) zadanie',
     'activity.task.linked'        => 'powiązał(a) zadania',
     'activity.task.unlinked'      => 'usunął(-ęła) powiązanie zadań',

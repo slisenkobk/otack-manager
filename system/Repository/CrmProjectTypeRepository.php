@@ -28,6 +28,7 @@ final class CrmProjectTypeRepository
 
     public function create(string $name): int
     {
+        $name = CrmStageRepository::cleanName($name);
         $pos = (int)$this->pdo->query('SELECT COALESCE(MAX(position), -1) FROM crm_project_types')->fetchColumn() + 1;
         $this->pdo->prepare('INSERT INTO crm_project_types (name, position) VALUES (?, ?)')->execute([$name, $pos]);
         return (int)$this->pdo->lastInsertId();
@@ -35,7 +36,8 @@ final class CrmProjectTypeRepository
 
     public function rename(int $id, string $name): void
     {
-        $this->pdo->prepare('UPDATE crm_project_types SET name = ? WHERE id = ?')->execute([$name, $id]);
+        $this->pdo->prepare('UPDATE crm_project_types SET name = ? WHERE id = ?')
+            ->execute([CrmStageRepository::cleanName($name), $id]);
     }
 
     /** @param list<int> $orderedIds */

@@ -49,7 +49,7 @@ function _crm_project(array $s, string $name, ?int $stageId = null, array $field
     $x = $s['services'];
     $pid = $x['projects']->create($name, null, (int)$s['admin']['id']);
     $x['members']->add($pid, (int)$s['admin']['id'], 'owner');
-    $s['crm']->enroll($pid, $fields, $stageId, (int)$s['admin']['id']);
+    $s['crm']->enroll($pid, $fields, $stageId, $s['admin']);
     return $pid;
 }
 

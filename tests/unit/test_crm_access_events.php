@@ -78,9 +78,9 @@ it('crm events: field changes split into crm.updated / crm.finance.*; finance ro
         $ev->projectEnrolled($s['admin'], $pid, _crm_stage($s, 'lead'));
         $changes = $s['crm']->update($pid, ['amount_minor' => 900, 'deadline' => '2027-01-01'], $s['admin']);
         $ev->fieldsChanged($s['admin'], $pid, $changes);
-        $payId = $s['payments']->create($pid, ['label' => 'Prepay', 'amount_minor' => 300], (int)$s['admin']['id']);
-        $ev->payment($s['admin'], 'added', $s['payments']->findById($payId));
-        $remId = $s['reminders']->create($pid, (int)$s['manager']['id'], 'Call back', '2026-12-01', (int)$s['admin']['id']);
+        $payId = $s['payments']->create($s['admin'], $pid, ['label' => 'Prepay', 'amount_minor' => 300]);
+        $ev->payment($s['admin'], 'added', $s['payments']->findById($s['admin'], $payId));
+        $remId = $s['reminders']->create($s['admin'], $pid, (int)$s['manager']['id'], 'Call back', '2026-12-01');
         $ev->reminder($s['admin'], 'added', $s['reminders']->findById($remId));
 
         assert_eq('deadline', _de_activity($s, 'crm.updated')[0]['summary']);
@@ -93,13 +93,13 @@ it('crm events: field changes split into crm.updated / crm.finance.*; finance ro
         assert_eq(1, count(_de_activity($s, 'crm.project_added')));
 
         $log = new ActivityLogRepository($s['pdo']);
-        $mgrEvents = array_column($log->recentForUser((int)$s['manager']['id'], false, 50), 'event');
+        $mgrEvents = array_column($log->recentForUser((int)$s['manager']['id'], false, 50, 0, true), 'event');
         assert_true(in_array('crm.updated', $mgrEvents, true) && in_array('crm.reminder_added', $mgrEvents, true));
         assert_eq([], array_values(array_filter($mgrEvents, fn($e) => str_starts_with($e, 'crm.finance.'))), 'D9');
         $adminEvents = array_column($log->recentForUser((int)$s['admin']['id'], true, 50), 'event');
         assert_eq(2, count(array_filter($adminEvents, fn($e) => str_starts_with($e, 'crm.finance.'))));
-        assert_eq(count($mgrEvents), $log->countForUser((int)$s['manager']['id'], false));
-        try { $ev->payment($s['admin'], 'bogus', $s['payments']->findById($payId)); throw new RuntimeException('no throw'); }
+        assert_eq(count($mgrEvents), $log->countForUser((int)$s['manager']['id'], false, true));
+        try { $ev->payment($s['admin'], 'bogus', $s['payments']->findById($s['admin'], $payId)); throw new RuntimeException('no throw'); }
         catch (InvalidArgumentException $e) { /* expected */ }
     } finally { _de_cleanup($s); }
 });
@@ -108,13 +108,13 @@ it('D8: lifecycle refuses to delete a client project with received payments; unp
     $s = _crm_setup();
     try {
         $pid = _crm_project($s, 'Paid');
-        $pay = $s['payments']->create($pid, ['label' => 'Prepay', 'amount_minor' => 300], (int)$s['admin']['id']);
-        $s['payments']->setPaid($pay, '2026-11-30');
+        $pay = $s['payments']->create($s['admin'], $pid, ['label' => 'Prepay', 'amount_minor' => 300]);
+        $s['payments']->setPaid($s['admin'], $pay, '2026-11-30');
         try { $s['services']['entity_lifecycle']->deleteProject($pid); throw new RuntimeException('no throw'); }
         catch (\App\Service\CrmRuleViolation $e) { assert_eq('crm_paid_payments', $e->reason); }
         assert_true($s['services']['projects']->findById($pid) !== null, 'nothing deleted');
 
-        $s['payments']->setPaid($pay, null);
+        $s['payments']->setPaid($s['admin'], $pay, null);
         $s['services']['entity_lifecycle']->deleteProject($pid);
         assert_eq(null, $s['services']['projects']->findById($pid));
         assert_eq(0, (int)$s['pdo']->query('SELECT COUNT(*) FROM crm_payments')->fetchColumn(), 'cascade');
@@ -126,8 +126,8 @@ it('D8: web delete answers 409 with a translated message, API 409 crm_paid_payme
     $s = _crm_setup();
     try {
         $pid = _crm_project($s, 'Paid');
-        $pay = $s['payments']->create($pid, ['label' => 'Prepay', 'amount_minor' => 300], (int)$s['admin']['id']);
-        $s['payments']->setPaid($pay, '2026-11-30');
+        $pay = $s['payments']->create($s['admin'], $pid, ['label' => 'Prepay', 'amount_minor' => 300]);
+        $s['payments']->setPaid($s['admin'], $pay, '2026-11-30');
 
         [, $out] = _de_with_body([], fn() => _de_web_project($s)->delete(_de_req('POST', "/projects/$pid/delete"), ['id' => $pid]));
         $json = json_decode($out, true);

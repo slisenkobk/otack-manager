@@ -2,10 +2,16 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Service\CrmRuleViolation;
+use App\Service\RolePolicy;
+
 /**
  * Planned and received payments of client projects (crm_payments). This is
- * finance data end to end: every caller gates on
- * RolePolicy::canSeeCrmFinance (admin only, D9) before touching it.
+ * finance data end to end (admin only, D9), so every method that reads or
+ * writes money takes the acting user first and throws
+ * CrmRuleViolation('forbidden') unless RolePolicy::canSeeCrmFinance — a
+ * controller can't forget the check. hasPaid() (a yes/no, no amounts, used
+ * by the D8 delete guard) is the one unguarded method.
  * Amounts are integers in minor units; the currency is the project's
  * (project_crm.currency). paid_date NULL = not paid yet.
  */
@@ -14,8 +20,9 @@ final class CrmPaymentRepository
     public function __construct(private \PDO $pdo) {}
 
     /** @return list<array<string,mixed>> plan order (undated last) */
-    public function listForProject(int $projectId): array
+    public function listForProject(array $viewer, int $projectId): array
     {
+        self::guard($viewer);
         $st = $this->pdo->prepare(
             'SELECT * FROM crm_payments WHERE project_id = ?
              ORDER BY CASE WHEN planned_date IS NULL THEN 1 ELSE 0 END, planned_date ASC, id ASC'
@@ -30,8 +37,9 @@ final class CrmPaymentRepository
      *
      * @return list<array<string,mixed>>
      */
-    public function listAllForFinance(): array
+    public function listAllForFinance(array $viewer): array
     {
+        self::guard($viewer);
         return $this->pdo->query(
             'SELECT cp.*, pc.currency, s.phase
              FROM crm_payments cp
@@ -42,8 +50,9 @@ final class CrmPaymentRepository
     }
 
     /** @return array<string,mixed>|null */
-    public function findById(int $id): ?array
+    public function findById(array $viewer, int $id): ?array
     {
+        self::guard($viewer);
         $st = $this->pdo->prepare('SELECT * FROM crm_payments WHERE id = ?');
         $st->execute([$id]);
         $row = $st->fetch(\PDO::FETCH_ASSOC);
@@ -51,8 +60,10 @@ final class CrmPaymentRepository
     }
 
     /** @param array<string,mixed> $fields label, amount_minor, planned_date, paid_date, note */
-    public function create(int $projectId, array $fields, int $createdBy): int
+    public function create(array $viewer, int $projectId, array $fields): int
     {
+        self::guard($viewer);
+        $createdBy = (int)($viewer['id'] ?? 0);
         $row = self::clean($fields);
         $this->pdo->prepare(
             'INSERT INTO crm_payments (project_id, label, amount_minor, planned_date, paid_date, note, created_by, created_at)
@@ -65,8 +76,9 @@ final class CrmPaymentRepository
         return (int)$this->pdo->lastInsertId();
     }
 
-    public function update(int $id, array $fields): void
+    public function update(array $viewer, int $id, array $fields): void
     {
+        self::guard($viewer);
         $row = self::clean($fields);
         if (!$row) return;
         $set = []; $vals = [];
@@ -76,13 +88,14 @@ final class CrmPaymentRepository
     }
 
     /** @param ?string $date YYYY-MM-DD, null = unmark */
-    public function setPaid(int $id, ?string $date): void
+    public function setPaid(array $viewer, int $id, ?string $date): void
     {
-        $this->update($id, ['paid_date' => $date]);
+        $this->update($viewer, $id, ['paid_date' => $date]);
     }
 
-    public function delete(int $id): void
+    public function delete(array $viewer, int $id): void
     {
+        self::guard($viewer);
         $this->pdo->prepare('DELETE FROM crm_payments WHERE id = ?')->execute([$id]);
     }
 
@@ -92,6 +105,11 @@ final class CrmPaymentRepository
         $st = $this->pdo->prepare('SELECT 1 FROM crm_payments WHERE project_id = ? AND paid_date IS NOT NULL LIMIT 1');
         $st->execute([$projectId]);
         return (bool)$st->fetchColumn();
+    }
+
+    private static function guard(array $viewer): void
+    {
+        if (!RolePolicy::canSeeCrmFinance($viewer)) throw new CrmRuleViolation('forbidden');
     }
 
     /** @return array<string,mixed> */

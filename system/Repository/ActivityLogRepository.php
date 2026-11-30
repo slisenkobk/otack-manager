@@ -59,12 +59,14 @@ final class ActivityLogRepository
     }
 
     /**
-     * Recent activity visible to the user. Admin sees everything; members see only their projects,
-     * without pipeline money events.
+     * Recent activity visible to the user. Admin sees everything; members see only their projects.
+     * Pipeline rows are role-gated too (D2, D9): users without CRM access ($canUseCrm false —
+     * the safe default) see no crm.* / project.stage_changed rows, CRM users who aren't admins
+     * see no crm.finance.* rows.
      *
      * @return list<array<string,mixed>>
      */
-    public function recentForUser(int $userId, bool $isAdmin, int $limit = 10, int $offset = 0): array
+    public function recentForUser(int $userId, bool $isAdmin, int $limit = 10, int $offset = 0, bool $canUseCrm = false): array
     {
         $base =
             'SELECT a.*, u.name AS actor_name,
@@ -76,10 +78,9 @@ final class ActivityLogRepository
              LEFT JOIN tasks t ON t.id = a.task_id';
         $params = [];
         if (!$isAdmin) {
-            // Pipeline money events (crm.finance.*, CrmEvents) are admin-only (D9).
-            $base .= " WHERE (a.project_id IS NULL
-                       OR a.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))
-                       AND a.event NOT LIKE 'crm.finance.%'";
+            $base .= ' WHERE (a.project_id IS NULL
+                       OR a.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))'
+                   . self::crmFilterSql('a.', $canUseCrm);
             $params[] = $userId;
         }
         $base .= ' ORDER BY a.created_at DESC, a.id DESC LIMIT ? OFFSET ?';
@@ -102,18 +103,30 @@ final class ActivityLogRepository
         return $stmt->rowCount();
     }
 
-    public function countForUser(int $userId, bool $isAdmin): int
+    /** Same visibility rules as recentForUser(). */
+    public function countForUser(int $userId, bool $isAdmin, bool $canUseCrm = false): int
     {
         if ($isAdmin) {
             return (int)$this->pdo->query('SELECT COUNT(*) FROM activity_log')->fetchColumn();
         }
         $stmt = $this->pdo->prepare(
-            "SELECT COUNT(*) FROM activity_log
+            'SELECT COUNT(*) FROM activity_log
              WHERE (project_id IS NULL
-                OR project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))
-               AND event NOT LIKE 'crm.finance.%'"
+                OR project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))'
+            . self::crmFilterSql('', $canUseCrm)
         );
         $stmt->execute([$userId]);
         return (int)$stmt->fetchColumn();
+    }
+
+    /**
+     * Non-admin pipeline filter: money events (crm.finance.*, CrmEvents) are
+     * admin-only (D9); without CRM access (employees, D2) no pipeline rows at all.
+     */
+    private static function crmFilterSql(string $alias, bool $canUseCrm): string
+    {
+        return $canUseCrm
+            ? " AND {$alias}event NOT LIKE 'crm.finance.%'"
+            : " AND {$alias}event NOT LIKE 'crm.%' AND {$alias}event <> 'project.stage_changed'";
     }
 }

@@ -647,6 +647,9 @@ via the API.
 
 - `403 forbidden` — caller isn't admin.
 - `404 not_found` — no such project.
+- `409 crm_paid_payments` — a client (pipeline) project with received
+  payments can't be deleted; archive it instead (`PATCH` with
+  `"status": "archived"`).
 
 ---
 

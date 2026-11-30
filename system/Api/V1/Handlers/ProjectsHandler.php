@@ -96,7 +96,10 @@ final class ProjectsHandler extends BaseHandler
         try {
             $this->lifecycle()->deleteProject($id);
         } catch (\App\Service\CrmRuleViolation $e) {
-            return ApiResponse::error(409, $e->reason, 'Project has received payments; archive it instead');
+            // Today only admins reach here; keep the reason finance-gated (D9) anyway.
+            return ApiResponse::error(409, $e->reason, RolePolicy::canSeeCrmFinance($this->user())
+                ? 'Project has received payments; archive it instead'
+                : "This project can't be deleted. Archive it instead.");
         }
         $this->domainEvents()->projectDeleted($this->user(), $project);
         return ApiResponse::noContent();

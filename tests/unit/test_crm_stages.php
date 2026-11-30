@@ -101,7 +101,7 @@ it('crm types: create/rename/reorder/delete; delete leaves projects untyped', fu
         $s['types']->reorder(array_reverse($ids));
         assert_eq($id, (int)$s['types']->listAll()[0]['id']);
         $s['types']->delete($id);
-        assert_eq(null, $s['crm']->find($pid)['type_id']);
+        assert_eq(null, $s['crm']->findRaw($pid)['type_id']);
     } finally { _de_cleanup($s); }
 });
 
@@ -117,7 +117,7 @@ it('crm history: entry row on enroll, a row per real stage change, none for a sa
 
         $r = $s['crm']->moveToStage($pid, (int)$lead['id'], 5.5, (int)$s['admin']['id']);
         assert_eq(false, $r['changed']);
-        assert_eq(5.5, (float)$s['crm']->find($pid)['stage_position']);
+        assert_eq(5.5, (float)$s['crm']->findRaw($pid)['stage_position']);
         assert_eq(1, count($s['history']->listForProject($pid)), 'reorder writes no history');
 
         $r = $s['crm']->moveToStage($pid, (int)$active['id'], null, (int)$s['admin']['id']);
@@ -151,11 +151,11 @@ it('crm positions: new cards append with fractional steps, moves into a stage ap
         $active = _crm_stage($s, 'active');
         $a = _crm_project($s, 'A');
         $b = _crm_project($s, 'B');
-        assert_eq(1024.0, (float)$s['crm']->find($a)['stage_position']);
-        assert_eq(2048.0, (float)$s['crm']->find($b)['stage_position']);
+        assert_eq(1024.0, (float)$s['crm']->findRaw($a)['stage_position']);
+        assert_eq(2048.0, (float)$s['crm']->findRaw($b)['stage_position']);
         $c = _crm_project($s, 'C', (int)$active['id']);
         $s['crm']->moveToStage($a, (int)$active['id'], null, null);
-        assert_eq(2048.0, (float)$s['crm']->find($a)['stage_position'], 'after C (1024)');
+        assert_eq(2048.0, (float)$s['crm']->findRaw($a)['stage_position'], 'after C (1024)');
         // Drop B between C and A using the shared position maths.
         $pos = \App\Repository\TaskRepository::computePosition(1024.0, 2048.0);
         $s['crm']->moveToStage($b, (int)$active['id'], $pos, null);

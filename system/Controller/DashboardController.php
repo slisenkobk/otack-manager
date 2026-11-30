@@ -8,6 +8,7 @@ use App\Http\Response;
 use App\Repository\ActivityLogRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\TaskRepository;
+use App\Service\RolePolicy;
 use App\Service\Updater;
 use App\View\Renderer;
 
@@ -29,7 +30,7 @@ final class DashboardController extends BaseController {
         $userId  = (int)$this->user['id'];
         $offset  = max(0, (int)($req->query['offset'] ?? 0));
         $limit   = 10;
-        $batch = $this->activity->recentForUser($userId, $isAdmin, $limit + 1, $offset);
+        $batch = $this->activity->recentForUser($userId, $isAdmin, $limit + 1, $offset, RolePolicy::canUseCrm($this->user));
         $hasMore = count($batch) > $limit;
         if ($hasMore) array_pop($batch);
 
@@ -72,7 +73,7 @@ final class DashboardController extends BaseController {
         $stats = [
             'open_projects' => $this->projects->countOpenForUser($userId, $isAdmin),
             'my_tasks'      => $this->tasks->countOpenForAssignee($userId),
-            'activity'      => $this->activity->countForUser($userId, $isAdmin),
+            'activity'      => $this->activity->countForUser($userId, $isAdmin, RolePolicy::canUseCrm($this->user)),
             'open_tasks'    => $counters['open'],
             'backlog_tasks' => $counters['backlog'],
             'closed_tasks'  => $counters['closed'],
@@ -85,7 +86,7 @@ final class DashboardController extends BaseController {
         $projectTaskCounts = $this->tasks->countByProject(array_map(fn($p) => (int)$p['id'], $recentProjects));
         $recentActivity = array_map(
             [$this, 'formatActivity'],
-            $this->activity->recentForUser($userId, $isAdmin, 10)
+            $this->activity->recentForUser($userId, $isAdmin, 10, 0, RolePolicy::canUseCrm($this->user))
         );
 
         $csrfToken = $this->csrf->token();
