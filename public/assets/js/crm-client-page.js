@@ -1,0 +1,173 @@
+// CRM → client page: requisites saved inline (blur / Enter, Esc reverts) and
+// contacts CRUD (inline edit, primary, add by modal, delete with confirm).
+import { UI } from './ui.js';
+import { t } from './utils.js';
+import { post, crmField, crmInput } from './crm-clients.js';
+
+const root = document.querySelector('[data-crm-client]');
+const clientId = root ? root.dataset.id : '';
+
+function flashSaved(scope) {
+  const el = scope.closest('[data-section]')?.querySelector('[data-saved]');
+  if (!el) return;
+  el.textContent = t('js.crm_clients.saved');
+  el.classList.add('is-visible');
+  clearTimeout(el._hide);
+  el._hide = setTimeout(() => el.classList.remove('is-visible'), 1800);
+}
+
+/** Save `input` through `url` when its value changed; reverts on a refused value. */
+function bindInlineSave(input, url) {
+  let busy = false;
+  async function save() {
+    const value = input.value;
+    if (busy || value.trim() === input.dataset.original.trim()) return;
+    busy = true;
+    try {
+      const res = await post(url(), { [input.dataset.field]: value });
+      const stored = (res.client || res.contact || {})[input.dataset.field];
+      input.value = stored ?? value.trim();
+      input.dataset.original = input.value;
+      flashSaved(input);
+    } catch {
+      input.value = input.dataset.original; // api() already toasted the reason
+    } finally { busy = false; }
+  }
+  input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'blur', save);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape' && input.tagName !== 'SELECT') { input.value = input.dataset.original; input.blur(); }
+  });
+}
+
+function initDetails() {
+  root.querySelectorAll('[data-section="details"] [data-field]').forEach(input => {
+    bindInlineSave(input, () => '/crm/api/clients/' + clientId);
+  });
+}
+
+function initContacts() {
+  const section = root.querySelector('[data-section="contacts"]');
+  const list = section.querySelector('[data-contacts]');
+  const empty = section.querySelector('[data-contacts-empty]');
+  const tpl = section.querySelector('[data-tpl="contact"]');
+
+  function refresh() {
+    const has = list.querySelector('[data-contact]') !== null;
+    list.hidden = !has;
+    empty.hidden = has;
+  }
+
+  function setPrimary(primaryId) {
+    list.querySelectorAll('[data-contact]').forEach(row => {
+      const on = Number(row.dataset.id) === primaryId;
+      row.classList.toggle('is-primary', on);
+      const btn = row.querySelector('[data-primary]');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const label = on ? list.dataset.labelPrimary : list.dataset.labelMake;
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      const icon = btn.querySelector('i');
+      icon.classList.toggle('fa-solid', on);
+      icon.classList.toggle('fa-regular', !on);
+      if (on) list.querySelector('.crm-contacts__head').after(row);
+    });
+  }
+
+  function bindRow(row) {
+    row.querySelectorAll('[data-field]').forEach(input => {
+      bindInlineSave(input, () => '/crm/api/contacts/' + row.dataset.id);
+    });
+  }
+
+  function addRow(contact) {
+    const row = tpl.content.firstElementChild.cloneNode(true);
+    row.dataset.id = String(contact.id);
+    row.querySelectorAll('[data-field]').forEach(input => {
+      input.value = contact[input.dataset.field] || '';
+      input.dataset.original = input.value;
+    });
+    bindRow(row);
+    list.appendChild(row);
+    refresh();
+  }
+
+  list.querySelectorAll('[data-contact]').forEach(bindRow);
+
+  list.addEventListener('click', async e => {
+    const row = e.target.closest('[data-contact]');
+    if (!row) return;
+    if (e.target.closest('[data-primary]')) {
+      if (row.classList.contains('is-primary')) return;
+      try {
+        const res = await post('/crm/api/contacts/' + row.dataset.id + '/primary');
+        setPrimary(res.primary_id);
+        flashSaved(list);
+      } catch { /* toasted */ }
+    } else if (e.target.closest('[data-delete]')) {
+      const name = row.querySelector('[data-field="name"]').dataset.original;
+      const ok = await UI.confirm(t('js.crm_clients.confirm_contact').replace(':name', name),
+        { danger: true, confirmLabel: t('js.crm_clients.confirm_delete') });
+      if (!ok) return;
+      try {
+        const res = await post('/crm/api/contacts/' + row.dataset.id + '/delete');
+        row.remove();
+        setPrimary(res.primary_id);
+        refresh();
+      } catch { /* toasted */ }
+    }
+  });
+
+  section.querySelector('[data-add-contact]').addEventListener('click', openContactModal);
+
+  function openContactModal() {
+    const body = document.createElement('div');
+    body.className = 'crm-modal';
+    const inputs = {
+      name: crmInput('name', 'text', 200),
+      role: crmInput('role', 'text', 120),
+      phone: crmInput('phone', 'tel', 64),
+      email: crmInput('email', 'email', 190),
+    };
+    inputs.name.required = true;
+    const labels = {
+      name: t('js.crm_clients.contact_name'), role: t('js.crm_clients.contact_role'),
+      phone: t('js.crm_clients.contact_phone'), email: t('js.crm_clients.contact_email'),
+    };
+    for (const key of Object.keys(inputs)) body.appendChild(crmField(labels[key], inputs[key]));
+
+    let busy = false;
+    async function submit(close) {
+      if (busy) return;
+      if (!inputs.name.value.trim()) { inputs.name.focus(); return; }
+      busy = true;
+      const data = {};
+      for (const key of Object.keys(inputs)) data[key] = inputs[key].value;
+      try {
+        const res = await post('/crm/api/clients/' + clientId + '/contacts', data);
+        close();
+        addRow(res.contact);
+        setPrimary(res.primary_id);
+        flashSaved(list);
+      } catch { busy = false; }
+    }
+
+    const modal = UI.modal({
+      title: t('js.crm_clients.contact_title'),
+      body,
+      actions: [
+        { label: t('js.crm_clients.cancel'), variant: 'btn--ghost', onClick: close => close() },
+        { label: t('js.crm_clients.contact_add'), variant: 'btn--primary', onClick: close => submit(close) },
+      ],
+    });
+    body.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit(modal.close); }
+    });
+    setTimeout(() => inputs.name.focus(), 0);
+  }
+}
+
+if (root) {
+  initDetails();
+  initContacts();
+}

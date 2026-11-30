@@ -97,6 +97,12 @@ final class Factory
                 App::make('crm_stages'),
                 App::make('crm_types'),
             ),
+            'CrmClient'  => new CrmClientController(
+                $view, $user,
+                App::make('crm_clients'),
+                App::make('crm_contacts'),
+                App::make('project_crm'),
+            ),
             'Attachment' => new AttachmentController(
                 $view, $user,
                 App::make('attachments'),

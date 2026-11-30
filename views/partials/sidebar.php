@@ -108,6 +108,18 @@ if ($canFormsSb) {
     <?php endif; ?>
   </div>
 
+  <?php if (!empty($user) && \App\Service\RolePolicy::canUseCrm($user)): ?>
+    <div class="nav-group">
+      <p class="nav-group__label"><?= e(t('nav.crm')) ?></p>
+      <?php // C4 adds the "Pipeline" item right here, above Clients. ?>
+      <a class="nav-item<?= ($activeNav ?? '') === 'crm-clients' ? ' nav-item--active' : '' ?>" href="/crm/clients">
+        <span class="nav-item__marker"><i class="fa-solid fa-address-book"></i></span>
+        <span><?= e(t('nav.crm_clients')) ?></span>
+        <span></span>
+      </a>
+    </div>
+  <?php endif; ?>
+
   <?php
   // Footer credit — always show the product name "Otack Manager", never the
   // white-labelled app_name(). This is the upstream copyright, not the
