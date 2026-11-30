@@ -303,6 +303,10 @@
   position: fixed;
   inset: 0;
   background: rgba(26, 22, 18, 0.92);
+  /* Backdrop is dark in both themes, so controls use fixed light colors —
+     var(--paper) flips to the dark ground in the dark theme. */
+  --lb-fg: #ffffff;
+  --lb-ground: #1A1612;
   z-index: var(--z-lightbox);
   display: flex;
   align-items: center;
@@ -320,7 +324,7 @@
   top: 20px; right: 24px;
   background: transparent;
   border: 1px solid rgba(255,255,255,.27);
-  color: var(--paper);
+  color: var(--lb-fg);
   font-size: 18px;
   width: 36px; height: 36px;
   display: grid; place-items: center;
@@ -328,14 +332,14 @@
   border-radius: var(--radius-sm);
   transition: all var(--duration) var(--ease);
 }
-.lb-close:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.lb-close:hover { background: var(--lb-fg); color: var(--lb-ground); border-color: var(--lb-fg); }
 .lb-prev,
 .lb-next {
   position: fixed;
   top: 50%; transform: translateY(-50%);
   background: rgba(26, 22, 18, 0.8);
   border: 1px solid rgba(255,255,255,.14);
-  color: var(--paper);
+  color: var(--lb-fg);
   font-size: 20px;
   width: 44px; height: 44px;
   display: grid; place-items: center;
@@ -345,5 +349,5 @@
 }
 .lb-prev { left: 24px; }
 .lb-next { right: 24px; }
-.lb-prev:hover, .lb-next:hover { background: var(--ink); border-color: rgba(255,255,255,.27); }
+.lb-prev:hover, .lb-next:hover { background: var(--lb-fg); color: var(--lb-ground); border-color: var(--lb-fg); }
 
