@@ -28,3 +28,5 @@
 data/config.json
 data/config.json.tmp.*
 data/config.json.bak.*
+/data/app.shots.sqlite
+/data/.schema.shots/

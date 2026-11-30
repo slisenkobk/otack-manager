@@ -1,7 +1,11 @@
 import { api, UI } from './ui.js';
 import { logSilent, t } from './utils.js';
 
-document.querySelectorAll('.attachments-section').forEach(section => {
+// Wire one .attachments-section. Exported so the CRM side panel can init sections
+// it inserts after page load; the page-load pass below covers server-rendered ones.
+export function initAttachments(section) {
+  if (section.dataset.attInit) return;
+  section.dataset.attInit = '1';
   const entityType = section.dataset.entityType;
   const entityId   = section.dataset.entityId;
   const grid       = section.querySelector('.attach-grid');
@@ -150,7 +154,7 @@ document.querySelectorAll('.attachments-section').forEach(section => {
   section.addEventListener('mouseenter', () => { isHovering = true; });
   section.addEventListener('mouseleave', () => { isHovering = false; });
   document.addEventListener('paste', (e) => {
-    if (!isHovering) return;
+    if (!isHovering || !section.isConnected) return;
     if (e.__otackPasteHandled) return;
     e.__otackPasteHandled = true;
     handlePaste(e);
@@ -264,4 +268,6 @@ document.querySelectorAll('.attachments-section').forEach(section => {
     if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB';
     return (b / 1073741824).toFixed(1) + ' GB';
   }
-});
+}
+
+document.querySelectorAll('.attachments-section').forEach(initAttachments);

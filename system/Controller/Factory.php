@@ -117,6 +117,17 @@ final class Factory
                 App::make('domain_events'),
                 App::make('crm_events'),
             ),
+            'CrmProject' => new CrmProjectController(
+                $view, $user,
+                App::make('project_crm'),
+                App::make('members'),
+                App::make('crm_query'),
+                App::make('crm_panel_renderer'),
+                App::make('crm_contacts'),
+                App::make('crm_payments'),
+                App::make('crm_reminders'),
+                App::make('crm_events'),
+            ),
             'Attachment' => new AttachmentController(
                 $view, $user,
                 App::make('attachments'),

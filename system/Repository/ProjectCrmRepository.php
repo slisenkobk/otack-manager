@@ -306,7 +306,7 @@ final class ProjectCrmRepository
     private function canOwn(int $projectId, int $userId): bool
     {
         $st = $this->pdo->prepare(
-            "SELECT 1 FROM users u WHERE u.id = ? AND (u.role = 'admin'
+            "SELECT 1 FROM users u WHERE u.id = ? AND u.status = 'approved' AND (u.role = 'admin'
                 OR EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = ? AND pm.user_id = u.id))"
         );
         $st->execute([$userId, $projectId]);

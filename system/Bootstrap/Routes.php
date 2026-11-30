@@ -207,6 +207,14 @@ final class Routes
         $router->post('/crm/api/board/projects',             'CrmBoard@createProject');
         $router->post('/crm/api/projects/{id}/move',         'CrmBoard@move');
         $router->post('/crm/api/projects/{id}/enroll',       'CrmBoard@enroll');
+        $router->get ('/crm/api/projects/{id}/panel',        'CrmProject@panel');
+        $router->post('/crm/api/projects/{id}/field',        'CrmProject@field');
+        $router->post('/crm/api/projects/{id}/payments',     'CrmProject@paymentCreate');
+        $router->post('/crm/api/payments/{pid}/paid',        'CrmProject@paymentPaid');
+        $router->post('/crm/api/payments/{pid}/delete',      'CrmProject@paymentDelete');
+        $router->post('/crm/api/projects/{id}/reminders',    'CrmProject@reminderCreate');
+        $router->post('/crm/api/reminders/{rid}/done',       'CrmProject@reminderDone');
+        $router->post('/crm/api/reminders/{rid}/delete',     'CrmProject@reminderDelete');
 
         $router->get ('/knowledge',                              'Knowledge@index');
         $router->get ('/knowledge/new',                          'Knowledge@newForm');

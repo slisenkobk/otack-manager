@@ -26,4 +26,5 @@ foreach ($columns as $c) { if ($c['total'] > 0 && $c['stage']['phase'] !== 'lost
 
   <?php require __DIR__ . '/board-modals.php'; ?>
 </div>
+<script type="module" src="<?= e(asset_url('/assets/js/crm-panel.js')) ?>"></script>
 <script type="module" src="<?= e(asset_url('/assets/js/crm-board.js')) ?>"></script>

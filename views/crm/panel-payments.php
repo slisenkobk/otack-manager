@@ -1,0 +1,63 @@
+<?php
+// Payments + totals section (admin only; re-rendered after every payment write).
+// Inputs: $project, $payments, $locale, $paid, $remaining, $payStatus (expected|partial|paid|null), $today.
+use App\Service\CrmMoney;
+$cur = (string)$project['currency'];
+$d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
+?>
+<div class="crm-panel__block crm-panel__payments" data-panel-payments>
+  <div class="crm-panel__summary">
+    <dl class="crm-panel__totals">
+      <div><dt><?= e(t('crm.panel.payments.amount')) ?></dt><dd class="mono" data-total="amount"><?= e(CrmMoney::format((int)$project['amount_minor'], $cur, $locale)) ?></dd></div>
+      <div><dt><?= e(t('crm.panel.payments.paid')) ?></dt><dd class="mono" data-total="paid"><?= e(CrmMoney::format($paid, $cur, $locale)) ?></dd></div>
+      <div><dt><?= e(t('crm.panel.payments.remaining')) ?></dt><dd class="mono" data-total="remaining"><?= e(CrmMoney::format($remaining, $cur, $locale)) ?></dd></div>
+    </dl>
+    <?php if ($payStatus): ?>
+      <span class="crm-pay crm-pay--<?= e($payStatus) ?>" data-pay-status="<?= e($payStatus) ?>"><?= e(match ($payStatus) {
+          'paid'    => t('crm_board.pay.paid'),
+          'partial' => t('crm_board.pay.partial'),
+          default   => t('crm_board.pay.expected'),
+      }) ?></span>
+    <?php endif; ?>
+  </div>
+  <div class="crm-panel__paybody">
+    <h3 class="crm-panel__h"><?= e(t('crm.panel.payments.title')) ?></h3>
+    <ul class="crm-panel__list" data-payment-list>
+      <?php foreach ($payments as $p): $isPaid = (string)($p['paid_date'] ?? '') !== '';
+        $meta = array_filter([
+            $p['planned_date'] ? t('crm.panel.payments.planned', ['date' => $d($p['planned_date'])]) : '',
+            $isPaid ? t('crm.panel.payments.paid_on', ['date' => $d($p['paid_date'])]) : '',
+        ]); ?>
+        <li class="crm-panel__payment<?= $isPaid ? ' is-paid' : '' ?>" data-payment-id="<?= (int)$p['id'] ?>">
+          <span class="crm-panel__payment-label"><?= e((string)$p['label']) ?></span>
+          <span class="crm-panel__payment-amount mono"><?= e(CrmMoney::format((int)$p['amount_minor'], $cur, $locale)) ?></span>
+          <?php if ($meta): ?><span class="crm-panel__payment-meta"<?= $isPaid ? ' data-paid-date="' . e((string)$p['paid_date']) . '"' : '' ?>><?= e(implode(' · ', $meta)) ?></span><?php endif; ?>
+          <span class="crm-panel__payment-actions">
+            <?php if ($isPaid): ?>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="unpay"><?= e(t('crm.panel.payments.unpay')) ?></button>
+            <?php else: ?>
+              <input class="input" type="date" value="<?= e($today) ?>" data-pay-date aria-label="<?= e(t('crm.panel.payments.paid_date')) ?>">
+              <button type="button" class="btn btn--secondary btn--sm" data-action="pay"><?= e(t('crm.panel.payments.mark_paid')) ?></button>
+            <?php endif; ?>
+            <button type="button" class="btn btn--ghost btn--sm" data-action="delete-payment"
+                    data-confirm="<?= e(t('crm.panel.payments.confirm_delete', ['label' => (string)$p['label']])) ?>"
+                    data-confirm-paid="<?= $isPaid ? '1' : '0' ?>" aria-label="<?= e(t('common.delete')) ?>">
+              <i class="fa-solid fa-trash" aria-hidden="true"></i>
+            </button>
+          </span>
+        </li>
+      <?php endforeach; ?>
+      <?php if (!$payments): ?><li class="crm-panel__empty" data-empty><?= e(t('crm.panel.payments.empty')) ?></li><?php endif; ?>
+    </ul>
+    <form class="crm-panel__form" data-panel-form="payment-add" novalidate>
+      <label class="crm-panel__fl crm-panel__fl--wide"><span class="crm-panel__label"><?= e(t('crm.panel.payments.label')) ?></span>
+        <input class="input" type="text" name="label" maxlength="200"></label>
+      <label class="crm-panel__fl"><span class="crm-panel__label"><?= e(t('crm.panel.payments.amount')) ?></span>
+        <input class="input" type="text" name="amount" inputmode="decimal" autocomplete="off"></label>
+      <label class="crm-panel__fl"><span class="crm-panel__label"><?= e(t('crm.panel.payments.planned_date')) ?></span>
+        <input class="input" type="date" name="planned_date"></label>
+      <button type="submit" class="btn btn--secondary btn--sm"><?= e(t('crm.panel.payments.add')) ?></button>
+      <span class="crm-panel__error" data-panel-error hidden></span>
+    </form>
+  </div>
+</div>

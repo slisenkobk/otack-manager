@@ -222,6 +222,24 @@ function init() {
     if (openProject(card, {})) window.location.href = '/projects/' + card.dataset.projectId;
   });
 
+  // ── side panel sync (C5b): detail.board = {project_id, stage_id, card_html, column}; detail.moved = {project_id, stage_id, columns}
+  document.addEventListener('crm:project-updated', e => {
+    const b = e.detail && (e.detail.board || e.detail.moved);
+    if (!b) return;
+    const old = board.querySelector('[data-card][data-project-id="' + b.project_id + '"]');
+    const target = colOf(b.stage_id), from = old && old.closest('[data-col]');
+    const fresh = b.card_html ? parseCards(b.card_html)[0] : old;
+    if (old && target === from) { if (fresh !== old) old.replaceWith(fresh); }
+    else {
+      if (old) old.remove();
+      if (fresh && target && !hasMore(target)) listOf(target).insertBefore(fresh, listOf(target).querySelector(':scope > [data-empty]'));
+      if (from) refreshEmpty(from);
+      if (target) refreshEmpty(target);
+    }
+    if (fresh) fresh.dataset.stageId = String(b.stage_id);
+    applyColumns(e.detail.moved ? b.columns : [b.column]);
+  });
+
   // ── show more ───────────────────────────────────────────────────────────
   async function showMore(btn) {
     const col = btn.closest('[data-col]');
