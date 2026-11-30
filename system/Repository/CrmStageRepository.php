@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Service\CrmFieldError;
 use App\Service\CrmRuleViolation;
 
 /**
@@ -75,7 +76,7 @@ final class CrmStageRepository
         if (!$stage) throw new CrmRuleViolation('invalid_stage');
         if (array_key_exists('name', $fields)) $fields['name'] = self::cleanName((string)$fields['name']);
         if (array_key_exists('phase', $fields)) {
-            if (!is_string($fields['phase'])) throw new \InvalidArgumentException('Unknown stage phase');
+            if (!is_string($fields['phase'])) throw new CrmFieldError('phase', 'invalid_phase', 'Unknown stage phase');
             self::assertPhase($fields['phase']);
             if ($stage['phase'] === 'lead' && $fields['phase'] !== 'lead' && $this->leadCount() <= 1) {
                 throw new CrmRuleViolation('last_lead_stage');
@@ -163,14 +164,14 @@ final class CrmStageRepository
     public static function cleanName(string $name): string
     {
         $name = trim($name);
-        if ($name === '') throw new \InvalidArgumentException('name is required');
+        if ($name === '') throw new CrmFieldError('name', 'name_required', 'name is required');
         return mb_substr($name, 0, 120);
     }
 
     private static function assertPhase(string $phase): void
     {
         if (!in_array($phase, self::PHASES, true)) {
-            throw new \InvalidArgumentException("Unknown stage phase: $phase");
+            throw new CrmFieldError('phase', 'invalid_phase', "Unknown stage phase: $phase");
         }
     }
 }

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Service\CrmFieldError;
 use App\Service\CrmRuleViolation;
 use App\Service\RolePolicy;
 
@@ -119,13 +120,13 @@ final class CrmPaymentRepository
         if (array_key_exists('label', $fields)) $out['label'] = mb_substr(trim((string)$fields['label']), 0, 200);
         if (array_key_exists('amount_minor', $fields)) {
             $a = filter_var($fields['amount_minor'], FILTER_VALIDATE_INT);
-            if ($a === false || $a < 0) throw new \InvalidArgumentException('amount_minor must be a non-negative integer');
+            if ($a === false || $a < 0) throw new CrmFieldError('amount_minor', 'invalid_amount', 'amount_minor must be a non-negative integer');
             $out['amount_minor'] = $a;
         }
         foreach (['planned_date', 'paid_date'] as $k) {
             if (!array_key_exists($k, $fields)) continue;
             $d = trim((string)$fields[$k]);
-            if ($d !== '' && !ProjectCrmRepository::isDate($d)) throw new \InvalidArgumentException("$k must be YYYY-MM-DD");
+            if ($d !== '' && !ProjectCrmRepository::isDate($d)) throw new CrmFieldError($k, 'invalid_date', "$k must be YYYY-MM-DD");
             $out[$k] = $d !== '' ? $d : null;
         }
         if (array_key_exists('note', $fields)) {

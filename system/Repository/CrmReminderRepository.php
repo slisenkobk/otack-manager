@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Service\CrmFieldError;
 use App\Service\CrmRuleViolation;
 
 /**
@@ -96,10 +97,10 @@ final class CrmReminderRepository
         $createdBy = (int)($actor['id'] ?? 0);
         if (!$this->hasCrmAccess($createdBy, $projectId)) throw new CrmRuleViolation('forbidden');
         if (!$this->hasCrmAccess($userId, $projectId)) {
-            throw new \InvalidArgumentException('Recipient must be an admin or a manager on the project');
+            throw new CrmFieldError('user_id', 'invalid_user', 'Recipient must be an admin or a manager on the project');
         }
-        if (trim($text) === '') throw new \InvalidArgumentException('text is required');
-        if (!ProjectCrmRepository::isDate($dueDate)) throw new \InvalidArgumentException('due_date must be YYYY-MM-DD');
+        if (trim($text) === '') throw new CrmFieldError('text', 'text_required', 'text is required');
+        if (!ProjectCrmRepository::isDate($dueDate)) throw new CrmFieldError('due_date', 'invalid_date', 'due_date must be YYYY-MM-DD');
         $this->pdo->prepare(
             'INSERT INTO crm_reminders (project_id, user_id, text, due_date, done_at, created_by, created_at)
              VALUES (?, ?, ?, ?, NULL, ?, ?)'

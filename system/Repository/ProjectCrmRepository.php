@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Service\CrmFieldError;
 use App\Service\CrmRuleViolation;
 use App\Service\RolePolicy;
 
@@ -24,6 +25,7 @@ final class ProjectCrmRepository
     public const FINANCE_FIELDS = ['amount_minor', 'currency'];
     public const URL_FIELDS = ['url_brief', 'url_mockup', 'url_staging', 'url_live'];
     private const ID_FIELDS = ['client_id', 'contact_id', 'type_id', 'owner_id'];
+    private const ID_ERRORS = ['client_id' => 'invalid_client', 'contact_id' => 'invalid_contact', 'type_id' => 'invalid_type', 'owner_id' => 'invalid_owner'];
 
     private const SELECT =
         'SELECT pc.*, p.name AS project_name, p.status AS project_status, p.color AS project_color,
@@ -249,33 +251,33 @@ final class ProjectCrmRepository
         }
         if (($row['client_id'] ?? null) !== null
             && !(new CrmClientRepository($this->pdo))->findForViewer($row['client_id'], $viewer)) {
-            throw new \InvalidArgumentException('Unknown client');
+            throw new CrmFieldError('client_id', 'invalid_client', 'Unknown client');
         }
         if (($row['type_id'] ?? null) !== null && !(new CrmProjectTypeRepository($this->pdo))->findById($row['type_id'])) {
-            throw new \InvalidArgumentException('Unknown project type');
+            throw new CrmFieldError('type_id', 'invalid_type', 'Unknown project type');
         }
         if (($row['owner_id'] ?? null) !== null && !$this->canOwn($projectId, $row['owner_id'])) {
-            throw new \InvalidArgumentException('Owner must be an admin or a member of the project');
+            throw new CrmFieldError('owner_id', 'invalid_owner', 'Owner must be an admin or a member of the project');
         }
         if (array_key_exists('amount_minor', $fields)) {
             $amount = filter_var($fields['amount_minor'], FILTER_VALIDATE_INT);
-            if ($amount === false || $amount < 0) throw new \InvalidArgumentException('amount_minor must be a non-negative integer');
+            if ($amount === false || $amount < 0) throw new CrmFieldError('amount_minor', 'invalid_amount', 'amount_minor must be a non-negative integer');
             $row['amount_minor'] = $amount;
         }
         if (array_key_exists('currency', $fields)) {
             $cur = strtoupper(trim((string)$fields['currency']));
-            if (!in_array($cur, self::CURRENCIES, true)) throw new \InvalidArgumentException('Unknown currency');
+            if (!in_array($cur, self::CURRENCIES, true)) throw new CrmFieldError('currency', 'invalid_currency', 'Unknown currency');
             $row['currency'] = $cur;
         }
         if (array_key_exists('deadline', $fields)) {
             $d = trim((string)$fields['deadline']);
-            if ($d !== '' && !self::isDate($d)) throw new \InvalidArgumentException('deadline must be YYYY-MM-DD');
+            if ($d !== '' && !self::isDate($d)) throw new CrmFieldError('deadline', 'invalid_date', 'deadline must be YYYY-MM-DD');
             $row['deadline'] = $d !== '' ? $d : null;
         }
         foreach (self::URL_FIELDS as $k) {
             if (!array_key_exists($k, $fields)) continue;
             $u = trim((string)$fields[$k]);
-            if ($u !== '' && !preg_match('#^https?://#i', $u)) throw new \InvalidArgumentException("$k must be an http(s) URL");
+            if ($u !== '' && !preg_match('#^https?://#i', $u)) throw new CrmFieldError($k, 'invalid_url', "$k must be an http(s) URL");
             $row[$k] = $u !== '' ? mb_substr($u, 0, 500) : null;
         }
 
@@ -285,7 +287,7 @@ final class ProjectCrmRepository
             $contact = (new CrmContactRepository($this->pdo))->findById((int)$contactId);
             $belongs = $contact && $clientId !== null && (int)$contact['client_id'] === (int)$clientId;
             if (!$belongs) {
-                if (array_key_exists('contact_id', $row)) throw new \InvalidArgumentException('contact does not belong to the client');
+                if (array_key_exists('contact_id', $row)) throw new CrmFieldError('contact_id', 'invalid_contact', 'contact does not belong to the client');
                 $row['contact_id'] = null;
             }
         }
@@ -297,7 +299,7 @@ final class ProjectCrmRepository
     {
         if ($v === null || $v === '' || $v === 0 || $v === '0') return null;
         $id = filter_var($v, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($id === false || is_bool($v) || is_float($v)) throw new \InvalidArgumentException("$field must be an id");
+        if ($id === false || is_bool($v) || is_float($v)) throw new CrmFieldError($field, self::ID_ERRORS[$field] ?? 'invalid', "$field must be an id");
         return $id;
     }
 
@@ -321,7 +323,7 @@ final class ProjectCrmRepository
      * WHERE fragment over alias `pc`: '' = everything (admin), null = nothing.
      * @return array{0: ?string, 1: list<mixed>}
      */
-    private static function scopeSql(array $viewer): array
+    public static function scopeSql(array $viewer): array
     {
         if (RolePolicy::isAdmin($viewer)) return ['', []];
         if (!RolePolicy::canUseCrm($viewer)) return [null, []];

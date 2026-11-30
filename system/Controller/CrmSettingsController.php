@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controller;
 
+use App\Controller\Concerns\RespondsCrmErrors;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\CrmProjectTypeRepository;
@@ -17,6 +18,8 @@ use App\View\Renderer;
  */
 final class CrmSettingsController extends BaseController
 {
+    use RespondsCrmErrors;
+
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -63,12 +66,12 @@ final class CrmSettingsController extends BaseController
         $name = trim((string)($d['name'] ?? ''));
         $phase = $d['phase'] ?? 'lead';
         $color = $d['color'] ?? '#8B7C68';
-        if ($name === '') { $this->fail('name_required', 422); return; }
-        if (!is_string($phase) || !in_array($phase, CrmStageRepository::PHASES, true)) { $this->fail('invalid_phase', 422); return; }
-        if (!is_string($color) || !self::validColor($color)) { $this->fail('invalid_color', 422); return; }
+        if ($name === '') { $this->crmFail('name_required', 422); return; }
+        if (!is_string($phase) || !in_array($phase, CrmStageRepository::PHASES, true)) { $this->crmFail('invalid_phase', 422); return; }
+        if (!is_string($color) || !self::validColor($color)) { $this->crmFail('invalid_color', 422); return; }
         try {
             $id = $this->stages->create($name, $phase, $color);
-        } catch (\InvalidArgumentException $e) { $this->fail('invalid', 422); return; }
+        } catch (\InvalidArgumentException $e) { $this->crmError($e); return; }
         Response::json(['ok' => true, 'stage' => $this->stagePayload($id)]);
     }
 
@@ -76,26 +79,25 @@ final class CrmSettingsController extends BaseController
     {
         if (!$this->allowed()) return;
         $id = (int)$params['id'];
-        if (!$this->stages->findById($id)) { $this->fail('not_found', 404); return; }
+        if (!$this->stages->findById($id)) { $this->crmNotFound(); return; }
         $d = $req->jsonBody([]);
         $fields = [];
         if (array_key_exists('name', $d)) {
-            if (!is_string($d['name']) || trim($d['name']) === '') { $this->fail('name_required', 422); return; }
+            if (!is_string($d['name']) || trim($d['name']) === '') { $this->crmFail('name_required', 422); return; }
             $fields['name'] = $d['name'];
         }
         if (array_key_exists('phase', $d)) {
-            if (!is_string($d['phase']) || !in_array($d['phase'], CrmStageRepository::PHASES, true)) { $this->fail('invalid_phase', 422); return; }
+            if (!is_string($d['phase']) || !in_array($d['phase'], CrmStageRepository::PHASES, true)) { $this->crmFail('invalid_phase', 422); return; }
             $fields['phase'] = $d['phase'];
         }
         if (array_key_exists('color', $d)) {
-            if (!is_string($d['color']) || !self::validColor($d['color'])) { $this->fail('invalid_color', 422); return; }
+            if (!is_string($d['color']) || !self::validColor($d['color'])) { $this->crmFail('invalid_color', 422); return; }
             $fields['color'] = $d['color'];
         }
-        if (!$fields) { $this->fail('invalid', 422); return; }
+        if (!$fields) { $this->crmFail('invalid', 422); return; }
         try {
             $this->stages->update($id, $fields);
-        } catch (CrmRuleViolation $e) { $this->violation($e); return; }
-        catch (\InvalidArgumentException $e) { $this->fail('invalid', 422); return; }
+        } catch (\InvalidArgumentException | CrmRuleViolation $e) { $this->crmError($e); return; }
         Response::json(['ok' => true, 'stage' => $this->stagePayload($id)]);
     }
 
@@ -103,7 +105,7 @@ final class CrmSettingsController extends BaseController
     {
         if (!$this->allowed()) return;
         $ids = $this->orderedIds($req, array_column($this->stages->listAll(), 'id'));
-        if ($ids === null) { $this->fail('invalid_order', 422); return; }
+        if ($ids === null) { $this->crmFail('invalid_order', 422); return; }
         $this->stages->reorder($ids);
         Response::json(['ok' => true]);
     }
@@ -112,12 +114,12 @@ final class CrmSettingsController extends BaseController
     {
         if (!$this->allowed()) return;
         $id = (int)$params['id'];
-        if (!$this->stages->findById($id)) { $this->fail('not_found', 404); return; }
+        if (!$this->stages->findById($id)) { $this->crmNotFound(); return; }
         $d = $req->jsonBody([]);
         $moveTo = isset($d['move_to']) && $d['move_to'] !== '' ? (int)$d['move_to'] : null;
         try {
             $moved = $this->stages->delete($id, $moveTo, (int)($this->user['id'] ?? 0) ?: null);
-        } catch (CrmRuleViolation $e) { $this->violation($e); return; }
+        } catch (CrmRuleViolation $e) { $this->crmError($e); return; }
         Response::json(['ok' => true, 'moved' => $moved]);
     }
 
@@ -127,7 +129,7 @@ final class CrmSettingsController extends BaseController
     {
         if (!$this->allowed()) return;
         $name = trim((string)($req->jsonBody([])['name'] ?? ''));
-        if ($name === '') { $this->fail('name_required', 422); return; }
+        if ($name === '') { $this->crmFail('name_required', 422); return; }
         $id = $this->types->create($name);
         Response::json(['ok' => true, 'type' => $this->types->findById($id)]);
     }
@@ -136,9 +138,9 @@ final class CrmSettingsController extends BaseController
     {
         if (!$this->allowed()) return;
         $id = (int)$params['id'];
-        if (!$this->types->findById($id)) { $this->fail('not_found', 404); return; }
+        if (!$this->types->findById($id)) { $this->crmNotFound(); return; }
         $name = $req->jsonBody([])['name'] ?? '';
-        if (!is_string($name) || trim($name) === '') { $this->fail('name_required', 422); return; }
+        if (!is_string($name) || trim($name) === '') { $this->crmFail('name_required', 422); return; }
         $this->types->rename($id, $name);
         Response::json(['ok' => true, 'type' => $this->types->findById($id)]);
     }
@@ -147,7 +149,7 @@ final class CrmSettingsController extends BaseController
     {
         if (!$this->allowed()) return;
         $ids = $this->orderedIds($req, array_column($this->types->listAll(), 'id'));
-        if ($ids === null) { $this->fail('invalid_order', 422); return; }
+        if ($ids === null) { $this->crmFail('invalid_order', 422); return; }
         $this->types->reorder($ids);
         Response::json(['ok' => true]);
     }
@@ -156,7 +158,7 @@ final class CrmSettingsController extends BaseController
     {
         if (!$this->allowed()) return;
         $id = (int)$params['id'];
-        if (!$this->types->findById($id)) { $this->fail('not_found', 404); return; }
+        if (!$this->types->findById($id)) { $this->crmNotFound(); return; }
         $this->types->delete($id);
         Response::json(['ok' => true]);
     }
@@ -166,35 +168,8 @@ final class CrmSettingsController extends BaseController
     private function allowed(): bool
     {
         if ($this->user && RolePolicy::canManageCrmSettings($this->user)) return true;
-        $this->fail('forbidden', 403);
+        $this->crmForbidden();
         return false;
-    }
-
-    private function fail(string $code, int $status): void
-    {
-        $msg = match ($code) {
-            'forbidden'       => t('crm_settings.error.forbidden'),
-            'not_found'       => t('crm_settings.error.not_found'),
-            'name_required'   => t('crm_settings.error.name_required'),
-            'invalid_phase'   => t('crm_settings.error.invalid_phase'),
-            'invalid_color'   => t('crm_settings.error.invalid_color'),
-            'invalid_order'   => t('crm_settings.error.invalid_order'),
-            'last_lead_stage' => t('crm_settings.error.last_lead_stage'),
-            'stage_not_empty' => t('crm_settings.error.stage_not_empty'),
-            'invalid_stage'   => t('crm_settings.error.invalid_stage'),
-            default           => t('crm_settings.error.invalid'),
-        };
-        Response::json(['error' => $msg, 'code' => $code], $status);
-    }
-
-    private function violation(CrmRuleViolation $e): void
-    {
-        match ($e->reason) {
-            'last_lead_stage' => $this->fail('last_lead_stage', 409),
-            'stage_not_empty' => $this->fail('stage_not_empty', 409),
-            'forbidden'       => $this->fail('forbidden', 403),
-            default           => $this->fail('invalid_stage', 422),
-        };
     }
 
     /** @return list<int>|null the posted `ids` when they are exactly the existing ids, else null */
