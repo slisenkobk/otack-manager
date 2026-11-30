@@ -239,6 +239,7 @@ final class Factory
                 App::make('entity_lifecycle'),
                 App::make('domain_events'),
                 App::make('db'),
+                App::make('columns'),
             ),
             'TaskLink'   => new TaskLinkController(
                 $view, $user,

@@ -7,6 +7,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\TaskColumnRepository;
 use App\Repository\TaskRepository;
 use App\Service\DomainEvents;
 use App\Service\EntityLifecycle;
@@ -25,6 +26,7 @@ final class TaskBoardController extends BaseController {
         private EntityLifecycle $lifecycle,
         private DomainEvents $domainEvents,
         private PDO $db,
+        private TaskColumnRepository $columns,
     ) {
         parent::__construct($view, $user);
     }
@@ -58,6 +60,9 @@ final class TaskBoardController extends BaseController {
         $columnId  = (int)$params['cid'];
         if (!$this->projects->findById($projectId)) { Response::json(['error' => 'Not found'], 404); return; }
         $this->assertMember($projectId);
+        // The column must belong to the project the caller was checked against.
+        $column = $this->columns->findById($columnId);
+        if (!$column || (int)$column['project_id'] !== $projectId) { Response::json(['error' => 'Not found'], 404); return; }
         $offset = max(0, (int)($req->query['offset'] ?? 0));
         $limit  = min(200, max(1, (int)($req->query['limit'] ?? 50)));
         $rows   = $this->tasks->listForColumnPaged($columnId, $limit, $offset);

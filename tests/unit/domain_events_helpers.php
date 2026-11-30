@@ -154,7 +154,8 @@ function _de_web_board(array $s): \App\Controller\TaskBoardController
 {
     $x = $s['services'];
     return new \App\Controller\TaskBoardController(_de_view(), $s['admin'],
-        $x['tasks'], $x['projects'], $x['members'], $x['entity_lifecycle'], $s['de'], $s['pdo']);
+        $x['tasks'], $x['projects'], $x['members'], $x['entity_lifecycle'], $s['de'], $s['pdo'],
+        $x['columns']);
 }
 
 function _de_web_project(array $s): \App\Controller\ProjectController
