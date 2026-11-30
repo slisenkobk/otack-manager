@@ -64,9 +64,15 @@ final class TaskParticipantController extends BaseController {
         }
         unset($ids[(int)($task['assignee_id'] ?? 0)]);
 
+        $before = $this->participants->listForTask($id);
         $diff = $this->participants->set($id, array_values($ids));
         $list = $this->participants->listForTask($id);
         if ($diff['added'] || $diff['removed']) {
+            // Names for added/removed ids (removed ones are gone from $list).
+            $byId = [];
+            foreach (array_merge($before, $list) as $p) $byId[(int)$p['user_id']] = (string)$p['name'];
+            $diff['added_names']   = array_map(fn($u) => $byId[$u] ?? ('#' . $u), $diff['added']);
+            $diff['removed_names'] = array_map(fn($u) => $byId[$u] ?? ('#' . $u), $diff['removed']);
             $this->domainEvents->taskParticipantsChanged($this->user, $task, $list, $diff);
         }
         Response::json([

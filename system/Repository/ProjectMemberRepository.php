@@ -18,6 +18,7 @@ final class ProjectMemberRepository {
         $this->pdo->prepare(
             'DELETE FROM project_members WHERE project_id = ? AND user_id = ?'
         )->execute([$projectId, $userId]);
+        (new TaskParticipantRepository($this->pdo))->removeUserFromProject($projectId, $userId);
     }
 
     /** @return list<array<string,mixed>> */

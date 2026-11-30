@@ -44,10 +44,26 @@ $meta['links'] = $meta['links'] ?? 0;
     <?php endif; ?>
   </div>
   <div class="kanban-card__title"><?= e($t['title']) ?></div>
-  <?php if (!empty($t['assignee_id'])): ?>
+  <?php
+    $stack = array_values(array_filter($t['participants'] ?? [], fn($p) => (int)$p['user_id'] !== (int)($t['assignee_id'] ?? 0)));
+    $stackNames = implode(', ', array_column($stack, 'name'));
+  ?>
+  <?php if (!empty($t['assignee_id']) || $stack): ?>
     <div class="kanban-card__assignee">
-      <?= user_avatar_html((int)$t['assignee_id'], $t['assignee_name'] ?? '?', $t['assignee_avatar'] ?? null, 'xs') ?>
-      <span><?= e($t['assignee_name'] ?? '?') ?></span>
+      <?php if (!empty($t['assignee_id'])): ?>
+        <?= user_avatar_html((int)$t['assignee_id'], $t['assignee_name'] ?? '?', $t['assignee_avatar'] ?? null, 'xs') ?>
+        <span><?= e($t['assignee_name'] ?? '?') ?></span>
+      <?php endif; ?>
+      <?php if ($stack): ?>
+        <span class="participant-stack" role="img" title="<?= e(t('tasks.participants') . ': ' . $stackNames) ?>" aria-label="<?= e(t('tasks.participants') . ': ' . $stackNames) ?>">
+          <?php foreach (array_slice($stack, 0, 3) as $p): ?>
+            <?= user_avatar_html((int)$p['user_id'], $p['name'], $p['avatar'] ?? null, 'xs', ['extra_class' => 'participant-stack__av', 'title' => '']) ?>
+          <?php endforeach; ?>
+          <?php if (count($stack) > 3): ?>
+            <span class="participant-stack__more">+<?= count($stack) - 3 ?></span>
+          <?php endif; ?>
+        </span>
+      <?php endif; ?>
     </div>
   <?php endif; ?>
   <?php if (!empty($t['due_date']) || $meta['comments'] || $meta['attachments'] || $meta['links']): ?>

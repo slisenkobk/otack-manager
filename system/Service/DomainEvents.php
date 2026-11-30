@@ -212,6 +212,8 @@ final class DomainEvents
             'participant_names' => $names,
             'added'             => $diff['added'],
             'removed'           => $diff['removed'],
+            'added_names'       => $diff['added_names'] ?? [],
+            'removed_names'     => $diff['removed_names'] ?? [],
             'actor_name'        => $actor['name'],
             'url'               => \abs_url('/tasks/' . $id),
         ]);

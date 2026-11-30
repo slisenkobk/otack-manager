@@ -198,6 +198,9 @@ return [
     'tasks.related'         => 'Related tasks',
     'tasks.no_related'      => 'No related tasks yet.',
     'tasks.link_search'     => 'Search tasks in this project (id or title)…',
+    'tasks.participants'    => 'Participants',
+    'tasks.participants.none' => 'No participants',
+    'tasks.participants.responsible' => 'Responsible person',
     'tasks.unassigned'      => 'Unassigned',
     'tasks.unknown_user'    => 'unknown',
     'tasks.promote_to_project' => 'Promote to project',
@@ -792,6 +795,7 @@ return [
     // builder ("column id updated") with explicit per-field labels.
     'js.toast.column_changed'          => 'Column changed',
     'js.toast.assignee_changed'        => 'Assignee changed',
+    'js.toast.participants_changed'    => 'Participants updated',
     'js.toast.due_changed'             => 'Due date changed',
     'js.toast.priority_changed'        => 'Priority changed',
     'js.toast.updated'                 => 'Updated',

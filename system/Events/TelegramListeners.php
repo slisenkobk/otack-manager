@@ -43,6 +43,12 @@ final class TelegramListeners
         $events->on('task.assignee_changed', function ($p) use ($tg, $tgEsc, $tgBold) {
             $tg->notify('task.assignee_changed', "[TASK] " . $tgBold($p['actor_name']) . " assigned \"" . $tgEsc($p['title']) . "\" to " . $tgBold($p['assignee_name']), $p['url'] ?? null, $p);
         });
+        $events->on('task.participants_changed', function ($p) use ($tg, $tgEsc, $tgBold) {
+            $parts = [];
+            if (!empty($p['added_names']))   $parts[] = "added "   . $tgEsc(implode(', ', $p['added_names']));
+            if (!empty($p['removed_names'])) $parts[] = "removed " . $tgEsc(implode(', ', $p['removed_names']));
+            $tg->notify('task.participants_changed', "[TASK] " . $tgBold($p['actor_name']) . " changed participants of \"" . $tgEsc($p['title']) . "\": " . implode('; ', $parts), $p['url'] ?? null, $p);
+        });
         $events->on('comment.created', function ($p) use ($tg, $tgEsc, $tgBold) {
             $reply = !empty($p['reply_to_author'])
                 ? " (reply to " . $tgBold($p['reply_to_author']) . ")"

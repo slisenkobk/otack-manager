@@ -97,4 +97,11 @@ final class TaskParticipantRepository {
         $stmt->execute([$taskId, $userId]);
         return (bool)$stmt->fetch();
     }
+
+    /** Drop a user's participation in every task of one project (they left the project). */
+    public function removeUserFromProject(int $projectId, int $userId): void {
+        $this->pdo->prepare(
+            'DELETE FROM task_participants WHERE user_id = ? AND task_id IN (SELECT id FROM tasks WHERE project_id = ?)'
+        )->execute([$userId, $projectId]);
+    }
 }

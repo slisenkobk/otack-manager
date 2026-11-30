@@ -1,0 +1,62 @@
+/* Task participants: task-page picker + kanban avatar stack */
+
+.participants-picker__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: 1;
+  min-width: 0;
+}
+.participants-picker__avatars { display: inline-flex; flex-shrink: 0; }
+.participants-picker__avatars .user-avatar + .user-avatar { margin-left: calc(var(--space-2) * -1); }
+.participants-picker__avatars .user-avatar { border: 2px solid var(--paper); box-sizing: content-box; }
+
+.participants-picker .participants-picker__row {
+  min-height: 44px;
+  box-sizing: border-box;
+  /* checkbox | avatar | name; the responsible-person hint drops under the name */
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  /* rows are <label>s: undo the sidebar's uppercase mono field-label style */
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  font-size: 13px; /* same as .assignee-dropdown__row */
+  color: var(--text-2);
+}
+.participants-picker__row input[type="checkbox"] {
+  width: 18px; height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent, var(--ink-3));
+  cursor: pointer;
+}
+.participants-picker__row input[type="checkbox"]:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring-alpha); }
+.participants-picker__row input[type="checkbox"]:disabled { cursor: not-allowed; }
+.participants-picker__row:has(input:disabled) { cursor: default; color: var(--text-muted); }
+.participants-picker__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.participants-picker__hint { grid-column: 3; font-size: var(--fz-small); color: var(--text-muted); line-height: 1.2; }
+.participants-picker__hint[hidden] { display: none; }
+
+/* Kanban card: up to 3 avatars + "+N" after the assignee */
+.participant-stack { display: inline-flex; align-items: center; margin-left: auto; flex-shrink: 0; }
+.participant-stack__av { border: 2px solid var(--paper); box-sizing: content-box; }
+.participant-stack__av + .participant-stack__av,
+.participant-stack__av + .participant-stack__more { margin-left: calc(var(--space-2) * -1); }
+.participant-stack__more {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  box-sizing: content-box;
+  background: var(--paper-2);
+  color: var(--text-2);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+}

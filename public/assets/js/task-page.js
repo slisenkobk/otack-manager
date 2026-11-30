@@ -1,5 +1,6 @@
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
+import { initParticipants } from './task-participants.js';
 
 (() => {
   const titleEl = document.querySelector('.task-title');
@@ -112,6 +113,8 @@ import { logSilent, t, withButtonBusy } from './utils.js';
       });
     });
   });
+
+  initParticipants(sidebar, taskId);
 
   // Sidebar selectors
   sidebar.querySelectorAll('[data-field]').forEach(field => {

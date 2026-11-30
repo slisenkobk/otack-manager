@@ -224,6 +224,34 @@
     </div>
 
     <div class="field mb-7">
+      <label class="section-label" id="participants-label"><?= e(t('tasks.participants')) ?></label>
+      <?php
+        $partIds = array_map('intval', array_column($participants ?? [], 'user_id'));
+        $assigneeIdNow = (int)($task['assignee_id'] ?? 0);
+      ?>
+      <div class="assignee-picker participants-picker" data-participants-picker data-assignee-id="<?= $assigneeIdNow ?>"
+           data-empty-text="<?= e(t('tasks.participants.none')) ?>">
+        <button type="button" class="assignee-picker__btn" data-toggle aria-haspopup="true" aria-expanded="false" aria-labelledby="participants-label">
+          <span class="participants-picker__summary" data-summary></span>
+          <i class="fa-solid fa-chevron-down assignee-picker__chevron"></i>
+        </button>
+        <div class="assignee-picker__pop participants-picker__pop" role="group" aria-labelledby="participants-label" hidden>
+          <?php foreach ($members as $m):
+            $mid = (int)$m['id'];
+            $isResp = $mid === $assigneeIdNow;
+          ?>
+            <label class="assignee-dropdown__row participants-picker__row" data-user-id="<?= $mid ?>" data-name="<?= e($m['name']) ?>">
+              <input type="checkbox" value="<?= $mid ?>"<?= in_array($mid, $partIds, true) ? ' checked' : '' ?><?= $isResp ? ' disabled' : '' ?>>
+              <?= user_avatar_html($mid, $m['name'], $m['avatar'] ?? null, 'sm', ['title' => '']) ?>
+              <span class="participants-picker__name"><?= e($m['name']) ?></span>
+              <span class="participants-picker__hint" data-hint<?= $isResp ? '' : ' hidden' ?>><?= e(t('tasks.participants.responsible')) ?></span>
+            </label>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+
+    <div class="field mb-7">
       <label for="f-task-due-date" class="section-label"><?= e(t('tasks.due_date')) ?></label>
       <input id="f-task-due-date" class="input" type="date" data-field="due_date" value="<?= e($task['due_date'] ?? '') ?>">
     </div>
