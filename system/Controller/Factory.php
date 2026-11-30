@@ -127,6 +127,12 @@ final class Factory
                 App::make('users'),
                 App::make('crm_finance_strip'),
             ),
+            'CrmAnalytics' => new CrmAnalyticsController(
+                $view, $user,
+                App::make('crm_analytics_query'),
+                App::make('crm_stages'),
+                App::make('crm_payments'),
+            ),
             'CrmProject' => new CrmProjectController(
                 $view, $user,
                 App::make('project_crm'),

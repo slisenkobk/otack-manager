@@ -1,0 +1,65 @@
+/* crm-analytics.css — pipeline Analytics view (/crm?view=analytics): cards with CSS bars, no chart library. */
+.crm-an__period { margin-left: var(--space-4); }
+.crm-an__grid { display: grid; grid-template-columns: 1fr; gap: var(--space-5); min-width: 0; }
+.crm-an__card { display: grid; gap: var(--space-4); align-content: start; min-width: 0; padding: var(--space-5); background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.crm-an__h { margin: 0; font-size: var(--fz-h3); color: var(--text); }
+.crm-an__sub { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: baseline; font-size: var(--fz-ui); color: var(--text); }
+.crm-an__scale { font-size: var(--fz-small); font-weight: 400; color: var(--text-muted); }
+.crm-an__need { font-variant-numeric: tabular-nums; }
+.crm-an__empty { margin: 0; color: var(--text); font-weight: 600; }
+.crm-an__need { margin: 0; color: var(--text-muted); font-size: var(--fz-small); overflow-wrap: anywhere; }
+
+/* horizontal bars: label above the track on phones, in one row from 600px */
+.crm-an__bars, .crm-an__months, .crm-an__stats { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); min-width: 0; }
+.crm-an__bar { display: grid; gap: var(--space-2); min-width: 0; }
+.crm-an__bar-name { color: var(--text); font-size: var(--fz-ui); overflow-wrap: anywhere; }
+.crm-an__bar-val { color: var(--text-2); font-size: var(--fz-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crm-an__track { display: block; height: 14px; background: var(--paper-3); border-radius: var(--radius-sm); overflow: hidden; min-width: 0; }
+.crm-an__fill { display: block; height: 100%; min-width: 2px; border-radius: var(--radius-sm); background: var(--accent); }
+.crm-an__fill--time { background: var(--info); }
+.crm-an__fill--received { background: var(--success); }
+.crm-an__fill--expected { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* revenue */
+.crm-an__legend { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: 0; font-size: var(--fz-small); color: var(--text-2); }
+.crm-an__key { display: inline-flex; align-items: center; gap: var(--space-3); }
+.crm-an__swatch { width: 14px; height: 14px; border-radius: var(--radius-xs); }
+.crm-an__swatch--received { background: var(--success); }
+.crm-an__swatch--expected { box-shadow: inset 0 0 0 2px var(--accent); }
+.crm-an__rev-set { display: grid; gap: var(--space-6); min-width: 0; }
+.crm-an__rev { display: grid; gap: var(--space-4); min-width: 0; }
+.crm-an__months { gap: var(--space-2); }
+.crm-an__mhead, .crm-an__month { display: grid; grid-template-columns: minmax(0, 1fr) minmax(84px, auto) minmax(84px, auto); grid-template-areas: "mo rc ex" "bar bar bar"; column-gap: var(--space-3); row-gap: var(--space-2); align-items: center; }
+.crm-an__mhead { grid-template-areas: none; padding: 0 var(--space-2); color: var(--text-muted); font-size: var(--fz-small); }
+.crm-an__month { padding: var(--space-2); border-radius: var(--radius-sm); min-height: 30px; }
+.crm-an__month:hover, .crm-an__month:focus-visible { background: var(--paper-3); outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.crm-an__mo { grid-area: mo; font-size: var(--fz-small); color: var(--text-2); white-space: nowrap; }
+.crm-an__mv { text-align: right; font-size: var(--fz-small); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.crm-an__month .crm-an__mv:nth-of-type(2) { grid-area: rc; }
+.crm-an__month .crm-an__mv:nth-of-type(3) { grid-area: ex; }
+.crm-an__mv.is-none { color: var(--text-muted); }
+.crm-an__duo { grid-area: bar; display: grid; gap: 2px; min-width: 0; }
+.crm-an__duo .crm-an__fill { height: 6px; min-width: 2px; }
+.crm-an__duo .crm-an__fill--expected { box-shadow: inset 0 0 0 1px var(--accent); }
+.crm-an__details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--text-link); font-size: var(--fz-small); }
+.crm-an__table { width: 100%; border-collapse: collapse; font-size: var(--fz-small); font-variant-numeric: tabular-nums; }
+.crm-an__table th, .crm-an__table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--rule); color: var(--text); font-weight: 400; }
+.crm-an__table thead th { color: var(--text-muted); }
+
+/* stats */
+.crm-an__stat { display: grid; gap: var(--space-2); }
+.crm-an__big { font-size: var(--fz-h2); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.crm-an__note { color: var(--text-muted); font-size: var(--fz-small); }
+.crm-an__stats--row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (min-width: 600px) {
+  .crm-an__bar { grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
+  .crm-an__mhead, .crm-an__month { grid-template-columns: 92px minmax(0, 1fr) 110px 110px; }
+  .crm-an__month { grid-template-areas: "mo bar rc ex"; }
+  .crm-an__mhead span:first-child { grid-column: 1 / 3; }
+}
+@media (min-width: 1024px) {
+  .crm-an__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crm-an__card--wide { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) { .crm-an__period { margin-left: 0; } }

@@ -59,14 +59,17 @@ class CrmBoardController extends BaseController
     public function index(Request $req, array $params = []): void
     {
         if (!$this->user || !RolePolicy::canUseCrm($this->user)) { Response::forbidden('No CRM access'); return; }
+        $mode = (string)($req->query['view'] ?? '');
+        if ($mode === 'analytics' && !RolePolicy::canSeeCrmFinance($this->user)) { Response::forbidden('No analytics access'); return; }
         $csrf = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', ['user' => $this->user, 'activeNav' => 'crm', 'csrfToken' => $csrf]);
         $topbar  = $this->view->render('partials/topbar', ['user' => $this->user, 'crumb' => t('crm_board.title')]);
         Response::html($this->view->render('layouts/main', [
             'title' => t('crm_board.title'), 'csrfToken' => $csrf, 'sidebar' => $sidebar, 'topbar' => $topbar,
-            'content' => ($req->query['view'] ?? '') === 'list'
+            'content' => $mode === 'analytics' ? Factory::make('CrmAnalytics', $this->view, $this->user)->content($req->query)
+                : ($mode === 'list'
                 ? Factory::make('CrmList', $this->view, $this->user)->content($req->query)
-                : $this->content((int)($req->query['project'] ?? 0), $req->query),
+                : $this->content((int)($req->query['project'] ?? 0), $req->query)),
         ]));
     }
 
