@@ -133,6 +133,7 @@ function _tickFlockIsFree(string $path): bool {
 function _tickWaitHeld(string $path, int $timeoutMs = 15000): void {
     $deadline = microtime(true) + $timeoutMs / 1000;
     while (microtime(true) < $deadline) {
+        clearstatcache(true, $path); // one poll between the holder's fopen(c) and fwrite() would otherwise cache size 0 until the timeout
         if (is_file($path) && filesize($path) > 0 && !_tickFlockIsFree($path)) { return; }
         usleep(20_000);
     }
