@@ -8,7 +8,7 @@ $f = $d['funnel'];
     <p class="crm-an__empty"><?= e(t('crm.analytics.empty')) ?></p>
     <p class="crm-an__need"><?= e(t('crm.analytics.funnel_need')) ?></p>
   <?php else: ?>
-    <p class="crm-an__need"><?= e(t('crm.analytics.funnel_hint')) ?> <?= e(t('crm.analytics.funnel_entered', ['n' => $f['entered']])) ?></p>
+    <p class="crm-an__need"><?= e(t('crm.analytics.funnel_hint')) ?> <?= e(tn('crm.analytics.funnel_entered', (int)$f['entered'])) ?></p>
     <ol class="crm-an__bars">
       <?php foreach ($f['steps'] as $s): ?>
         <li class="crm-an__bar" aria-label="<?= e($s['name'] . ': ' . $s['count'] . ' (' . number_format($s['pct'], 1) . '%)') ?>">

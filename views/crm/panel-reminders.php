@@ -41,11 +41,11 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
     </details>
   <?php endif; ?>
   <form class="crm-panel__form" data-panel-form="reminder-add" novalidate>
-    <label class="crm-panel__fl crm-panel__fl--wide"><span class="crm-panel__label"><?= e(t('crm.panel.reminders.text')) ?></span>
+    <label class="crm-panel__fl crm-panel__fl--wide"><span class="crm-panel__label field__label"><?= e(t('crm.panel.reminders.text')) ?></span>
       <input class="input" type="text" name="text" maxlength="500"></label>
-    <label class="crm-panel__fl"><span class="crm-panel__label"><?= e(t('crm.panel.reminders.due')) ?></span>
+    <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.reminders.due')) ?></span>
       <input class="input" type="date" name="due_date" value="<?= e($today) ?>"></label>
-    <label class="crm-panel__fl"><span class="crm-panel__label"><?= e(t('crm.panel.reminders.assignee')) ?></span>
+    <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.reminders.assignee')) ?></span>
       <select class="input" name="user_id">
         <?php foreach ($assignees as $a): ?><option value="<?= (int)$a['id'] ?>"<?= (int)$a['id'] === (int)$meId ? ' selected' : '' ?>><?= e($a['name']) ?></option><?php endforeach; ?>
       </select></label>

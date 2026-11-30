@@ -47,7 +47,7 @@
 .crm-list__wrap.can-left.can-right { box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .22), inset -10px 0 8px -8px rgba(0, 0, 0, .22); }
 .crm-ltable { width: 100%; min-width: 880px; border-collapse: collapse; font-size: var(--fz-ui); }
 .crm-ltable th, .crm-ltable td { padding: var(--space-4) var(--space-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--rule); white-space: nowrap; }
-.crm-ltable th { background: var(--paper-2); font-size: var(--fz-small); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.crm-ltable th { background: var(--paper-2); font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
 .crm-ltable tbody tr:last-child td { border-bottom: 0; }
 .crm-ltable tbody tr[data-row] { cursor: pointer; }
 .crm-ltable tbody tr[data-row]:hover { background: var(--paper-2); }

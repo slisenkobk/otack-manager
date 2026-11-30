@@ -164,7 +164,8 @@
 }
 .crm-urgency__when { flex: 0 0 auto; font-weight: 600; white-space: nowrap; }
 .crm-urgency__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.crm-urgency--overdue { background: var(--danger-bg); color: var(--danger); }
+.crm-urgency--overdue { background: var(--danger-bg); color: #A83527; }  /* 4.95:1 on --danger-bg (was 4.49:1) */
+:root[data-theme="dark"] .crm-urgency--overdue { color: #E0705F; }  /* 5.29:1 (was 4.44:1) */
 .crm-urgency--overdue .crm-urgency__text { color: var(--text-2); }
 .crm-urgency--today { background: var(--warning-bg); color: var(--text); }
 .crm-urgency--today i { color: var(--warning); }

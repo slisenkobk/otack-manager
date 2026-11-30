@@ -52,11 +52,11 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
       <?php if (!$payments): ?><li class="crm-panel__empty" data-empty><?= e(t('crm.panel.payments.empty')) ?></li><?php endif; ?>
     </ul>
     <form class="crm-panel__form" data-panel-form="payment-add" novalidate>
-      <label class="crm-panel__fl crm-panel__fl--wide"><span class="crm-panel__label"><?= e(t('crm.panel.payments.label')) ?></span>
+      <label class="crm-panel__fl crm-panel__fl--wide"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.label')) ?></span>
         <input class="input" type="text" name="label" maxlength="200"></label>
-      <label class="crm-panel__fl"><span class="crm-panel__label"><?= e(t('crm.panel.payments.amount')) ?></span>
+      <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.amount')) ?></span>
         <input class="input" type="text" name="amount" inputmode="decimal" autocomplete="off"></label>
-      <label class="crm-panel__fl"><span class="crm-panel__label"><?= e(t('crm.panel.payments.planned_date')) ?></span>
+      <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.planned_date')) ?></span>
         <input class="input" type="date" name="planned_date"></label>
       <button type="submit" class="btn btn--secondary btn--sm"><?= e(t('crm.panel.payments.add')) ?></button>
       <span class="crm-panel__error" data-panel-error hidden></span>

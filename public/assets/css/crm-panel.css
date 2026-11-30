@@ -145,7 +145,7 @@
 /* Fields */
 .crm-panel__fields { display: grid; gap: var(--space-6); }
 .crm-panel__field { position: relative; display: grid; gap: var(--space-2); min-width: 0; }
-.crm-panel__label { font-size: var(--fz-small); color: var(--text-muted); }
+.crm-panel__label { display: block; }
 .crm-panel .input { min-height: 44px; width: 100%; box-sizing: border-box; }
 .crm-panel__saved {
   position: absolute;

@@ -59,7 +59,7 @@ $kindLabels = ['company' => t('crm_clients.kind.company'), 'person' => t('crm_cl
             <?php if ($finance): ?>
               <td class="crm-table__num" data-label="<?= e(t('crm_clients.col.totals')) ?>">
                 <?php if ($c['totals']): foreach ($c['totals'] as $line): ?>
-                  <span class="crm-money"><?= e($line) ?></span>
+                  <span class="crm-money mono"><?= e($line) ?></span>
                 <?php endforeach; else: ?><span class="muted">&mdash;</span><?php endif; ?>
               </td>
             <?php endif; ?>

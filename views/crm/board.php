@@ -7,7 +7,7 @@ foreach ($columns as $c) { if ($c['total'] > 0 && $c['stage']['phase'] !== 'lost
      data-count-label="<?= e(t('crm_board.count_label', ['n' => ':n'])) ?>">
   <div class="crm-bar">
     <div class="crm-bar__actions">
-      <button type="button" class="btn btn--primary" data-new-project><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></button>
+      <button type="button" class="btn btn--secondary" data-new-project><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></button>
       <button type="button" class="btn btn--secondary" data-add-existing><?= e(t('crm_board.add_existing')) ?></button>
       <?php $view = 'board'; require __DIR__ . '/view-switch.php'; ?>
     </div>

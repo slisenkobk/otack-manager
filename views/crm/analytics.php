@@ -8,7 +8,7 @@ $barColor = fn(string $c): string => preg_match('/^#[0-9a-fA-F]{3,8}$/', $c) ? $
 <div class="crm-board-page crm-an" data-crm-analytics>
   <div class="crm-bar">
     <div class="crm-bar__actions">
-      <a class="btn btn--primary" href="/crm?new=1"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></a>
+      <a class="btn btn--secondary" href="/crm?new=1"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></a>
       <?php require __DIR__ . '/view-switch.php'; ?>
       <nav class="crm-viewsw crm-an__period" aria-label="<?= e(t('crm.analytics.period_aria')) ?>">
         <?php foreach ($periods as $key => $label): ?>

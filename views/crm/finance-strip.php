@@ -30,7 +30,7 @@ $hold = $strip['on_hold'];
     <?php endforeach; ?>
   </div>
   <?php if ((int)$hold['count'] > 0): ?>
-    <p class="crm-fin__hold"><?= e(t('crm.finance.on_hold', ['n' => (string)$hold['count'], 'sums' => $hold['sums'] ? implode(', ', CrmMoney::formatMap($hold['sums'], $locale)) : '—'])) ?></p>
+    <p class="crm-fin__hold"><?= e(tn('crm.finance.on_hold', (int)$hold['count'], ['sums' => $hold['sums'] ? implode(', ', CrmMoney::formatMap($hold['sums'], $locale)) : '—'])) ?></p>
   <?php endif; ?>
 </section>
 <script type="module" src="<?= e(asset_url('/assets/js/crm-finance.js')) ?>"></script>

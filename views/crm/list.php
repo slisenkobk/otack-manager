@@ -20,7 +20,7 @@ $hasFilters = $active > 0;
 <div class="crm-board-page crm-list-page" data-crm-list>
   <div class="crm-bar">
     <div class="crm-bar__actions">
-      <a class="btn btn--primary" href="/crm?new=1"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></a>
+      <a class="btn btn--secondary" href="/crm?new=1"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></a>
       <?php require __DIR__ . '/view-switch.php'; ?>
     </div>
   </div>
@@ -40,7 +40,7 @@ $hasFilters = $active > 0;
       <?php endif; ?>
     </div>
   <?php else: ?>
-    <p class="crm-list__count" role="status"><?= e(t('crm_board.count_label', ['n' => (string)$total])) ?></p>
+    <p class="crm-list__count" role="status"><?= e(tn('crm.list.count', (int)$total)) ?></p>
     <div class="crm-list__wrap">
       <table class="crm-ltable">
         <thead><tr>
@@ -70,7 +70,7 @@ $hasFilters = $active > 0;
               <?php endif; ?>
               <td data-label="<?= e(t('crm.list.col_next')) ?>" class="crm-list__next"><?php require __DIR__ . '/list-next.php'; ?></td>
               <td data-label="<?= e(t('crm.list.col_owner')) ?>"><?= !empty($r['owner_name']) ? e((string)$r['owner_name']) : '<span class="crm-card__none">' . e(t('crm.list.unassigned')) . '</span>' ?></td>
-              <td data-label="<?= e(t('crm.list.col_created')) ?>" class="crm-list__num"><?= e(substr((string)$r['created_at'], 0, 10)) ?></td>
+              <td data-label="<?= e(t('crm.list.col_created')) ?>" class="crm-list__num"><?= e(fmt_date((string)$r['created_at'])) ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

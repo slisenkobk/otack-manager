@@ -5,8 +5,10 @@
 .crm-label {
   display: block;
   margin-bottom: var(--space-2);
-  font-size: var(--fz-xs);
-  letter-spacing: .1em;
+  font-family: var(--font-mono);  /* same look as .field__label (forms.css) */
+  font-size: var(--fz-micro);
+  font-weight: 500;
+  letter-spacing: var(--ls-mono);
   text-transform: uppercase;
   color: var(--text-muted);
 }

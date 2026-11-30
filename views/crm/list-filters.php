@@ -14,30 +14,30 @@ $sel = fn($a, $b) => (string)$a === (string)$b ? ' selected' : '';
     </button>
   </div>
   <div class="crm-lf__panel" id="crm-lf-panel" data-lf-panel>
-    <label class="crm-lf__field"><span><?= e(t('crm.list.filter_owner')) ?></span>
+    <label class="crm-lf__field"><span class="field__label"><?= e(t('crm.list.filter_owner')) ?></span>
       <select class="input" name="owner">
         <option value=""><?= e(t('crm.list.all')) ?></option>
         <option value="none"<?= $sel($f['owner'], 'none') ?>><?= e(t('crm.list.unassigned')) ?></option>
         <?php foreach ($owners as $o): ?><option value="<?= (int)$o['id'] ?>"<?= $sel($f['owner'], $o['id']) ?>><?= e($o['name']) ?></option><?php endforeach; ?>
       </select></label>
-    <label class="crm-lf__field"><span><?= e(t('crm.list.filter_type')) ?></span>
+    <label class="crm-lf__field"><span class="field__label"><?= e(t('crm.list.filter_type')) ?></span>
       <select class="input" name="type">
         <option value=""><?= e(t('crm.list.all')) ?></option>
         <?php foreach ($types as $ty): ?><option value="<?= (int)$ty['id'] ?>"<?= $sel($f['type'], $ty['id']) ?>><?= e($ty['name']) ?></option><?php endforeach; ?>
       </select></label>
-    <label class="crm-lf__field"><span><?= e(t('crm.list.filter_stage')) ?></span>
+    <label class="crm-lf__field"><span class="field__label"><?= e(t('crm.list.filter_stage')) ?></span>
       <select class="input" name="stage">
         <option value=""><?= e(t('crm.list.all')) ?></option>
         <?php foreach ($stages as $s): ?><option value="<?= (int)$s['id'] ?>"<?= $sel($f['stage'], $s['id']) ?>><?= e($s['name']) ?></option><?php endforeach; ?>
       </select></label>
     <?php if ($money): ?>
-      <label class="crm-lf__field"><span><?= e(t('crm.list.filter_pay')) ?></span>
+      <label class="crm-lf__field"><span class="field__label"><?= e(t('crm.list.filter_pay')) ?></span>
         <select class="input" name="pay">
           <option value=""><?= e(t('crm.list.all')) ?></option>
           <?php foreach (['expected', 'partial', 'paid'] as $p): ?><option value="<?= $p ?>"<?= $sel($f['pay'], $p) ?>><?= e(t('crm_board.pay.' . $p)) ?></option><?php endforeach; ?>
         </select></label>
     <?php endif; ?>
-    <label class="crm-lf__field"><span><?= e(t('crm.list.filter_deadline')) ?></span>
+    <label class="crm-lf__field"><span class="field__label"><?= e(t('crm.list.filter_deadline')) ?></span>
       <select class="input" name="deadline">
         <option value=""><?= e(t('crm.list.all')) ?></option>
         <?php foreach (['overdue' => t('crm.list.deadline.overdue'), 'week' => t('crm.list.deadline.week'), 'month' => t('crm.list.deadline.month'), 'none' => t('crm.list.deadline.none')] as $d => $label): ?><option value="<?= $d ?>"<?= $sel($f['deadline'], $d) ?>><?= e($label) ?></option><?php endforeach; ?>
