@@ -134,7 +134,7 @@ final class PublicFormController extends BaseController
         // the bot believes it succeeded — no signal back, no retry.
         $honeypotValue = (string)($req->post[self::HONEYPOT_FIELD] ?? '');
         if ($honeypotValue !== '') {
-            Response::html($this->view->render('public/form-thanks', ['form' => $form], null));
+            Response::html($this->view->render('public/form-thanks', ['form' => $form, 'saved' => false], null));
             return;
         }
 
@@ -150,7 +150,7 @@ final class PublicFormController extends BaseController
         if ($ts === 0 || !hash_equals($expected, $sig)
             || ($now - $ts) < self::MIN_FILL_SECONDS
             || ($now - $ts) > self::MAX_FILL_SECONDS) {
-            Response::html($this->view->render('public/form-thanks', ['form' => $form], null));
+            Response::html($this->view->render('public/form-thanks', ['form' => $form, 'saved' => false], null));
             return;
         }
 
@@ -161,7 +161,7 @@ final class PublicFormController extends BaseController
             http_response_code(429);
             Response::html(
                 '<!doctype html><meta charset="utf-8"><title>Too many submissions</title>'
-                . '<style>body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F0E6;color:#1A1612;}'
+                . '<style nonce="' . e(csp_nonce()) . '">body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F0E6;color:#1A1612;}'
                 . 'div{max-width:520px;text-align:center;padding:32px;}</style>'
                 . '<div><h1>Slow down</h1><p>You\'ve submitted this form a few times already. Please try again in 10 minutes.</p></div>'
             );

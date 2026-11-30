@@ -71,13 +71,13 @@ final class PublicPollController extends BaseController
 
         // Honeypot — silent 200 with the standard thanks page so bots see no signal.
         if ((string)($req->post[self::HONEYPOT_FIELD] ?? '') !== '') {
-            $this->renderThanks($poll);
+            $this->renderThanks($poll, false);
             return;
         }
 
         // Time-trap — silent thanks on tampering (defence in depth, not the primary gate).
         if (!$this->verifyTimeTrap($req, (string)$poll['hash'])) {
-            $this->renderThanks($poll);
+            $this->renderThanks($poll, false);
             return;
         }
 
@@ -338,10 +338,11 @@ final class PublicPollController extends BaseController
         ], null));
     }
 
-    private function renderThanks(array $poll): void
+    private function renderThanks(array $poll, bool $saved = true): void
     {
         Response::html($this->view->render('public/poll-thanks', [
-            'poll' => $poll,
+            'poll'  => $poll,
+            'saved' => $saved,
         ], null));
     }
 
@@ -371,7 +372,7 @@ final class PublicPollController extends BaseController
         http_response_code(429);
         Response::html(
             '<!doctype html><meta charset="utf-8"><title>Too many requests</title>'
-            . '<style>body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F0E6;color:#1A1612;}'
+            . '<style nonce="' . e(csp_nonce()) . '">body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F0E6;color:#1A1612;}'
             . 'div{max-width:520px;text-align:center;padding:32px;}</style>'
             . '<div><h1>Slow down</h1><p>You\'ve voted from this address recently. Try again in a few minutes.</p></div>'
         );

@@ -25,7 +25,7 @@ $customMessage = isset($poll['success_message']) ? trim((string)$poll['success_m
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
   body { background:
     radial-gradient(circle at 1px 1px, rgba(26,22,18,.06) 1px, transparent 0) 0 0/16px 16px,
     var(--paper);
@@ -57,5 +57,6 @@ $customMessage = isset($poll['success_message']) ? trim((string)$poll['success_m
       <?php endif; ?>
     <?php endif; ?>
   </div>
+<?= \App\Http\FrameEmbed::scriptTag(($variant ?? '') === 'already-voted' || !($saved ?? true) ? null : 'nwl-poll-voted') ?>
 </body>
 </html>

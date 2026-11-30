@@ -51,6 +51,11 @@ connect-src 'self';
 frame-ancestors 'none'
 ```
 
+Exception: public forms and polls (`/f/{hash}`, `/p/{hash}`) send
+`frame-ancestors 'self' https://neoweblab.eu https://*.neoweblab.eu` so the
+studio sites can open them in an iframe. Allowlist + path matcher:
+[`App\Http\FrameEmbed`](../system/Http/FrameEmbed.php).
+
 `style-src 'unsafe-inline'` is intentional for now — Quill, drag-and-drop, and a
 few inline `<style>` blocks in the public landing/error pages depend on it.
 Migrating to a nonce-based policy is tracked as a Tier 2 hardening item and is

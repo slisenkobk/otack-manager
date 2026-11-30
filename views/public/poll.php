@@ -105,5 +105,6 @@ $contactLabel = $contactField === 'phone' ? t('public_poll.phone_label') : t('pu
 
     </form>
   </div>
+<?= \App\Http\FrameEmbed::scriptTag() ?>
 </body>
 </html>

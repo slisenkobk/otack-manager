@@ -23,7 +23,7 @@ header('Content-Type: text/html; charset=utf-8');
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
   body { background:
     radial-gradient(circle at 1px 1px, rgba(26,22,18,.06) 1px, transparent 0) 0 0/16px 16px,
     var(--paper);
@@ -57,5 +57,6 @@ $customMessage = isset($form['success_message']) ? trim((string)$form['success_m
       <p><?= e(t('public_form.thanks_body')) ?></p>
     <?php endif; ?>
   </div>
+<?= \App\Http\FrameEmbed::scriptTag(($saved ?? true) ? 'nwl-brief-submitted' : null) ?>
 </body>
 </html>

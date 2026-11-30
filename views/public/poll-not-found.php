@@ -25,7 +25,7 @@ $reason = $reason ?? null; // 'draft' | 'closed' | null (not found)
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
   body { background: var(--paper); min-height: 100vh; display: grid; place-items: center; padding: 40px; }
   .pf-thanks {
     max-width: 560px; background: var(--bg-elevated); border: 1px solid var(--rule);

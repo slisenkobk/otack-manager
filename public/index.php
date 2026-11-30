@@ -39,8 +39,13 @@ use App\Http\{Csrf, Request, Response};
 // relative URL on the page even after the sanitiser blocks the tag itself.
 // They stay useful as a second line of defence if the sanitiser is ever
 // bypassed again.
+//
+// `frame-ancestors` is 'none' everywhere except the public form / poll flow
+// (/f/{hash}, /p/{hash}), which the studio sites embed — allowlist and path
+// matcher live in App\Http\FrameEmbed. No X-Frame-Options is sent by the app.
 $nonce = csp_nonce();
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src-elem 'self' 'nonce-$nonce'; style-src-attr 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+$frameAncestors = \App\Http\FrameEmbed::frameAncestors(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src-elem 'self' 'nonce-$nonce'; style-src-attr 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors $frameAncestors; form-action 'self'; base-uri 'self'");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: strict-origin-when-cross-origin");
 

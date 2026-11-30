@@ -150,5 +150,6 @@ $contact = $contact ?? [];
     </form>
 
   </div>
+<?= \App\Http\FrameEmbed::scriptTag() ?>
 </body>
 </html>

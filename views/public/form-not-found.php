@@ -21,7 +21,7 @@ http_response_code(404);
 <link rel="stylesheet" href="/assets/css/polish.css">
 <link rel="stylesheet" href="/assets/css/widgets.css">
 <link rel="stylesheet" href="/assets/css/sweep.css">
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
   body { background: var(--paper); min-height: 100vh; display: grid; place-items: center; padding: 40px; }
   .pf-404 { max-width: 480px; text-align: center; color: var(--ink-3); }
   .pf-404 h1 { font-size: 22px; color: var(--ink-2); margin: 0 0 10px; }

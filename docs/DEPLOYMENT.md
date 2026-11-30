@@ -223,7 +223,9 @@ Recommended response headers from your TLS terminator:
 
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
 - `X-Frame-Options: DENY` (the app's CSP already sets `frame-ancestors 'none'`,
-  this is belt-and-braces for older browsers)
+  this is belt-and-braces for older browsers). Do **not** send it for `/f/*`
+  and `/p/*`: public forms and polls may be framed by the hosts in
+  `App\Http\FrameEmbed::PARENT_DOMAINS` (CSP `frame-ancestors` there).
 - HSTS preload only after you have committed to TLS forever on that hostname.
 
 ## 9. Environment variables
