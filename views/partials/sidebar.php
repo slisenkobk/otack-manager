@@ -1,4 +1,5 @@
 <?php
+$canCrmSb    = !empty($user) && \App\Service\RolePolicy::canUseCrm($user);
 $isAdminSb   = !empty($user['role']) && $user['role'] === 'admin';
 $isManagerSb = !empty($user['role']) && $user['role'] === 'manager';
 $canFormsSb  = $isAdminSb || $isManagerSb;
@@ -108,10 +109,14 @@ if ($canFormsSb) {
     <?php endif; ?>
   </div>
 
-  <?php if (!empty($user) && \App\Service\RolePolicy::canUseCrm($user)): ?>
+  <?php if ($canCrmSb): ?>
     <div class="nav-group">
       <p class="nav-group__label"><?= e(t('nav.crm')) ?></p>
-      <?php // C4 adds the "Pipeline" item right here, above Clients. ?>
+      <a class="nav-item<?= ($activeNav ?? '') === 'crm' ? ' nav-item--active' : '' ?>" href="/crm">
+        <span class="nav-item__marker"><i class="fa-solid fa-filter"></i></span>
+        <span><?= e(t('nav.pipeline')) ?></span>
+        <span></span>
+      </a>
       <a class="nav-item<?= ($activeNav ?? '') === 'crm-clients' ? ' nav-item--active' : '' ?>" href="/crm/clients">
         <span class="nav-item__marker"><i class="fa-solid fa-address-book"></i></span>
         <span><?= e(t('nav.crm_clients')) ?></span>

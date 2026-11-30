@@ -201,6 +201,12 @@ final class Routes
         $router->post('/crm/api/contacts/{id}',             'CrmClient@contactUpdate');
         $router->post('/crm/api/contacts/{id}/primary',     'CrmClient@contactPrimary');
         $router->post('/crm/api/contacts/{id}/delete',      'CrmClient@contactDelete');
+        $router->get ('/crm',                                'CrmBoard@index');
+        $router->get ('/crm/api/stages/{id}/cards',          'CrmBoard@stageCards');
+        $router->get ('/crm/api/board/candidates',           'CrmBoard@candidates');
+        $router->post('/crm/api/board/projects',             'CrmBoard@createProject');
+        $router->post('/crm/api/projects/{id}/move',         'CrmBoard@move');
+        $router->post('/crm/api/projects/{id}/enroll',       'CrmBoard@enroll');
 
         $router->get ('/knowledge',                              'Knowledge@index');
         $router->get ('/knowledge/new',                          'Knowledge@newForm');

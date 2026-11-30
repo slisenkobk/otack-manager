@@ -4,8 +4,9 @@ namespace App\Service;
 
 /**
  * Display of CRM money: minor units → "12 400 PLN" (code after the number,
- * locale grouping, decimals only when the amount has them). No FX: amounts in
- * different currencies are never added, they are listed one per currency.
+ * thousands separator by locale: comma for en, no-break space for pl/uk,
+ * decimals only when the amount has cents). No FX: amounts in different
+ * currencies are never added, they are listed one per currency.
  */
 final class CrmMoney
 {
@@ -32,5 +33,28 @@ final class CrmMoney
         $out = [];
         foreach ($totals as $cur => $minor) $out[] = self::format((int)$minor, (string)$cur, $locale);
         return $out;
+    }
+
+    /**
+     * Same as lines() but zero sums are left out.
+     *
+     * @param array<string,int> $byCurrency currency => minor units
+     * @return list<string>
+     */
+    public static function formatMap(array $byCurrency, string $locale = 'en'): array
+    {
+        return self::lines(array_filter($byCurrency, fn($v) => (int)$v !== 0), $locale);
+    }
+
+    /** "1234.5" / "1 234,50" (major units, as typed in a form) → minor units; null when not a non-negative amount. */
+    public static function parseMajor(mixed $v): ?int
+    {
+        if (is_int($v)) return $v >= 0 ? $v * 100 : null;
+        if (!is_string($v) && !is_float($v)) return null;
+        $s = preg_replace('/[\s\x{00A0}]/u', '', (string)$v);
+        if ($s === '') return null;
+        $s = str_replace(',', '.', $s);
+        if (!preg_match('/^\d+(\.\d{1,2})?$/', $s)) return null;
+        return (int)round((float)$s * 100);
     }
 }
