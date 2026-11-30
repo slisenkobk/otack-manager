@@ -524,6 +524,7 @@ return [
     'activity.task.created'       => 'added task',
     'activity.task.status_changed' => 'moved task to :col',
     'activity.task.assignee_changed' => 'assigned task to :who',
+    'activity.task.participants_changed' => 'updated task participants',
     'activity.task.deleted'       => 'deleted task',
     'activity.task.linked'        => 'linked tasks',
     'activity.task.unlinked'      => 'unlinked tasks',

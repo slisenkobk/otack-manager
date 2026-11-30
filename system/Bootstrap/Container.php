@@ -54,6 +54,7 @@ final class Container
         App::singleton('columns',  fn() => new \App\Repository\TaskColumnRepository(App::make('db')));
         App::singleton('tasks',    fn() => new \App\Repository\TaskRepository(App::make('db')));
         App::singleton('task_links', fn() => new \App\Repository\TaskLinkRepository(App::make('db')));
+        App::singleton('task_participants', fn() => new \App\Repository\TaskParticipantRepository(App::make('db')));
         App::singleton('settings',  fn() => new \App\Repository\SettingsRepository(App::make('db')));
         // Per-request memo of the asset cache-buster. Lives as a DI singleton
         // so App::reset() (called at the top of every request) refreshes it,

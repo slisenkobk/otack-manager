@@ -194,6 +194,37 @@ final class DomainEvents
         ]);
     }
 
+    /**
+     * Participant set replaced (POST /api/tasks/{id}/participants). Callers
+     * fire only when something was added or removed.
+     *
+     * @param list<array{user_id:int, name:string}> $participants the set after the write
+     * @param array{added: list<int>, removed: list<int>} $diff
+     */
+    public function taskParticipantsChanged(array $actor, array $task, array $participants, array $diff): void
+    {
+        $id    = (int)$task['id'];
+        $names = array_column($participants, 'name');
+        $this->events->fire('task.participants_changed', [
+            'task_id'           => $id,
+            'title'             => $task['title'],
+            'participant_ids'   => array_column($participants, 'user_id'),
+            'participant_names' => $names,
+            'added'             => $diff['added'],
+            'removed'           => $diff['removed'],
+            'actor_name'        => $actor['name'],
+            'url'               => \abs_url('/tasks/' . $id),
+        ]);
+        $this->activity->log([
+            'event'      => 'task.participants_changed',
+            'actor_id'   => (int)$actor['id'],
+            'project_id' => (int)$task['project_id'],
+            'task_id'    => $id,
+            'summary'    => $names ? 'participants: ' . implode(', ', $names) : 'removed all participants',
+            'meta'       => ['added' => $diff['added'], 'removed' => $diff['removed']],
+        ]);
+    }
+
     public function taskLinked(array $actor, array $task, array $otherTask, ?array $project): void
     {
         $id    = (int)$task['id'];

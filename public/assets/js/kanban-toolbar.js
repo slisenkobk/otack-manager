@@ -37,7 +37,9 @@ async function applyFilter(root, q, tag, mineOnly) {
     const id = +(card.dataset.taskId || 0);
     const assignee = +(card.dataset.assigneeId || 0);
     const matchesServer = _searchIds === null || _searchIds.has(id);
-    const matchesMine = !mineOnly || assignee === meId;
+    // "Mine" = responsible (assignee) or one of the task's participants.
+    const participants = (card.dataset.participantIds || '').split(',').map(Number).filter(Boolean);
+    const matchesMine = !mineOnly || assignee === meId || participants.includes(meId);
     card.style.display = matchesServer && matchesMine ? '' : 'none';
   });
   recountVisible(root);

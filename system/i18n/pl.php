@@ -514,6 +514,7 @@ return [
     'activity.task.created'       => 'dodał(a) zadanie',
     'activity.task.status_changed' => 'przeniósł(-osła) zadanie do :col',
     'activity.task.assignee_changed' => 'przypisał(a) zadanie do :who',
+    'activity.task.participants_changed' => 'zaktualizował(a) uczestników zadania',
     'activity.task.deleted'       => 'usunął(-ęła) zadanie',
     'activity.task.linked'        => 'powiązał(a) zadania',
     'activity.task.unlinked'      => 'usunął(-ęła) powiązanie zadań',

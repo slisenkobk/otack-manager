@@ -12,6 +12,7 @@ use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\TagRepository;
 use App\Repository\TaskColumnRepository;
+use App\Repository\TaskParticipantRepository;
 use App\Repository\TaskRepository;
 use App\Repository\UserRepository;
 use App\Service\DomainEvents;
@@ -34,6 +35,7 @@ final class ProjectController extends BaseController {
         private EntityLifecycle $lifecycle,
         private DomainEvents $domainEvents,
         private PDO $db,
+        private TaskParticipantRepository $participants,
     ) {
         parent::__construct($view, $user);
     }
@@ -116,6 +118,12 @@ final class ProjectController extends BaseController {
         $columns    = $this->columns->listForProject($id);
         $members    = $this->members->list($id);
         $tasksByCol = $this->tasks->listForProject($id);
+        // Card rows carry `participants` (kanban "Mine" filter + avatars).
+        $byTask = $this->participants->listForTasks(array_column(array_merge([], ...array_values($tasksByCol)), 'id'));
+        foreach ($tasksByCol as &$colRows) {
+            foreach ($colRows as &$r) $r['participants'] = $byTask[(int)$r['id']] ?? [];
+        }
+        unset($colRows, $r);
         $taskTags   = $this->tags->listForProjectTasks($id);
         $taskMeta   = $this->tasks->countMetaForProject($id);
         $allTaskTagsInProject = [];

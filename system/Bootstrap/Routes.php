@@ -93,6 +93,7 @@ final class Routes
         $router->get('/api/tasks/{id}/links/search', 'TaskLink@searchLinkable');
         $router->post('/api/tasks/{id}/links', 'TaskLink@link');
         $router->post('/api/tasks/{id}/links/{otherId}/delete', 'TaskLink@unlink');
+        $router->post('/api/tasks/{id}/participants', 'TaskParticipant@set');
 
         $router->post('/api/projects/{id}/members', 'Project@addMember');
         $router->post('/api/projects/{id}/members/{userId}/delete', 'Project@removeMember');

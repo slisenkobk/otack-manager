@@ -515,6 +515,7 @@ return [
     'activity.task.created'       => 'додав(-ла) завдання',
     'activity.task.status_changed' => 'перемістив(-ла) завдання до :col',
     'activity.task.assignee_changed' => 'призначив(-ла) завдання :who',
+    'activity.task.participants_changed' => 'оновив(-ла) учасників завдання',
     'activity.task.deleted'       => 'видалив(-ла) завдання',
     'activity.task.linked'        => 'пов’язав(-ла) завдання',
     'activity.task.unlinked'      => 'видалив(-ла) зв’язок завдань',

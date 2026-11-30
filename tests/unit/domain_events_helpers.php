@@ -10,7 +10,8 @@ use App\Database\SchemaBootstrap;
 use App\Http\Request;
 use App\Repository\{ActivityLogRepository, AttachmentRepository, CommentRepository,
     FormSubmissionRepository, PollRepository, ProjectMemberRepository, ProjectRepository,
-    TagRepository, TaskColumnRepository, TaskLinkRepository, TaskRepository, UserRepository};
+    TagRepository, TaskColumnRepository, TaskLinkRepository, TaskParticipantRepository, TaskRepository,
+    UserRepository};
 use App\Service\{DomainEvents, EntityLifecycle, EventBus};
 
 /**
@@ -95,7 +96,7 @@ function _de_setup(): array
     $bus = new EventBus();
     $recorded = new \ArrayObject();
     foreach (['comment.created', 'comment.deleted', 'task.created', 'task.deleted',
-              'task.status_changed', 'task.assignee_changed', 'task.linked', 'task.unlinked',
+              'task.status_changed', 'task.assignee_changed', 'task.participants_changed', 'task.linked', 'task.unlinked',
               'project.created', 'project.updated', 'project.deleted'] as $ev) {
         $bus->on($ev, function (array $p) use ($recorded, $ev) { $recorded[] = [$ev, $p]; });
     }
@@ -110,6 +111,7 @@ function _de_setup(): array
         'columns'          => $columns,
         'tasks'            => $tasks,
         'task_links'       => $taskLinks,
+        'task_participants'=> new TaskParticipantRepository($pdo),
         'comments'         => $comments,
         'attachments'      => new AttachmentRepository($pdo),
         'tags'             => new TagRepository($pdo),
@@ -147,7 +149,7 @@ function _de_web_task(array $s): \App\Controller\TaskController
     return new \App\Controller\TaskController(_de_view(), $s['admin'],
         $x['tasks'], $x['projects'], $x['members'], $x['columns'], $x['task_links'], $x['tags'],
         $x['users'], $x['comments'], $x['attachments'], $x['entity_lifecycle'],
-        $s['de'], new \App\Http\Csrf($store), $s['pdo']);
+        $s['de'], new \App\Http\Csrf($store), $s['pdo'], $x['task_participants']);
 }
 
 function _de_web_board(array $s): \App\Controller\TaskBoardController
@@ -155,7 +157,7 @@ function _de_web_board(array $s): \App\Controller\TaskBoardController
     $x = $s['services'];
     return new \App\Controller\TaskBoardController(_de_view(), $s['admin'],
         $x['tasks'], $x['projects'], $x['members'], $x['entity_lifecycle'], $s['de'], $s['pdo'],
-        $x['columns']);
+        $x['columns'], $x['task_participants']);
 }
 
 function _de_web_project(array $s): \App\Controller\ProjectController
@@ -163,7 +165,8 @@ function _de_web_project(array $s): \App\Controller\ProjectController
     $x = $s['services'];
     return new \App\Controller\ProjectController(_de_view(), $s['admin'],
         $x['projects'], $x['members'], $x['columns'], $x['tasks'], $x['tags'], $x['users'],
-        $x['comments'], $x['attachments'], $x['entity_lifecycle'], $s['de'], $s['pdo']);
+        $x['comments'], $x['attachments'], $x['entity_lifecycle'], $s['de'], $s['pdo'],
+        $x['task_participants']);
 }
 
 function _de_req(string $method, string $path): Request

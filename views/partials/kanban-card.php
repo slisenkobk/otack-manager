@@ -12,6 +12,7 @@ $meta['links'] = $meta['links'] ?? 0;
      data-priority="<?= e($prio) ?>"
      data-created="<?= e((string)($t['created_at'] ?? '')) ?>"
      data-assignee-id="<?= (int)($t['assignee_id'] ?? 0) ?>"
+     data-participant-ids="<?= e(implode(',', array_column($t['participants'] ?? [], 'user_id'))) ?>"
      data-tags="<?= e(implode(',', array_column($tags, 'name'))) ?>"
      data-title="<?= e(strtolower($t['title'])) ?>">
   <?php if ($tags || !empty($t['sub_status']) || !empty($t['agent_state'])): ?>

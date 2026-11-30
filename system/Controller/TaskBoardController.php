@@ -8,6 +8,7 @@ use App\Http\Response;
 use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\TaskColumnRepository;
+use App\Repository\TaskParticipantRepository;
 use App\Repository\TaskRepository;
 use App\Service\DomainEvents;
 use App\Service\EntityLifecycle;
@@ -27,6 +28,7 @@ final class TaskBoardController extends BaseController {
         private DomainEvents $domainEvents,
         private PDO $db,
         private TaskColumnRepository $columns,
+        private TaskParticipantRepository $participants,
     ) {
         parent::__construct($view, $user);
     }
@@ -99,6 +101,11 @@ final class TaskBoardController extends BaseController {
                 ];
             }
         }
+
+        // Same `participants` rows ProjectController::show puts on cards.
+        $byTask = $this->participants->listForTasks($taskIds);
+        foreach ($rows as &$r) $r['participants'] = $byTask[(int)$r['id']] ?? [];
+        unset($r);
 
         $format  = ($req->query['format'] ?? 'card') === 'backlog' ? 'backlog' : 'card';
         $partial = $format === 'backlog' ? 'backlog-row' : 'kanban-card';

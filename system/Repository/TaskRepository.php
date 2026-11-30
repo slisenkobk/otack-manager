@@ -3,6 +3,9 @@ declare(strict_types=1);
 namespace App\Repository;
 
 final class TaskRepository {
+    /** Task `t` is "mine": binds the user id twice (assignee, participant). */
+    private const MINE_SQL = '(t.assignee_id = ? OR EXISTS (SELECT 1 FROM task_participants tp WHERE tp.task_id = t.id AND tp.user_id = ?))';
+
     public function __construct(private \PDO $pdo) {}
 
     public static function computePosition(?float $prev, ?float $next): float {
@@ -416,13 +419,14 @@ final class TaskRepository {
         return ['opened' => $opened, 'closed' => $closed];
     }
 
+    /** "My tasks": open tasks I am responsible for or participate in. */
     public function countOpenForAssignee(int $userId): int {
         $stmt = $this->pdo->prepare(
             'SELECT COUNT(*) AS c FROM tasks t
              INNER JOIN task_columns c ON c.id = t.column_id
-             WHERE t.assignee_id = ? AND c.is_done = 0'
+             WHERE ' . self::MINE_SQL . ' AND c.is_done = 0'
         );
-        $stmt->execute([$userId]);
+        $stmt->execute([$userId, $userId]);
         return (int)$stmt->fetch()['c'];
     }
 
@@ -433,10 +437,10 @@ final class TaskRepository {
              FROM tasks t
              INNER JOIN projects p ON p.id = t.project_id
              INNER JOIN task_columns c ON c.id = t.column_id
-             WHERE t.assignee_id = ? AND c.is_done = 0
+             WHERE ' . self::MINE_SQL . ' AND c.is_done = 0
              ORDER BY t.updated_at DESC LIMIT ?'
         );
-        $stmt->execute([$userId, $limit]);
+        $stmt->execute([$userId, $userId, $limit]);
         return $stmt->fetchAll();
     }
 }

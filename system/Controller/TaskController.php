@@ -13,6 +13,7 @@ use App\Repository\ProjectRepository;
 use App\Repository\TagRepository;
 use App\Repository\TaskColumnRepository;
 use App\Repository\TaskLinkRepository;
+use App\Repository\TaskParticipantRepository;
 use App\Repository\TaskRepository;
 use App\Repository\UserRepository;
 use App\Service\DomainEvents;
@@ -39,6 +40,7 @@ final class TaskController extends BaseController {
         private DomainEvents $domainEvents,
         private Csrf $csrf,
         private PDO $db,
+        private TaskParticipantRepository $participants,
     ) {
         parent::__construct($view, $user);
     }
@@ -123,6 +125,11 @@ final class TaskController extends BaseController {
         $taskTags    = $this->tags->listForTask($id);
         $allTaskTags = $this->tags->listAll();
         $linkedTasks = $this->taskLinks->listForTask($id);
+        // The assignee is the responsible person, never also a participant.
+        $assigneeId = (int)($task['assignee_id'] ?? 0);
+        $participants = array_values(array_filter(
+            $this->participants->listForTask($id), fn($p) => $p['user_id'] !== $assigneeId
+        ));
         $createdBy = $this->users->findById((int)$task['created_by']);
         $csrfToken = $this->csrf->token();
         $sidebar = $this->view->render('partials/sidebar', [
@@ -153,6 +160,7 @@ final class TaskController extends BaseController {
                 'commentLinks' => $commentLinks,
                 'tabCounts'   => $this->tasks->countsForProject($projectId),
                 'linkedTasks' => $linkedTasks,
+                'participants' => $participants,
             ]),
         ]));
     }

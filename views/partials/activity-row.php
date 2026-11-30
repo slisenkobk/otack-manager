@@ -9,6 +9,7 @@ $icon = match ($a['event']) {
     'task.deleted'         => 'fa-solid fa-trash',
     'task.linked'          => 'fa-solid fa-link',
     'task.unlinked'        => 'fa-solid fa-link-slash',
+    'task.participants_changed' => 'fa-solid fa-user-group',
     'project.deleted'      => 'fa-solid fa-folder-minus',
     'form.submitted'       => 'fa-solid fa-fire',
     'form.created'         => 'fa-solid fa-clipboard-list',

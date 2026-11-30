@@ -202,6 +202,7 @@ final class Factory
                 App::make('entity_lifecycle'),
                 App::make('domain_events'),
                 App::make('db'),
+                App::make('task_participants'),
             ),
             'Poll'       => new PollController(
                 $view, $user,
@@ -230,6 +231,7 @@ final class Factory
                 App::make('domain_events'),
                 App::make('csrf'),
                 App::make('db'),
+                App::make('task_participants'),
             ),
             'TaskBoard'  => new TaskBoardController(
                 $view, $user,
@@ -240,6 +242,7 @@ final class Factory
                 App::make('domain_events'),
                 App::make('db'),
                 App::make('columns'),
+                App::make('task_participants'),
             ),
             'TaskLink'   => new TaskLinkController(
                 $view, $user,
@@ -252,6 +255,13 @@ final class Factory
                 App::make('attachments'),
                 App::make('domain_events'),
                 App::make('db'),
+            ),
+            'TaskParticipant' => new TaskParticipantController(
+                $view, $user,
+                App::make('tasks'),
+                App::make('members'),
+                App::make('task_participants'),
+                App::make('domain_events'),
             ),
             default      => throw new \RuntimeException("Unknown controller: $controller"),
         };
