@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Service\CrmEvents;
+
 final class ActivityLogRepository
 {
     public function __construct(private \PDO $pdo) {}
@@ -126,7 +128,7 @@ final class ActivityLogRepository
     private static function crmFilterSql(string $alias, bool $canUseCrm): string
     {
         return $canUseCrm
-            ? " AND {$alias}event NOT LIKE 'crm.finance.%'"
+            ? " AND {$alias}event NOT LIKE '" . CrmEvents::FINANCE_PREFIX . "%'"
             : " AND {$alias}event NOT LIKE 'crm.%' AND {$alias}event <> 'project.stage_changed'";
     }
 }

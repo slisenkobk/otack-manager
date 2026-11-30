@@ -1,6 +1,7 @@
 // Dashboard "Reminders" widget (C6b): the Done button marks a reminder done via the
 // existing CRM endpoint and removes its row. Rows are server-rendered; no HTML inserted.
 import { UI } from './ui.js';
+import { api } from './ui-fetch.js';
 
 const root = document.querySelector('[data-crm-dashboard]');
 
@@ -8,19 +9,9 @@ async function markDone(btn) {
   const row = btn.closest('[data-reminder-id]');
   if (!row) return;
   btn.disabled = true;
-  const headers = {
-    Accept: 'application/json', 'Content-Type': 'application/json',
-    'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '',
-  };
-  let res = null;
   try {
-    res = await fetch('/crm/api/reminders/' + row.dataset.reminderId + '/done', {
-      method: 'POST', headers, body: JSON.stringify({ done: true }),
-    });
-  } catch (e) { res = null; }
-  if (!res || !res.ok) {
-    const data = res ? await res.json().catch(() => null) : null;
-    UI.toast(data?.error || ('HTTP ' + (res ? res.status : 0)), 'error');
+    await api('/crm/api/reminders/' + row.dataset.reminderId + '/done', { method: 'POST', body: JSON.stringify({ done: true }) });
+  } catch (e) {
     btn.disabled = false;
     return;
   }

@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Service\CrmEvents;
+
 /**
  * Reads behind the pipeline side panel (C5) that no other repository has:
  * the project's tasks with their column state, its CRM activity rows and the
@@ -50,7 +52,7 @@ final class CrmPanelQuery
             "SELECT a.*, u.name AS actor_name FROM activity_log a
              LEFT JOIN users u ON u.id = a.actor_id
              WHERE a.project_id = ? AND a.event LIKE 'crm.%'"
-            . ($withFinance ? '' : " AND a.event NOT LIKE 'crm.finance.%'")
+            . ($withFinance ? '' : " AND a.event NOT LIKE '" . CrmEvents::FINANCE_PREFIX . "%'")
             . ' ORDER BY a.created_at DESC, a.id DESC LIMIT ?'
         );
         $st->execute([$projectId, $limit]);

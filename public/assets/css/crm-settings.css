@@ -52,7 +52,7 @@
 .crm-section__hint { margin: 0 0 var(--space-6); font-size: var(--fz-small); }
 
 .crm-list { list-style: none; margin: 0 0 var(--space-6); padding: 0; display: grid; gap: var(--space-3); }
-.crm-list[hidden], .crm-empty[hidden] { display: none; }
+.crm-list[hidden] { display: none; }
 .crm-row {
   display: grid;
   grid-template-columns: 44px 44px minmax(0, 1fr) minmax(0, 1fr);
@@ -111,7 +111,9 @@
 .crm-row__btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .crm-row__phase, .crm-add__phase { padding-right: var(--space-8); }
 
-.crm-empty { display: flex; flex-direction: column; align-items: center; margin: 0 0 var(--space-6); }
+.crm-settings__empty { display: flex; flex-direction: column; align-items: center; margin: 0 0 var(--space-6); }
+
+.crm-settings__empty[hidden] { display: none; }
 
 .crm-add { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .crm-add__name { flex: 1 1 100%; min-width: 0; min-height: 44px; }

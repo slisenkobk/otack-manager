@@ -98,7 +98,7 @@ final class CrmProjectListQuery
             . ' LIMIT ' . max(1, $limit) . ' OFFSET ' . max(0, $offset)
         );
         $st->execute($params);
-        return ['rows' => $this->decorate($st->fetchAll(\PDO::FETCH_ASSOC), $viewer, $money, $today), 'total' => $total];
+        return ['rows' => CrmCardDecorator::decorate($this->pdo, $st->fetchAll(\PDO::FETCH_ASSOC), $viewer, $money, $today), 'total' => $total];
     }
 
     // ── internals ────────────────────────────────────────────────────────
@@ -155,41 +155,5 @@ final class CrmProjectListQuery
                 $where[] = "(pc.deadline IS NULL OR pc.deadline = '')";
                 break;
         }
-    }
-
-    /**
-     * Next action (A3) for every row; for admins the payment state; money
-     * stripped for everyone else.
-     *
-     * @param list<array<string,mixed>> $rows
-     * @return list<array<string,mixed>>
-     */
-    private function decorate(array $rows, array $viewer, bool $money, string $today): array
-    {
-        if (!$rows) return [];
-        $ids = array_map(fn($r) => (int)$r['project_id'], $rows);
-        $next = (new CrmReminderRepository($this->pdo))->nextOpenForProjects($ids);
-        $payments = $money ? $this->paymentsByProject($ids) : [];
-        foreach ($rows as &$r) {
-            $pid = (int)$r['project_id'];
-            $r['next_action'] = isset($next[$pid]) ? CrmProjectQuery::urgency($next[$pid], $today) : null;
-            if ($money && (int)$r['amount_minor'] > 0 && in_array((string)$r['phase'], ['active', 'won'], true)) {
-                $r['payment_status'] = CrmFinance::paymentStatus((int)$r['amount_minor'], $payments[$pid] ?? []);
-            }
-            $r = ProjectCrmRepository::forViewer($r, $viewer);
-        }
-        return $rows;
-    }
-
-    /** @param list<int> $ids @return array<int, list<array<string,mixed>>> */
-    private function paymentsByProject(array $ids): array
-    {
-        $st = $this->pdo->prepare(
-            'SELECT project_id, amount_minor, paid_date FROM crm_payments WHERE project_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')'
-        );
-        $st->execute($ids);
-        $out = [];
-        foreach ($st->fetchAll(\PDO::FETCH_ASSOC) as $r) $out[(int)$r['project_id']][] = $r;
-        return $out;
     }
 }

@@ -127,8 +127,8 @@
   resize: vertical;
 }
 .crm-client textarea.crm-textarea:focus { border-color: var(--accent); }
-.crm-empty { margin: 0; }
-.crm-empty[hidden], .crm-contacts[hidden] { display: none; }
+.crm-clients__empty { margin: 0; }
+.crm-clients__empty[hidden], .crm-contacts[hidden] { display: none; }
 .crm-totals {
   display: flex;
   flex-wrap: wrap;

@@ -12,7 +12,7 @@ $blankType  = ['id' => 0, 'name' => ''];
     <ul class="crm-list" data-list data-endpoint="/api/admin/crm/stages"<?= $stages ? '' : ' hidden' ?>>
       <?php foreach ($stages as $stage) { require __DIR__ . '/settings-row-stage.php'; } ?>
     </ul>
-    <div class="empty-state crm-empty" data-empty<?= $stages ? ' hidden' : '' ?>>
+    <div class="empty-state crm-settings__empty" data-empty<?= $stages ? ' hidden' : '' ?>>
       <p class="empty-state__text"><?= e(t('crm_settings.empty_stages')) ?></p>
       <button type="button" class="btn btn--secondary btn--sm" data-focus-add><?= e(t('crm_settings.empty_stages_action')) ?></button>
     </div>
@@ -35,7 +35,7 @@ $blankType  = ['id' => 0, 'name' => ''];
     <ul class="crm-list" data-list data-endpoint="/api/admin/crm/types"<?= $types ? '' : ' hidden' ?>>
       <?php foreach ($types as $type) { require __DIR__ . '/settings-row-type.php'; } ?>
     </ul>
-    <div class="empty-state crm-empty" data-empty<?= $types ? ' hidden' : '' ?>>
+    <div class="empty-state crm-settings__empty" data-empty<?= $types ? ' hidden' : '' ?>>
       <p class="empty-state__text"><?= e(t('crm_settings.empty_types')) ?></p>
       <button type="button" class="btn btn--secondary btn--sm" data-focus-add><?= e(t('crm_settings.empty_types_action')) ?></button>
     </div>

@@ -30,10 +30,11 @@ final class CrmClientRepository
         $where = $scope !== '' ? [$scope] : [];
         // project_count follows the same visibility: a manager counts only
         // projects they are a member of.
+        [$projScope, $projArgs] = ProjectCrmRepository::scopeSql($viewer);
         $countSql = '(SELECT COUNT(*) FROM project_crm pc WHERE pc.client_id = c.id'
-            . ($scope !== '' ? ' AND pc.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?)' : '')
+            . ($projScope ? ' AND ' . $projScope : '')
             . ') AS project_count';
-        if ($scope !== '') array_unshift($args, (int)($viewer['id'] ?? 0));
+        array_unshift($args, ...$projArgs);
         if ($q !== '') {
             $lower = \App\Database\Connection::driverFor($this->pdo)?->name() === 'sqlite' ? 'mb_lower' : 'LOWER';
             $where[] = "($lower(c.name) LIKE ? OR $lower(COALESCE(c.tax_id, '')) LIKE ?)";

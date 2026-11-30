@@ -160,29 +160,12 @@ final class CrmProjectQuery
     }
 
     /**
-     * Add the next action (A3) to every card and, for admins, the payment
-     * state (A4); strip money for everyone else.
-     *
      * @param list<array<string,mixed>> $rows
      * @return list<array<string,mixed>>
      */
     private function decorate(array $rows, array $viewer): array
     {
-        if (!$rows) return [];
-        $ids = array_map(fn($r) => (int)$r['project_id'], $rows);
-        $next = (new CrmReminderRepository($this->pdo))->nextOpenForProjects($ids);
-        $money = RolePolicy::canSeeCrmFinance($viewer);
-        $payments = $money ? $this->paymentsByProject($ids) : [];
-        $today = CrmFinance::today();
-        foreach ($rows as &$r) {
-            $pid = (int)$r['project_id'];
-            $r['next_action'] = isset($next[$pid]) ? self::urgency($next[$pid], $today) : null;
-            if ($money && (int)$r['amount_minor'] > 0 && in_array((string)$r['phase'], ['active', 'won'], true)) {
-                $r['payment_status'] = CrmFinance::paymentStatus((int)$r['amount_minor'], $payments[$pid] ?? []);
-            }
-            $r = ProjectCrmRepository::forViewer($r, $viewer);
-        }
-        return $rows;
+        return CrmCardDecorator::decorate($this->pdo, $rows, $viewer, RolePolicy::canSeeCrmFinance($viewer), CrmFinance::today());
     }
 
     /**
@@ -198,17 +181,5 @@ final class CrmProjectQuery
             'urgency' => $due < $today ? 'overdue' : ($due === $today ? 'today' : 'upcoming'),
             'days' => abs($days),
         ];
-    }
-
-    /** @param list<int> $ids @return array<int, list<array<string,mixed>>> */
-    private function paymentsByProject(array $ids): array
-    {
-        $st = $this->pdo->prepare(
-            'SELECT project_id, amount_minor, paid_date FROM crm_payments WHERE project_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')'
-        );
-        $st->execute($ids);
-        $out = [];
-        foreach ($st->fetchAll(\PDO::FETCH_ASSOC) as $r) $out[(int)$r['project_id']][] = $r;
-        return $out;
     }
 }

@@ -62,7 +62,7 @@ $locale = user_locale();
       </li>
       <?php foreach ($contacts as $contact) { require __DIR__ . '/clients-contact-row.php'; } ?>
     </ul>
-    <p class="muted crm-empty" data-contacts-empty<?= $contacts ? ' hidden' : '' ?>><?= e(t('crm_clients.contacts.empty')) ?></p>
+    <p class="muted crm-clients__empty" data-contacts-empty<?= $contacts ? ' hidden' : '' ?>><?= e(t('crm_clients.contacts.empty')) ?></p>
     <template data-tpl="contact"><?php $contact = $blank; require __DIR__ . '/clients-contact-row.php'; ?></template>
   </section>
 
@@ -80,7 +80,7 @@ $locale = user_locale();
       </div>
     <?php endif; ?>
     <?php if (!$projects): ?>
-      <p class="muted crm-empty"><?= e(t('crm_clients.projects.empty')) ?></p>
+      <p class="muted crm-clients__empty"><?= e(t('crm_clients.projects.empty')) ?></p>
     <?php else: ?>
       <div class="data-table-wrap crm-table-wrap">
         <table class="data-table crm-table">
