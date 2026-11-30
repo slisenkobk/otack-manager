@@ -50,7 +50,7 @@ if (!empty($user['role']) && $user['role'] === 'admin' && \App\Service\Updater::
             <i class="fa-solid fa-user" aria-hidden="true"></i>
             <span><?= e(t('nav.profile')) ?></span>
           </a>
-          <?php $themeCurrent = $_COOKIE['theme'] ?? 'auto'; ?>
+          <?php $themeCurrent = theme_resolve(); ?>
           <div class="user-menu__theme" role="group" aria-label="<?= e(t('theme.label')) ?>">
             <span class="user-menu__theme-label"><?= e(t('theme.label')) ?></span>
             <div class="theme-toggle" data-theme-toggle>

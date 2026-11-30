@@ -174,4 +174,8 @@ final class UserRepository {
     public function updateLocale(int $id, string $locale): void {
         $this->pdo->prepare('UPDATE users SET locale = ? WHERE id = ?')->execute([$locale, $id]);
     }
+
+    public function updateTheme(int $id, ?string $theme): void {
+        $this->pdo->prepare('UPDATE users SET theme = ? WHERE id = ?')->execute([$theme, $id]);
+    }
 }

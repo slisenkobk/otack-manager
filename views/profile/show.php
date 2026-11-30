@@ -3,6 +3,7 @@ echo !empty($success) ? flash_meta($success, 'success') : '';
 echo !empty($error)   ? flash_meta($error,   'error')   : '';
 $displayNames  = locale_display_names();
 $currentLocale = $user['locale'] ?? 'en';
+$currentTheme  = theme_resolve();
 ?>
 
 <form method="post" action="/profile" enctype="multipart/form-data" class="profile-form" data-profile-form>
@@ -54,6 +55,25 @@ $currentLocale = $user['locale'] ?? 'en';
               </div>
             </div>
             <input type="hidden" name="locale" value="<?= e($currentLocale) ?>">
+          </div>
+        </div>
+        <div class="field form-grid__span">
+          <label><?= e(t('profile.theme_label')) ?></label>
+          <div class="custom-select" data-custom-select>
+            <button type="button" class="custom-select__btn">
+              <span class="custom-select__label"><?= e(t('theme.' . $currentTheme)) ?></span>
+              <i class="fa-solid fa-chevron-down custom-select__chevron"></i>
+            </button>
+            <div class="custom-select__pop" hidden>
+              <div class="custom-select__opts">
+                <?php foreach (['light', 'auto', 'dark'] as $code): ?>
+                  <div class="custom-select__opt<?= $code === $currentTheme ? ' is-selected' : '' ?>" data-value="<?= e($code) ?>">
+                    <span class="custom-select__opt-label"><?= e(t('theme.' . $code)) ?></span>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <input type="hidden" name="theme" value="<?= e($currentTheme) ?>">
           </div>
         </div>
       </div>

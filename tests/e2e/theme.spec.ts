@@ -47,6 +47,37 @@ test('dark theme toggle persists across reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
+test('theme choice follows the user profile to a fresh browser', async ({ browser }) => {
+  // The first test left the profile on "light". A new context has no
+  // `theme` cookie and the system prefers dark — the saved profile wins.
+  const context = await browser.newContext({ colorScheme: 'dark' });
+  const page = await context.newPage();
+  await page.goto('/login');
+  await page.fill('input[name=email]', 'theme@example.com');
+  await page.fill('input[name=password]', 'password123');
+  await page.click('button.submit[type=submit]');
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'light');
+
+  // Switching here persists too: a second fresh context lands on dark.
+  await page.click('[data-user-menu-toggle]');
+  const saved = page.waitForResponse(r => r.url().endsWith('/profile/theme') && r.ok());
+  await page.locator('[data-theme-set="dark"]').click();
+  await saved;
+  await context.close();
+
+  const context2 = await browser.newContext({ colorScheme: 'light' });
+  const page2 = await context2.newPage();
+  await page2.goto('/login');
+  await page2.fill('input[name=email]', 'theme@example.com');
+  await page2.fill('input[name=password]', 'password123');
+  await page2.click('button.submit[type=submit]');
+  await expect(page2).toHaveURL('/');
+  await expect(page2.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await context2.close();
+});
+
 test('auto theme follows system preference (light emulation)', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/login');

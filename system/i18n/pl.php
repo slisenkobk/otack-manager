@@ -373,6 +373,7 @@ return [
     'profile.section.account'  => 'Konto',
     'profile.save'             => 'Zapisz profil →',
     'profile.language_label'   => 'Preferowany język',
+    'profile.theme_label'      => 'Motyw interfejsu',
     'profile.section.password' => 'Zmień hasło',
     'profile.password_hint'    => 'Zostaw puste, aby zachować bieżące hasło.',
     'profile.notifications_note' => 'Powiadomienia idą na wspólny kanał Telegram skonfigurowany przez administratora.',

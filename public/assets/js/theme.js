@@ -25,6 +25,20 @@ function setCookie(value) {
   document.cookie = `${COOKIE}=${value}; path=/; max-age=${MAX_AGE}; samesite=lax`;
 }
 
+// Persist the choice to the profile (logged-in users only: the CSRF meta is
+// absent on guest layouts' no-session pages, and the server answers 401).
+// Failure is silent: the theme already switched locally and the cookie is set.
+function saveToProfile(value) {
+  const token = document.querySelector('meta[name=csrf-token]')?.content;
+  if (!token || !document.querySelector('[data-theme-toggle]')) return;
+  fetch('/profile/theme', {
+    method: 'POST',
+    headers: { 'X-CSRF-Token': token, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'theme=' + encodeURIComponent(value),
+    credentials: 'same-origin',
+  }).catch(() => {});
+}
+
 function setActive(group, value) {
   group.querySelectorAll('[data-theme-set]').forEach(b => {
     b.classList.toggle('is-active', b.dataset.themeSet === value);
@@ -40,6 +54,8 @@ function init() {
       const value = btn.dataset.themeSet;
       applyTheme(value);
       setCookie(value);
+      document.documentElement.setAttribute('data-theme-pref', value);
+      saveToProfile(value);
       // Sync every visible toggle (defensive — usually just one)
       document.querySelectorAll('[data-theme-toggle]').forEach(g => setActive(g, value));
     });

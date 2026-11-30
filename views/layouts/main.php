@@ -1,13 +1,15 @@
 <?php
-// Theme preference: cookie 'theme' ∈ {light,dark,auto}. Explicit choices
+// Theme preference: user profile (users.theme) -> cookie 'theme' -> auto,
+// see theme_resolve(). Explicit choices
 // (light/dark) get rendered as `data-theme="…"` here; 'auto' (or unset)
 // leaves the attribute off so theme-init.js (loaded synchronously in
 // <head> below) can stamp it from `prefers-color-scheme` before CSS
 // evaluates. CSS-6 dropped the `@media` block that used to handle this
 // purely in CSS, so JS is now the single source of truth.
-$themePref = $_COOKIE['theme'] ?? 'auto';
-if (!in_array($themePref, ['light', 'dark', 'auto'], true)) $themePref = 'auto';
-$themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
+// data-theme-pref carries the resolved choice (incl. 'auto') so theme-init.js
+// does not fall back to a stale cookie when the profile says otherwise.
+$themePref = theme_resolve();
+$themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') . ' data-theme-pref="' . $themePref . '"';
 ?>
 <!doctype html>
 <html lang="<?= e(user_locale()) ?>"<?= $themeAttr ?>>

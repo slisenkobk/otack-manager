@@ -69,6 +69,7 @@ final class Routes
         $router->post('/profile/avatar', 'Profile@updateAvatar');
         $router->post('/profile/avatar/delete', 'Profile@removeAvatar');
         $router->post('/profile/locale', 'Profile@updateLocale');
+        $router->post('/profile/theme', 'Profile@updateTheme');
         $router->get('/profile/tokens', 'Profile@tokens');
         $router->post('/profile/tokens', 'Profile@tokensCreate');
         $router->post('/profile/tokens/{id}/revoke', 'Profile@tokensRevoke');

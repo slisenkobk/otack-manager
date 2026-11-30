@@ -380,6 +380,7 @@ return [
     'profile.section.account'  => 'Account',
     'profile.save'             => 'Save profile →',
     'profile.language_label'   => 'Preferred language',
+    'profile.theme_label'      => 'Interface theme',
     'profile.section.password' => 'Change password',
     'profile.password_hint'    => 'Leave blank to keep your current password.',
     'profile.notifications_note' => 'Notifications go to a shared Telegram channel configured by admin.',

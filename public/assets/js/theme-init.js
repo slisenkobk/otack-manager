@@ -12,8 +12,14 @@
 // or `auto`, the attribute is omitted and this script fills it in.
 (function () {
   var html = document.documentElement;
+  // Authenticated layout renders data-theme-pref (user profile -> cookie);
+  // it wins over the cookie. Mirror it into the cookie so guest pages match.
+  var serverPref = html.getAttribute('data-theme-pref');
+  if (serverPref) {
+    document.cookie = 'theme=' + serverPref + '; path=/; max-age=31536000; samesite=lax';
+  }
   if (html.hasAttribute('data-theme')) return; // explicit choice — leave it
-  var cookie = (document.cookie.match(/(?:^|; )theme=([^;]+)/) || [])[1];
+  var cookie = serverPref || (document.cookie.match(/(?:^|; )theme=([^;]+)/) || [])[1];
   if (cookie === 'light' || cookie === 'dark') {
     html.setAttribute('data-theme', cookie);
     return;
@@ -29,7 +35,7 @@
   var apply = function () {
     // Only re-apply when the user is still on 'auto' — explicit choice
     // means data-theme is set (and the user-menu toggle owns it).
-    var c = (document.cookie.match(/(?:^|; )theme=([^;]+)/) || [])[1];
+    var c = html.getAttribute('data-theme-pref') || (document.cookie.match(/(?:^|; )theme=([^;]+)/) || [])[1];
     if (c === 'light' || c === 'dark') return;
     html.setAttribute('data-theme', mql.matches ? 'dark' : 'light');
   };

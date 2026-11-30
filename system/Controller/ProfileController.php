@@ -119,6 +119,12 @@ final class ProfileController extends BaseController {
             i18n_reset_cache();
         }
 
+        $theme = (string)($req->post['theme'] ?? '');
+        if (theme_valid($theme) && $theme !== ($this->user['theme'] ?? null)) {
+            $this->users->updateTheme((int)$this->user['id'], $theme);
+            setcookie('theme', $theme, ['expires' => time() + 31536000, 'path' => '/', 'samesite' => 'Lax']);
+        }
+
         $file = $req->files['avatar'] ?? null;
         if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
             $err = $this->avatars->replace($this->user, $this->user, $file);
@@ -161,6 +167,16 @@ final class ProfileController extends BaseController {
         i18n_reset_cache();
         $this->flash('flash_success', t('profile.locale_saved'));
         Response::redirect('/profile');
+    }
+
+    /** JSON endpoint behind the topbar theme toggle (CSRF checked globally). */
+    public function updateTheme(Request $req, array $params = []): void {
+        $theme = (string)($req->post['theme'] ?? '');
+        if (!theme_valid($theme)) {
+            Response::json(['error' => 'invalid theme'], 422); return;
+        }
+        $this->users->updateTheme((int)$this->user['id'], $theme);
+        Response::json(['ok' => true, 'theme' => $theme]);
     }
 
     public function updateAvatar(Request $req, array $params = []): void {

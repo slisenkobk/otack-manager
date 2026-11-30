@@ -374,6 +374,7 @@ return [
     'profile.section.account'  => 'Акаунт',
     'profile.save'             => 'Зберегти профіль →',
     'profile.language_label'   => 'Бажана мова',
+    'profile.theme_label'      => 'Тема інтерфейсу',
     'profile.section.password' => 'Змінити пароль',
     'profile.password_hint'    => 'Залиште порожнім, щоб зберегти поточний пароль.',
     'profile.notifications_note' => 'Сповіщення надходять у спільний канал Telegram, налаштований адміністратором.',
