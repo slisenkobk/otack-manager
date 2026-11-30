@@ -184,6 +184,15 @@ final class Routes
         $router->post('/api/admin/tags/{id}', 'TagAdmin@update');
         $router->post('/api/admin/tags/{id}/delete', 'TagAdmin@delete');
 
+        $router->post('/api/admin/crm/stages',              'CrmSettings@stageCreate');
+        $router->post('/api/admin/crm/stages/reorder',      'CrmSettings@stageReorder');
+        $router->post('/api/admin/crm/stages/{id}',         'CrmSettings@stageUpdate');
+        $router->post('/api/admin/crm/stages/{id}/delete',  'CrmSettings@stageDelete');
+        $router->post('/api/admin/crm/types',               'CrmSettings@typeCreate');
+        $router->post('/api/admin/crm/types/reorder',       'CrmSettings@typeReorder');
+        $router->post('/api/admin/crm/types/{id}',          'CrmSettings@typeRename');
+        $router->post('/api/admin/crm/types/{id}/delete',   'CrmSettings@typeDelete');
+
         $router->get ('/knowledge',                              'Knowledge@index');
         $router->get ('/knowledge/new',                          'Knowledge@newForm');
         $router->post('/knowledge',                              'Knowledge@create');

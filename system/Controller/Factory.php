@@ -90,6 +90,12 @@ final class Factory
                 App::make('app_backups'),
                 App::make('csrf'),
                 App::make('tags'),
+                new CrmSettingsController($view, $user, App::make('crm_stages'), App::make('crm_types')),
+            ),
+            'CrmSettings' => new CrmSettingsController(
+                $view, $user,
+                App::make('crm_stages'),
+                App::make('crm_types'),
             ),
             'Attachment' => new AttachmentController(
                 $view, $user,

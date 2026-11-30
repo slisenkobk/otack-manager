@@ -27,7 +27,7 @@ $localeNames = locale_display_names();
 ?>
 
 <div class="page-head">
-  <div class="project-tabs">
+  <div class="project-tabs project-tabs--scroll" data-settings-tabs role="navigation" aria-label="<?= e(t('settings.title')) ?>">
     <a href="/admin/settings?tab=workspace"
        class="project-tab<?= $currentTab === 'workspace' ? ' project-tab--active' : '' ?>">
       <i class="fa-solid fa-briefcase mr-space-2" aria-hidden="true"></i>
@@ -43,6 +43,11 @@ $localeNames = locale_display_names();
       <i class="fa-solid fa-tags mr-space-2" aria-hidden="true"></i>
       <?= e(t('nav.tags')) ?>
     </a>
+    <a href="/admin/settings?tab=crm"
+       class="project-tab<?= $currentTab === 'crm' ? ' project-tab--active' : '' ?>"<?= $currentTab === 'crm' ? ' aria-current="page"' : '' ?>>
+      <i class="fa-solid fa-filter mr-space-2" aria-hidden="true"></i>
+      <?= e(t('settings.tab.crm')) ?>
+    </a>
     <?php if (!empty($updatesEnabled)): ?>
       <a href="/admin/settings?tab=updates"
          class="project-tab<?= $currentTab === 'updates' ? ' project-tab--active' : '' ?>">
@@ -51,14 +56,14 @@ $localeNames = locale_display_names();
       </a>
     <?php endif; ?>
   </div>
-  <a href="/admin/compass" class="btn btn--secondary btn--sm page-head__btn page-head__btn--icon-link"
-     title="<?= e(t('settings.compass_hint')) ?>">
+  <a href="/admin/compass" class="btn btn--secondary btn--sm page-head__btn page-head__btn--icon-link page-head__btn--labelled"
+     title="<?= e(t('settings.compass_hint')) ?>" aria-label="<?= e(t('settings.compass_link')) ?>">
     <i class="fa-solid fa-compass" aria-hidden="true"></i>
     <?= e(t('settings.compass_link')) ?>
   </a>
 </div>
 
-<?php if ($currentTab !== 'updates' && $currentTab !== 'tags'): ?>
+<?php if (!in_array($currentTab, ['updates', 'tags', 'crm'], true)): ?>
 <form method="post" action="/admin/settings" class="brief brief--wide">
   <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
   <input type="hidden" name="_tab" value="<?= e($currentTab) ?>">
@@ -198,4 +203,9 @@ $localeNames = locale_display_names();
   <?php require APP_ROOT . '/views/tags/index.php'; ?>
 <?php endif; ?>
 
+<?php if ($currentTab === 'crm'): ?>
+  <?= $crmTabHtml ?? '' ?>
+<?php endif; ?>
+
 <script type="module" src="<?= e(asset_url('/assets/js/settings.js')) ?>"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/settings-tabs.js')) ?>"></script>

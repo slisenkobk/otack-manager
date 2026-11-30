@@ -40,6 +40,7 @@ final class SettingsController extends BaseController
         private AppBackupRepository $appBackups,
         private Csrf $csrf,
         private TagRepository $tags,
+        private CrmSettingsController $crm,
     ) {
         parent::__construct($view, $user);
         AuthGuard::requireAdmin($this->user);
@@ -52,7 +53,7 @@ final class SettingsController extends BaseController
         $values = $this->settings->getMany($keys, $defaults);
 
         $tab = (string)($req->query['tab'] ?? 'workspace');
-        $allowedTabs = ['workspace', 'contact', 'tags'];
+        $allowedTabs = ['workspace', 'contact', 'tags', 'crm'];
         if (Updater::isEnabled()) $allowedTabs[] = 'updates';
         if (!in_array($tab, $allowedTabs, true)) $tab = 'workspace';
 
@@ -90,6 +91,9 @@ final class SettingsController extends BaseController
                 'total' => $total, 'query' => $query,
             ];
         }
+
+        // Pipeline tab body (stages + project types), rendered by its own controller.
+        if ($tab === 'crm') $tagVars['crmTabHtml'] = $this->crm->renderTab();
 
         $csrfToken = $this->csrf->token();
         $sidebar = $this->view->render('partials/sidebar', [

@@ -39,6 +39,7 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/knowledge.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/participants.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-settings.css')) ?>">
 <?= app_brand_style_tag() ?>
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
 <meta name="csrf-token" content="<?= e($csrfToken ?? '') ?>">
