@@ -116,6 +116,15 @@ final class Factory
                 App::make('crm_projects'),
                 App::make('domain_events'),
                 App::make('crm_events'),
+                App::make('crm_finance_strip'),
+            ),
+            'CrmList'   => new CrmListController(
+                $view, $user,
+                App::make('crm_list_query'),
+                App::make('crm_stages'),
+                App::make('crm_types'),
+                App::make('users'),
+                App::make('crm_finance_strip'),
             ),
             'CrmProject' => new CrmProjectController(
                 $view, $user,

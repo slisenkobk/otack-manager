@@ -71,6 +71,8 @@ final class Container
             App::make('crm_stages'), App::make('crm_types'), App::make('crm_clients'), App::make('crm_contacts'),
             App::make('crm_payments'), App::make('crm_reminders'), App::make('crm_history'), App::make('attachments'),
         ));
+        App::singleton('crm_list_query', fn() => new \App\Repository\CrmProjectListQuery(App::make('db')));
+        App::singleton('crm_finance_strip', fn() => new \App\Service\CrmFinanceStrip(App::make('project_crm'), App::make('crm_payments')));
         App::singleton('crm_events',    fn() => new \App\Service\CrmEvents(App::make('activity')));
         App::singleton('crm_projects',  fn() => new \App\Service\CrmProjects(
             App::make('projects'), App::make('members'), App::make('columns'), App::make('project_crm'),

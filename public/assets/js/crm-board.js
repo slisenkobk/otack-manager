@@ -8,6 +8,7 @@
 // same event with detail.deepLink = true (no navigation).
 import { api, UI } from './ui.js';
 import { t, loadSortable, logSilent, withButtonBusy } from './utils.js';
+import { dispatchOpenProject } from './crm-open.js';
 
 const root = document.querySelector('[data-crm-board]');
 if (root) init();
@@ -198,14 +199,8 @@ function init() {
     (el.querySelector('[role="menuitem"]:not([aria-current])') || el.querySelector('[role="menuitem"]')).focus();
   }
 
-  // ── open a project (C5 replaces the default) ────────────────────────────
-  function openProject(card, extra) {
-    const ev = new CustomEvent('crm:open-project', {
-      cancelable: true, bubbles: true,
-      detail: { projectId: Number(card.dataset.projectId), card, ...extra },
-    });
-    return document.dispatchEvent(ev); // true = nobody handled it
-  }
+  // ── open a project: shared dispatch (crm-open.js; C5 replaces the default) ──
+  const openProject = dispatchOpenProject;
 
   board.addEventListener('click', e => {
     const mv = e.target.closest('[data-move-menu]');
@@ -378,6 +373,7 @@ function init() {
 
   root.querySelector('[data-new-project]').addEventListener('click', () => newProject(0));
   root.querySelector('[data-add-existing]').addEventListener('click', addExisting);
+  if (new URLSearchParams(location.search).get('new') === '1') newProject(0); // from the list view
 
   // ── ?project=ID deep link ───────────────────────────────────────────────
   const focusId = Number(root.dataset.focus || 0);

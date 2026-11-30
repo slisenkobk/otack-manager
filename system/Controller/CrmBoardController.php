@@ -49,6 +49,7 @@ class CrmBoardController extends BaseController
         private CrmProjects $crmProjects,
         private DomainEvents $domainEvents,
         private CrmEvents $crmEvents,
+        private ?\App\Service\CrmFinanceStrip $finance = null,
     ) {
         parent::__construct($view, $user);
     }
@@ -63,12 +64,14 @@ class CrmBoardController extends BaseController
         $topbar  = $this->view->render('partials/topbar', ['user' => $this->user, 'crumb' => t('crm_board.title')]);
         Response::html($this->view->render('layouts/main', [
             'title' => t('crm_board.title'), 'csrfToken' => $csrf, 'sidebar' => $sidebar, 'topbar' => $topbar,
-            'content' => $this->content((int)($req->query['project'] ?? 0)),
+            'content' => ($req->query['view'] ?? '') === 'list'
+                ? Factory::make('CrmList', $this->view, $this->user)->content($req->query)
+                : $this->content((int)($req->query['project'] ?? 0), $req->query),
         ]));
     }
 
     /** Board body (HTML) for the current viewer; `$focus` = project id from ?project= (C5 opens its panel on it). */
-    public function content(int $focus = 0): string
+    public function content(int $focus = 0, array $query = []): string
     {
         $viewer = (array)$this->user;
         $money = RolePolicy::canSeeCrmFinance($viewer);
@@ -77,6 +80,8 @@ class CrmBoardController extends BaseController
             'columns' => $columns,
             'money'   => $money,
             'focus'   => $focus,
+            'strip'   => $this->finance?->build($viewer),
+            'extra'   => array_filter(array_diff_key($query, ['view' => 1, 'new' => 1]), 'is_scalar'),
             'meId'    => (int)($this->user['id'] ?? 0),
             'locale'  => user_locale(),
             'types'   => $this->types->listAll(),

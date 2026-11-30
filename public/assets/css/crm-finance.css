@@ -1,0 +1,62 @@
+/* crm-finance.css — finance strip above the pipeline board and list (admin only).
+   Tiles hold one line per currency; the "i" hint is a toggletip. */
+
+.crm-fin { display: grid; gap: var(--space-3); min-width: 0; }
+.crm-fin__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
+.crm-fin__tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  position: relative;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+}
+.crm-fin__tile--danger { background: var(--danger-bg); border-color: var(--danger); }
+.crm-fin__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.crm-fin__label { font-size: var(--fz-small); color: var(--text-muted); min-width: 0; overflow-wrap: anywhere; }
+.crm-fin__tile--danger .crm-fin__label, .crm-fin__tile--danger .crm-fin__val { color: var(--danger); }
+.crm-fin__tip {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font: italic 700 12px/1 serif;
+  cursor: pointer;
+}
+.crm-fin__tip:hover, .crm-fin__tip[aria-expanded="true"] { color: var(--text); border-color: var(--text-muted); }
+.crm-fin__vals { display: grid; gap: 0; font-variant-numeric: tabular-nums; }
+.crm-fin__val { font-size: var(--fz-ui); font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.crm-fin__val--none { color: var(--text-muted); font-weight: 400; }
+.crm-fin__tiptext {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: var(--z-dropdown);
+  width: max-content;
+  max-width: min(260px, calc(100vw - 32px));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fz-small);
+  line-height: 1.4;
+  font-weight: 400;
+}
+.crm-fin__tiptext.is-flip { left: auto; right: 0; }
+.crm-fin__tiptext[hidden] { display: none; }
+.crm-fin__hold { margin: 0; font-size: var(--fz-small); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .crm-fin__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .crm-fin__tile { padding: var(--space-3) var(--space-4); }
+}

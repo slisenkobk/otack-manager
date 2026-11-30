@@ -1,5 +1,5 @@
 <?php
-// Pipeline board page body. Inputs: $columns, $stages, $money, $focus, $locale, $types, $clients, $owners, $currencies.
+// Pipeline board page body. Inputs: $strip (finance summary, admin only), $extra (query params to keep), $columns, $stages, $money, $focus, $locale, $types, $clients, $owners, $currencies.
 $activeId = (int)($stages[0]['id'] ?? 0);
 foreach ($columns as $c) { if ($c['total'] > 0 && $c['stage']['phase'] !== 'lost' && $c['stage']['phase'] !== 'on_hold') { $activeId = (int)$c['stage']['id']; break; } }
 ?>
@@ -9,6 +9,7 @@ foreach ($columns as $c) { if ($c['total'] > 0 && $c['stage']['phase'] !== 'lost
     <div class="crm-bar__actions">
       <button type="button" class="btn btn--primary" data-new-project><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></button>
       <button type="button" class="btn btn--secondary" data-add-existing><?= e(t('crm_board.add_existing')) ?></button>
+      <?php $view = 'board'; require __DIR__ . '/view-switch.php'; ?>
     </div>
     <label class="crm-switcher">
       <span class="crm-switcher__label"><?= e(t('crm_board.stage')) ?></span>
@@ -19,6 +20,8 @@ foreach ($columns as $c) { if ($c['total'] > 0 && $c['stage']['phase'] !== 'lost
       </select>
     </label>
   </div>
+
+  <?php if (!empty($strip)) { require __DIR__ . '/finance-strip.php'; } ?>
 
   <div class="crm-board" data-board>
     <?php foreach ($columns as $col) { $active = (int)$col['stage']['id'] === $activeId; require __DIR__ . '/board-column.php'; } ?>
