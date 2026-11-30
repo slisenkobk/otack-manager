@@ -13,6 +13,16 @@ test.beforeAll(() => {
 
 let projectId = 0;
 
+// Each test gets a fresh browser context, so every test after the register test logs in again.
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.startsWith('admin: register')) return;
+  await page.goto('/login');
+  await page.fill('input[name=email]', 'admin@panel.com');
+  await page.fill('input[name=password]', 'password123');
+  await page.click('button.submit[type=submit]');
+  await expect(page).toHaveURL('/');
+});
+
 async function post(page: Page, url: string, body: unknown) {
   return page.evaluate(async ([u, b]) => {
     const csrf = (document.querySelector('meta[name=csrf-token]') as HTMLMetaElement)?.content || '';

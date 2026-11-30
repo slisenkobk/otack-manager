@@ -39,23 +39,26 @@ test('admin opens Analytics, switches period, sees empty states then data', asyn
 });
 
 test('manager has no Analytics option and gets 403 on the URL', async ({ page, browser }) => {
-  // the admin approves a manager through the users API is covered elsewhere; here we register one and let the admin promote it
+  // the admin creates a ready (approved) manager through POST /users, as crm-panel.spec does
   const admin = page;
   await admin.goto('/login');
   await admin.fill('input[name=email]', 'admin@crm-analytics.com');
   await admin.fill('input[name=password]', 'password123');
   await admin.click('button[type=submit]');
+  await expect(admin).toHaveURL('/');
+  const csrf = (await admin.locator('meta[name=csrf-token]').getAttribute('content')) || '';
+  const created = await admin.request.post('/users', {
+    data: { name: 'Manager', email: 'manager@crm-analytics.com', password: 'password123', role: 'manager', locale: 'en' },
+    headers: { 'X-CSRF-Token': csrf },
+  });
+  expect(created.status()).toBeLessThan(300);
   const ctx = await browser.newContext();
   const mp = await ctx.newPage();
-  await mp.goto('/register');
-  await mp.fill('input[name=name]', 'Manager');
+  await mp.goto('/login');
   await mp.fill('input[name=email]', 'manager@crm-analytics.com');
   await mp.fill('input[name=password]', 'password123');
   await mp.click('button.submit[type=submit]');
-  await admin.goto('/admin/users');
-  const row = admin.locator('tr, li, .user-row', { hasText: 'manager@crm-analytics.com' }).first();
-  await row.locator('select[name=role], [data-role-select]').first().selectOption('manager');
-  await row.locator('[data-approve], button:has-text("Approve")').first().click().catch(() => {});
+  await expect(mp).toHaveURL('/');
 
   await mp.goto('/crm');
   await expect(mp.locator('.crm-viewsw__opt:has-text("Analytics")')).toHaveCount(0);

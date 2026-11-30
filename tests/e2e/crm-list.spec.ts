@@ -62,10 +62,11 @@ test('admin: switch to list, finance strip, search and filters live in the URL',
   await page.click('.crm-list__empty a:has-text("Reset")');
   await expect(page.locator('tr[data-row]')).toHaveCount(2);
 
-  // row click fires crm:open-project; uncancelled → project page
+  // row click fires crm:open-project; the side panel opens (?project=N), no navigation
   await page.goto('/crm?view=list');
   await page.locator('tr[data-row] .crm-list__name', { hasText: 'Alpha site' }).click();
-  await expect(page).toHaveURL(/\/projects\/\d+/);
+  await expect(page).toHaveURL(/[?&]project=\d+/);
+  await expect(page.locator('.crm-panel-host [data-crm-panel]')).toBeVisible();
 });
 
 test('mobile 390: filters panel opens, rows are cards', async ({ page }) => {
