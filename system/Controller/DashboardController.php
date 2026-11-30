@@ -6,8 +6,10 @@ use App\Http\Csrf;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\ActivityLogRepository;
+use App\Repository\CrmDashboardReminders;
 use App\Repository\ProjectRepository;
 use App\Repository\TaskRepository;
+use App\Service\CrmFinance;
 use App\Service\RolePolicy;
 use App\Service\Updater;
 use App\View\Renderer;
@@ -21,6 +23,7 @@ final class DashboardController extends BaseController {
         private ActivityLogRepository $activity,
         private Updater $updater,
         private Csrf $csrf,
+        private ?CrmDashboardReminders $crmReminders = null,
     ) {
         parent::__construct($view, $user);
     }
@@ -89,6 +92,14 @@ final class DashboardController extends BaseController {
             $this->activity->recentForUser($userId, $isAdmin, 10, 0, RolePolicy::canUseCrm($this->user))
         );
 
+        // CRM reminders widget (C6b): admin/manager only, employees get no widget at all.
+        $crmReminders = '';
+        if ($this->crmReminders && RolePolicy::canUseCrm($this->user)) {
+            $crmReminders = $this->view->render('dashboard/crm-reminders', [
+                'reminders' => $this->crmReminders->forViewer($this->user, CrmFinance::today()),
+            ]);
+        }
+
         $csrfToken = $this->csrf->token();
         $sidebar = $this->view->render('partials/sidebar', [
             'user'      => $this->user,
@@ -112,6 +123,7 @@ final class DashboardController extends BaseController {
                 'recentProjects' => $recentProjects,
                 'recentActivity' => $recentActivity,
                 'projectTaskCounts' => $projectTaskCounts,
+                'crmReminders'   => $crmReminders,
             ]),
         ]));
     }

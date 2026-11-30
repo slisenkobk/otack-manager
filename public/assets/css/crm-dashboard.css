@@ -1,0 +1,37 @@
+/* Dashboard "Reminders" widget (C6b). Urgency colours come from crm-board.css. */
+.crm-dash__groups { display: flex; flex-direction: column; gap: var(--space-3); }
+.crm-dash__group-title {
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-3);
+}
+.crm-dash__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.crm-dash__row {
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  background: var(--surface, transparent);
+  border: 1px solid var(--border, transparent);
+}
+.crm-dash__row { border-left-width: 3px; }
+.crm-dash__row.crm-urgency--overdue { border-left-color: var(--danger); }
+.crm-dash__row.crm-urgency--today { border-left-color: var(--warning); }
+.crm-dash__project { color: var(--text); font-weight: 500; text-decoration: none; }
+.crm-dash__project:hover, .crm-dash__project:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.crm-dash__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.crm-dash__text { color: var(--text); overflow-wrap: anywhere; }
+.crm-dash__meta { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--fz-small); }
+.crm-dash__client { color: var(--text-muted); }
+.crm-dash__done { flex: 0 0 auto; min-height: 44px; min-width: 44px; }
+.crm-dash__later { margin: var(--space-4) 0 0; font-size: var(--fz-small); color: var(--text-muted); }
+.crm-dash__row > .crm-urgency__when { flex: 0 0 auto; min-width: 7.5rem; }
+@media (max-width: 600px) {
+  .crm-dash__row > .crm-urgency__when { min-width: 0; }
+  .crm-dash__row { flex-wrap: wrap; }
+  .crm-dash__body { flex-basis: 100%; order: 3; }
+  .crm-dash__done { margin-left: auto; }
+}
+.crm-dash [hidden] { display: none; }

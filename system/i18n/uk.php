@@ -1275,4 +1275,13 @@ return [
     'crm.list.prev' => 'Назад',
     'crm.list.next' => 'Далі',
     'crm.list.page_of' => 'Сторінка :p з :n',
+    'crm.dashboard.title' => 'Нагадування',
+    'crm.dashboard.group.overdue' => 'Прострочені',
+    'crm.dashboard.group.today' => 'Сьогодні',
+    'crm.dashboard.group.week' => 'Найближчі 7 днів',
+    'crm.dashboard.done' => 'Виконано',
+    'crm.dashboard.done_toast' => 'Нагадування виконано',
+    'crm.dashboard.open_pipeline' => 'Відкрити воронку',
+    'crm.dashboard.empty' => 'Немає нагадувань на найближчі 7 днів.',
+    'crm.dashboard.later' => '+:n пізніше',
 ];

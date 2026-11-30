@@ -1293,4 +1293,13 @@ return [
     'crm.list.prev' => 'Previous',
     'crm.list.next' => 'Next',
     'crm.list.page_of' => 'Page :p of :n',
+    'crm.dashboard.title' => 'Reminders',
+    'crm.dashboard.group.overdue' => 'Overdue',
+    'crm.dashboard.group.today' => 'Today',
+    'crm.dashboard.group.week' => 'Next 7 days',
+    'crm.dashboard.done' => 'Done',
+    'crm.dashboard.done_toast' => 'Reminder marked done',
+    'crm.dashboard.open_pipeline' => 'Open pipeline',
+    'crm.dashboard.empty' => 'No reminders for the next 7 days.',
+    'crm.dashboard.later' => '+:n later',
 ];

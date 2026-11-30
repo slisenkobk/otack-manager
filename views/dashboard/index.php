@@ -55,6 +55,8 @@ $sparkClosed = $spark($trend['closed'] ?? []);
   </div>
 </section>
 
+<?= $crmReminders ?? '' ?>
+
 <section class="mb-16">
   <div class="section-head">
     <div class="title"><?= t('dashboard.my_tasks', ['highlight' => '<span class="text-brand fw-600">' . e(t('dashboard.my_tasks_highlight')) . '</span>']) ?></div>

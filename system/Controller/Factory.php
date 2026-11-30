@@ -81,6 +81,7 @@ final class Factory
                 App::make('activity'),
                 App::make('updater'),
                 App::make('csrf'),
+                new \App\Repository\CrmDashboardReminders(App::make('db')),
             ),
             'Settings'   => new SettingsController(
                 $view, $user,

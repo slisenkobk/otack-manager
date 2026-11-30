@@ -1274,4 +1274,13 @@ return [
     'crm.list.prev' => 'Wstecz',
     'crm.list.next' => 'Dalej',
     'crm.list.page_of' => 'Strona :p z :n',
+    'crm.dashboard.title' => 'Przypomnienia',
+    'crm.dashboard.group.overdue' => 'Zaległe',
+    'crm.dashboard.group.today' => 'Dzisiaj',
+    'crm.dashboard.group.week' => 'Najbliższe 7 dni',
+    'crm.dashboard.done' => 'Zrobione',
+    'crm.dashboard.done_toast' => 'Przypomnienie oznaczone jako zrobione',
+    'crm.dashboard.open_pipeline' => 'Otwórz lejek',
+    'crm.dashboard.empty' => 'Brak przypomnień na najbliższe 7 dni.',
+    'crm.dashboard.later' => '+:n później',
 ];
