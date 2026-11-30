@@ -59,16 +59,15 @@
 .brand:hover .brand__word-b { color: var(--accent); transition: color var(--duration) var(--ease); }
 
 .brand__mark {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-xs);
+  color: var(--text);
   flex-shrink: 0;
 }
-.brand__mark svg { width: 22px; height: 22px; color: var(--paper); }
+.brand__mark svg { width: 32px; height: 32px; }
+.om-mark-pin { fill: var(--accent); }
 
 .brand__word {
   display: flex;

@@ -6,7 +6,7 @@ header('Content-Type: text/html; charset=utf-8');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Otack Manager</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="<?= e(app_favicon_href()) ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style nonce="<?= e(csp_nonce()) ?>">
   :root {
@@ -69,16 +69,10 @@ header('Content-Type: text/html; charset=utf-8');
   .brand__logo {
     width: 44px;
     height: 44px;
-    background: var(--accent);
-    border-radius: 9px;
-    display: grid;
-    place-items: center;
-    color: #fff;
-    font-weight: 800;
-    font-family: var(--font-mono);
-    font-size: 18px;
-    letter-spacing: -0.04em;
+    color: var(--ink);
   }
+  .brand__logo svg { width: 44px; height: 44px; display: block; }
+  .om-mark-pin { fill: var(--accent); }
   .brand__name {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -167,7 +161,7 @@ header('Content-Type: text/html; charset=utf-8');
 <main class="landing">
   <article class="card">
     <div class="brand">
-      <span class="brand__logo">Ot</span>
+      <span class="brand__logo" aria-hidden="true"><?php include APP_ROOT . '/public/assets/img/logo.svg'; ?></span>
       <span class="brand__name"><strong>Otack</strong> Manager</span>
     </div>
     <h1><?= t('landing.h1', ['app' => '<em>' . e(app_name()) . '</em>']) ?></h1>
