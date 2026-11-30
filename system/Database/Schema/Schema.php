@@ -77,7 +77,19 @@ final class Schema
     {
         foreach ($stmts as $sql) {
             if (trim($sql) === '') continue;
-            $this->pdo->exec($sql);
+            try {
+                $this->pdo->exec($sql);
+            } catch (\PDOException $e) {
+                // MySQL has no CREATE INDEX IF NOT EXISTS and its DDL is not
+                // transactional: a re-run of a half-applied migration finds
+                // the table (IF NOT EXISTS) but dies on its first index with
+                // 1061 "Duplicate key name". Skip only that case.
+                if ((int)($e->errorInfo[1] ?? 0) === 1061
+                    && preg_match('/^\s*CREATE\s+(UNIQUE\s+)?INDEX\b/i', $sql) === 1) {
+                    continue;
+                }
+                throw $e;
+            }
         }
     }
 }

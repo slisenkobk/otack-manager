@@ -13,7 +13,7 @@ on:
 jobs:
   unit-sqlite:
     name: unit (sqlite)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -26,7 +26,7 @@ jobs:
 
   unit-mysql:
     name: unit (mysql 8.0)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       mysql:
         image: mysql:8.0
@@ -62,17 +62,70 @@ jobs:
             mysqladmin ping -h 127.0.0.1 -P 3306 -u otack -potack --silent && break
             sleep 1
           done
-      - name: Apply schema migrations against MySQL
-        run: php bin/migrate.php
+      - name: Apply schema migrations against MySQL (twice — must be idempotent)
+        run: |
+          php bin/migrate.php
+          php bin/migrate.php | grep -q 'Schema up to date'
       - name: Run unit suite
         # The DSL + driver tests run against MySQL automatically because
         # they consult the bound driver. Tests that hard-code sqlite::memory:
         # still pass — they're testing the SQLite path on purpose.
         run: php tests/run.php
 
+  migrate-upgrade-mysql:
+    # What a production self-update does: an existing MySQL schema from the
+    # previous release, then this commit's migrations on top (twice).
+    name: migrate upgrade (mysql 8.0)
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpw
+          MYSQL_DATABASE: otack_test
+          MYSQL_USER: otack
+          MYSQL_PASSWORD: otack
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      DB_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=otack_test;charset=utf8mb4'
+      DB_USER: 'otack'
+      DB_PASSWORD: 'otack'
+      SEED_DEFAULT_ADMIN_EMAIL: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, pdo_sqlite, dom, fileinfo, mbstring
+          coverage: none
+      - name: Wait for MySQL
+        run: |
+          for i in {1..30}; do
+            mysqladmin ping -h 127.0.0.1 -P 3306 -u otack -potack --silent && break
+            sleep 1
+          done
+      - name: Migrate with the previous release tag
+        run: |
+          prev=$(git describe --tags --abbrev=0 HEAD^)
+          echo "previous release: $prev"
+          git worktree add --detach /tmp/prev "$prev"
+          (cd /tmp/prev && php bin/migrate.php)
+      - name: Migrate this commit on top (twice)
+        run: |
+          php bin/migrate.php
+          php bin/migrate.php | grep -q 'Schema up to date'
+
   api:
     name: api (sqlite)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -85,7 +138,7 @@ jobs:
 
   e2e:
     name: e2e (playwright, sqlite)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
