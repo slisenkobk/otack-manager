@@ -34,6 +34,9 @@ final class TelegramListeners
         $events->on('project.updated', function ($p) use ($tg, $tgEsc, $tgBold) {
             $tg->notify('project.updated', "[PROJECT] " . $tgBold($p['actor_name']) . " updated \"" . $tgEsc($p['name']) . "\"", $p['url'] ?? null, $p);
         });
+        $events->on('project.stage_changed', function ($p) use ($tg, $tgEsc, $tgBold) {
+            $tg->notify('project.stage_changed', "[CRM] " . $tgBold($p['actor_name']) . " moved \"" . $tgEsc($p['name']) . "\" → " . $tgEsc($p['to_stage']), $p['url'] ?? null, $p);
+        });
         $events->on('task.created', function ($p) use ($tg, $tgEsc, $tgBold) {
             $tg->notify('task.created', "[TASK] " . $tgBold($p['actor_name']) . " added \"" . $tgEsc($p['title']) . "\" to " . $tgEsc($p['project_name']), $p['url'] ?? null, $p);
         });

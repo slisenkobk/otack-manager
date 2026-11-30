@@ -91,8 +91,13 @@ final class ProjectsHandler extends BaseHandler
         if (!$project) return $this->notFound();
         if (!RolePolicy::isAdmin($this->user())) return $this->forbidden();
         // Shared with ProjectController::delete: also detaches form
-        // submissions converted into this project.
-        $this->lifecycle()->deleteProject($id);
+        // submissions converted into this project; refuses a client project
+        // with received payments (D8).
+        try {
+            $this->lifecycle()->deleteProject($id);
+        } catch (\App\Service\CrmRuleViolation $e) {
+            return ApiResponse::error(409, $e->reason, 'Project has received payments; archive it instead');
+        }
         $this->domainEvents()->projectDeleted($this->user(), $project);
         return ApiResponse::noContent();
     }

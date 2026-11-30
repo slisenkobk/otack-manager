@@ -311,6 +311,32 @@ final class DomainEvents
         ]);
     }
 
+    /**
+     * Client project moved to another pipeline stage (the history row is
+     * written by ProjectCrmRepository::moveToStage). No money in the payload.
+     *
+     * @param ?array $from / $to crm_stages rows (id, name, phase)
+     */
+    public function projectStageChanged(array $actor, int $projectId, string $name, ?array $from, array $to): void
+    {
+        $this->events->fire('project.stage_changed', [
+            'project_id' => $projectId,
+            'name'       => $name,
+            'from_stage' => $from['name'] ?? null,
+            'to_stage'   => $to['name'],
+            'to_phase'   => $to['phase'],
+            'actor_name' => $actor['name'],
+            'url'        => \abs_url('/crm?project=' . $projectId),
+        ]);
+        $this->activity->log([
+            'event'      => 'project.stage_changed',
+            'actor_id'   => (int)$actor['id'],
+            'project_id' => $projectId,
+            'summary'    => ($from ? $from['name'] . ' → ' : '') . $to['name'],
+            'meta'       => ['from_stage_id' => isset($from['id']) ? (int)$from['id'] : null, 'to_stage_id' => (int)$to['id'], 'to_phase' => $to['phase']],
+        ]);
+    }
+
     /** @param array $project the deleted project row (read before delete) */
     public function projectDeleted(array $actor, array $project): void
     {

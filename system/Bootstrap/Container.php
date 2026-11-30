@@ -55,6 +55,19 @@ final class Container
         App::singleton('tasks',    fn() => new \App\Repository\TaskRepository(App::make('db')));
         App::singleton('task_links', fn() => new \App\Repository\TaskLinkRepository(App::make('db')));
         App::singleton('task_participants', fn() => new \App\Repository\TaskParticipantRepository(App::make('db')));
+        // Client pipeline (CRM, #88): repositories + the crm.* activity writer.
+        App::singleton('crm_stages',    fn() => new \App\Repository\CrmStageRepository(App::make('db')));
+        App::singleton('crm_types',     fn() => new \App\Repository\CrmProjectTypeRepository(App::make('db')));
+        App::singleton('crm_clients',   fn() => new \App\Repository\CrmClientRepository(App::make('db')));
+        App::singleton('crm_contacts',  fn() => new \App\Repository\CrmContactRepository(App::make('db')));
+        App::singleton('project_crm',   fn() => new \App\Repository\ProjectCrmRepository(App::make('db')));
+        App::singleton('crm_payments',  fn() => new \App\Repository\CrmPaymentRepository(App::make('db')));
+        App::singleton('crm_reminders', fn() => new \App\Repository\CrmReminderRepository(App::make('db')));
+        App::singleton('crm_history',   fn() => new \App\Repository\CrmStageHistoryRepository(App::make('db')));
+        App::singleton('crm_events',    fn() => new \App\Service\CrmEvents(App::make('activity')));
+        App::singleton('crm_projects',  fn() => new \App\Service\CrmProjects(
+            App::make('projects'), App::make('members'), App::make('columns'), App::make('project_crm'),
+        ));
         App::singleton('settings',  fn() => new \App\Repository\SettingsRepository(App::make('db')));
         // Per-request memo of the asset cache-buster. Lives as a DI singleton
         // so App::reset() (called at the top of every request) refreshes it,
@@ -104,6 +117,7 @@ final class Container
             App::make('task_links'),
             App::make('form_submissions'),
             App::make('polls'),
+            App::make('crm_payments'),
         ));
         App::singleton('api_tokens', fn() => new \App\Repository\ApiTokenRepository(App::make('db')));
         App::singleton('compass', fn() => new \App\Service\CompassService(

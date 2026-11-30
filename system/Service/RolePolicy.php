@@ -94,6 +94,32 @@ final class RolePolicy
         return self::isAdmin($user) || self::isManager($user);
     }
 
+    // ─── Client pipeline (CRM, #88; D2, D9, D10) ─────────────────────────────
+
+    /** Board, clients and project panel: admin + manager. Employees never. */
+    public static function canUseCrm(array $user): bool {
+        return self::isAdmin($user) || self::isManager($user);
+    }
+
+    /** Amounts, payments, finance strip, client totals, analytics: admin only (D9). */
+    public static function canSeeCrmFinance(array $user): bool {
+        return self::isAdmin($user);
+    }
+
+    /** Stages and project types: admin only (D10, Settings → Pipeline). */
+    public static function canManageCrmSettings(array $user): bool {
+        return self::canManageSettings($user);
+    }
+
+    /**
+     * Open and edit (non-money) CRM data of one client project: admin always,
+     * a manager only as a member of the project (D9).
+     */
+    public static function canAccessCrmProject(array $user, int $projectId, ProjectMemberRepository $members): bool {
+        if (self::isAdmin($user)) return true;
+        return self::isManager($user) && $members->isMember($projectId, (int)($user['id'] ?? 0));
+    }
+
     /** Can delete a comment: admins always; otherwise only the original author. */
     public static function canDeleteComment(array $user, array $comment): bool
     {

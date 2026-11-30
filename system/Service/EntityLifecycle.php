@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Service;
 
+use App\Repository\CrmPaymentRepository;
 use App\Repository\FormSubmissionRepository;
 use App\Repository\PollRepository;
 use App\Repository\ProjectRepository;
@@ -29,6 +30,7 @@ final class EntityLifecycle
         private TaskLinkRepository $taskLinks,
         private FormSubmissionRepository $formSubmissions,
         private PollRepository $polls,
+        private CrmPaymentRepository $crmPayments,
     ) {}
 
     /**
@@ -53,9 +55,16 @@ final class EntityLifecycle
      * them from outside (submissions, poll summaries, links), so each task
      * goes through deleteTask() first. Comments and attachments are
      * polymorphic (entity_type/entity_id, no FK) and are left as they were.
+     *
+     * A client project that has received payments is refused (D8): the FK
+     * cascade would wipe received money out of the reports. Nothing is
+     * written; callers map the violation to an "archive it instead" error.
+     *
+     * @throws CrmRuleViolation reason crm_paid_payments
      */
     public function deleteProject(int $id): void
     {
+        if ($this->crmPayments->hasPaid($id)) throw new CrmRuleViolation('crm_paid_payments');
         foreach ($this->tasks->listForProject($id) as $columnTasks) {
             foreach ($columnTasks as $t) $this->deleteTask((int)$t['id']);
         }

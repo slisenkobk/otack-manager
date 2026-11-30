@@ -8,7 +8,7 @@ use App\Database\Connection;
 use App\Database\Migrations;
 use App\Database\SchemaBootstrap;
 use App\Http\Request;
-use App\Repository\{ActivityLogRepository, AttachmentRepository, CommentRepository,
+use App\Repository\{ActivityLogRepository, AttachmentRepository, CommentRepository, CrmPaymentRepository,
     FormSubmissionRepository, PollRepository, ProjectMemberRepository, ProjectRepository,
     TagRepository, TaskColumnRepository, TaskLinkRepository, TaskParticipantRepository, TaskRepository,
     UserRepository};
@@ -97,7 +97,7 @@ function _de_setup(): array
     $recorded = new \ArrayObject();
     foreach (['comment.created', 'comment.deleted', 'task.created', 'task.deleted',
               'task.status_changed', 'task.assignee_changed', 'task.participants_changed', 'task.linked', 'task.unlinked',
-              'project.created', 'project.updated', 'project.deleted'] as $ev) {
+              'project.created', 'project.updated', 'project.deleted', 'project.stage_changed'] as $ev) {
         $bus->on($ev, function (array $p) use ($recorded, $ev) { $recorded[] = [$ev, $p]; });
     }
     $de = new DomainEvents($bus, $activity, $projects, $tasks, $users, $comments);
@@ -105,6 +105,7 @@ function _de_setup(): array
     $taskLinks = new TaskLinkRepository($pdo);
     $formSubs  = new FormSubmissionRepository($pdo);
     $polls     = new PollRepository($pdo);
+    $crmPayments = new CrmPaymentRepository($pdo);
     $services = [
         'projects'         => $projects,
         'members'          => $members,
@@ -119,7 +120,8 @@ function _de_setup(): array
         'polls'            => $polls,
         'users'            => $users,
         'domain_events'    => $de,
-        'entity_lifecycle' => new EntityLifecycle($tasks, $projects, $columns, $taskLinks, $formSubs, $polls),
+        'crm_payments'     => $crmPayments,
+        'entity_lifecycle' => new EntityLifecycle($tasks, $projects, $columns, $taskLinks, $formSubs, $polls, $crmPayments),
     ];
     return compact('file', 'pdo', 'admin', 'bobId', 'pid', 'todo', 'next', 'taskId', 'recorded', 'de', 'services');
 }

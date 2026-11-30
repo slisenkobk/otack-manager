@@ -59,7 +59,8 @@ final class ActivityLogRepository
     }
 
     /**
-     * Recent activity visible to the user. Admin sees everything; members see only their projects.
+     * Recent activity visible to the user. Admin sees everything; members see only their projects,
+     * without pipeline money events.
      *
      * @return list<array<string,mixed>>
      */
@@ -75,8 +76,10 @@ final class ActivityLogRepository
              LEFT JOIN tasks t ON t.id = a.task_id';
         $params = [];
         if (!$isAdmin) {
-            $base .= ' WHERE a.project_id IS NULL
-                       OR a.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?)';
+            // Pipeline money events (crm.finance.*, CrmEvents) are admin-only (D9).
+            $base .= " WHERE (a.project_id IS NULL
+                       OR a.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))
+                       AND a.event NOT LIKE 'crm.finance.%'";
             $params[] = $userId;
         }
         $base .= ' ORDER BY a.created_at DESC, a.id DESC LIMIT ? OFFSET ?';
@@ -105,9 +108,10 @@ final class ActivityLogRepository
             return (int)$this->pdo->query('SELECT COUNT(*) FROM activity_log')->fetchColumn();
         }
         $stmt = $this->pdo->prepare(
-            'SELECT COUNT(*) FROM activity_log
-             WHERE project_id IS NULL
-                OR project_id IN (SELECT project_id FROM project_members WHERE user_id = ?)'
+            "SELECT COUNT(*) FROM activity_log
+             WHERE (project_id IS NULL
+                OR project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))
+               AND event NOT LIKE 'crm.finance.%'"
         );
         $stmt->execute([$userId]);
         return (int)$stmt->fetchColumn();

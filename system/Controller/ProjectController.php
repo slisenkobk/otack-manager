@@ -313,8 +313,13 @@ final class ProjectController extends BaseController {
         $isOwnerOrAdmin = $this->user['role'] === 'admin' || $this->members->isOwner($id, (int)$this->user['id']);
         if (!$isOwnerOrAdmin) { Response::json(['error' => 'Forbidden'], 403); return; }
         // Shared with the API (ProjectsHandler::destroy): deletes the row and
-        // detaches form submissions converted into this project.
-        $this->lifecycle->deleteProject($id);
+        // detaches form submissions converted into this project. Refuses a
+        // client project with received payments (D8) — archive it instead.
+        try {
+            $this->lifecycle->deleteProject($id);
+        } catch (\App\Service\CrmRuleViolation $e) {
+            Response::json(['error' => t('crm.error.delete_paid_payments'), 'code' => $e->reason], 409); return;
+        }
         $this->domainEvents->projectDeleted($this->user, $project);
         Response::json(['ok' => true]);
     }
