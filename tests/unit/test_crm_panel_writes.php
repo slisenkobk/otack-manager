@@ -33,6 +33,18 @@ it('payments: add, mark paid, unmark, delete; section totals follow; events writ
         [$st] = _cp_call($s, $s['admin'], 'paymentPaid', [], ['pid' => (string)$payId]);
         assert_eq(\App\Service\CrmFinance::today(), $s['payments']->findById($s['admin'], $payId)['paid_date'], 'default date is today');
 
+        // paid payment: delete refused, row stays, panel has no delete button on it
+        [$st, $j] = _cp_call($s, $s['admin'], 'paymentPaid', ['paid_date' => '2026-03-02'], ['pid' => (string)$payId]);
+        assert_true(!str_contains($j['html'], 'data-action="delete-payment"'), 'no delete button on a paid row');
+        assert_true(!str_contains($j['html'], 'data-confirm-paid'));
+        [$st, $j] = _cp_call($s, $s['admin'], 'paymentDelete', [], ['pid' => (string)$payId]);
+        assert_eq(409, $st);
+        assert_eq('crm_payment_paid', $j['code']);
+        assert_eq(t('crm.error.crm_payment_paid'), $j['error']);
+        assert_eq(1, count($s['payments']->listForProject($s['admin'], $pid)), 'row still exists');
+        // unmark, then delete works (and the unpaid row keeps its delete button)
+        [$st, $j] = _cp_call($s, $s['admin'], 'paymentPaid', ['paid_date' => null], ['pid' => (string)$payId]);
+        assert_true(str_contains($j['html'], 'data-action="delete-payment"'), 'unpaid row has delete');
         [$st, $j] = _cp_call($s, $s['admin'], 'paymentDelete', [], ['pid' => (string)$payId]);
         assert_eq(200, $st);
         assert_eq(0, count($s['payments']->listForProject($s['admin'], $pid)));

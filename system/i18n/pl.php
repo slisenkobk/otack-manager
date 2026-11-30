@@ -1036,6 +1036,7 @@ return [
     'crm.error.stage_not_empty' => 'Ten etap zawiera projekty. Wybierz etap, na który je przenieść.',
     'crm.error.invalid_stage' => 'Nieznany etap.',
     'crm.error.crm_paid_payments' => 'Projekt ma otrzymane płatności. Zarchiwizuj go zamiast usuwać.',
+    'crm.error.crm_payment_paid' => 'Ta płatność jest oznaczona jako opłacona. Najpierw cofnij oznaczenie, potem usuń.',
     'crm.error.invalid_client' => 'Nieznany klient.',
     'crm.error.invalid_contact' => 'Ten kontakt nie należy do klienta.',
     'crm.error.invalid_type' => 'Nieznany typ projektu.',

@@ -94,9 +94,13 @@ final class CrmPaymentRepository
         $this->update($viewer, $id, ['paid_date' => $date]);
     }
 
+    /** @throws CrmRuleViolation crm_payment_paid — unmark first, then delete */
     public function delete(array $viewer, int $id): void
     {
         self::guard($viewer);
+        $st = $this->pdo->prepare('SELECT 1 FROM crm_payments WHERE id = ? AND paid_date IS NOT NULL');
+        $st->execute([$id]);
+        if ($st->fetchColumn()) throw new CrmRuleViolation('crm_payment_paid');
         $this->pdo->prepare('DELETE FROM crm_payments WHERE id = ?')->execute([$id]);
     }
 

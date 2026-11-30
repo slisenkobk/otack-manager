@@ -141,7 +141,7 @@ class CrmProjectController extends BaseController
         $this->respondPayments($id);
     }
 
-    /** POST /crm/api/payments/{pid}/delete — a paid payment may be deleted too (the UI confirms, C5b). */
+    /** POST /crm/api/payments/{pid}/delete — a paid payment is refused (409 crm_payment_paid): unmark first. */
     public function paymentDelete(Request $req, array $params): void
     {
         if (!$this->allowed() || !$this->finance()) return;
@@ -149,7 +149,8 @@ class CrmProjectController extends BaseController
         if (!$pay) { $this->crmNotFound(); return; }
         $id = (int)$pay['project_id'];
         $this->assertCrmProject($id);
-        $this->payments->delete($this->user, (int)$pay['id']);
+        try { $this->payments->delete($this->user, (int)$pay['id']); }
+        catch (CrmRuleViolation $e) { $this->crmError($e); return; }
         $this->crmEvents->payment($this->user, 'deleted', $pay);
         $this->respondPayments($id);
     }

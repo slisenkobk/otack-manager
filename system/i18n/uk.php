@@ -1037,6 +1037,7 @@ return [
     'crm.error.stage_not_empty' => 'На цьому етапі є проєкти. Оберіть етап, на який їх перенести.',
     'crm.error.invalid_stage' => 'Невідомий етап.',
     'crm.error.crm_paid_payments' => 'За проєктом є отримані платежі. Краще архівуйте його.',
+    'crm.error.crm_payment_paid' => 'Цей платіж позначено як сплачений. Спочатку зніміть позначку, потім видаліть.',
     'crm.error.invalid_client' => 'Невідомий клієнт.',
     'crm.error.invalid_contact' => 'Цей контакт не належить клієнту.',
     'crm.error.invalid_type' => 'Невідомий тип проєкту.',

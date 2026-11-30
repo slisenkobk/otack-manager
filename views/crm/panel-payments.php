@@ -39,11 +39,13 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
               <input class="input" type="date" value="<?= e($today) ?>" data-pay-date aria-label="<?= e(t('crm.panel.payments.paid_date')) ?>">
               <button type="button" class="btn btn--secondary btn--sm" data-action="pay"><?= e(t('crm.panel.payments.mark_paid')) ?></button>
             <?php endif; ?>
-            <button type="button" class="btn btn--ghost btn--sm" data-action="delete-payment"
-                    data-confirm="<?= e(t('crm.panel.payments.confirm_delete', ['label' => (string)$p['label']])) ?>"
-                    data-confirm-paid="<?= $isPaid ? '1' : '0' ?>" aria-label="<?= e(t('common.delete')) ?>">
-              <i class="fa-solid fa-trash" aria-hidden="true"></i>
-            </button>
+            <?php if (!$isPaid): ?>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="delete-payment"
+                      data-confirm="<?= e(t('crm.panel.payments.confirm_delete', ['label' => (string)$p['label']])) ?>"
+                      aria-label="<?= e(t('common.delete')) ?>">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+              </button>
+            <?php endif; ?>
           </span>
         </li>
       <?php endforeach; ?>

@@ -1055,6 +1055,7 @@ return [
     'crm.error.stage_not_empty' => 'This stage has projects. Choose a stage to move them to.',
     'crm.error.invalid_stage' => 'Unknown stage.',
     'crm.error.crm_paid_payments' => 'This project has received payments. Archive it instead.',
+    'crm.error.crm_payment_paid' => 'This payment is marked as paid. Unmark it first, then delete.',
     'crm.error.invalid_client' => 'Unknown client.',
     'crm.error.invalid_contact' => 'This contact does not belong to the client.',
     'crm.error.invalid_type' => 'Unknown project type.',

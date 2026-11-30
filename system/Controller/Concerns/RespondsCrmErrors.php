@@ -12,7 +12,7 @@ use App\Service\CrmRuleViolation;
  * messages are English and never reach the UI.
  *
  *   CrmRuleViolation forbidden                                   → 403
- *   CrmRuleViolation last_lead_stage|stage_not_empty|crm_paid_payments → 409
+ *   CrmRuleViolation last_lead_stage|stage_not_empty|crm_paid_payments|crm_payment_paid → 409
  *   other CrmRuleViolation codes                                 → 422
  *   CrmFieldError                                                → 422 + field
  *   any other InvalidArgumentException                           → 422 code `invalid`
@@ -24,7 +24,7 @@ trait RespondsCrmErrors {
         } elseif ($e instanceof CrmRuleViolation) {
             $this->crmFail($e->reason, match ($e->reason) {
                 'forbidden' => 403,
-                'last_lead_stage', 'stage_not_empty', 'crm_paid_payments' => 409,
+                'last_lead_stage', 'stage_not_empty', 'crm_paid_payments', 'crm_payment_paid' => 409,
                 default => 422,
             });
         } elseif ($e instanceof \InvalidArgumentException) {
@@ -62,6 +62,7 @@ trait RespondsCrmErrors {
             'last_lead_stage'   => t('crm.error.last_lead_stage'),
             'stage_not_empty'   => t('crm.error.stage_not_empty'),
             'crm_paid_payments' => t('crm.error.crm_paid_payments'),
+            'crm_payment_paid'  => t('crm.error.crm_payment_paid'),
             'invalid_client'    => t('crm.error.invalid_client'),
             'invalid_contact'   => t('crm.error.invalid_contact'),
             'invalid_type'      => t('crm.error.invalid_type'),

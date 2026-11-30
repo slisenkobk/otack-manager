@@ -36,7 +36,7 @@ function _cp_call(array $s, ?array $user, string $action, array $body = [], arra
     });
     $json = json_decode($out, true) ?? [];
     $status = !isset($json['error']) ? 200 : match ($json['code'] ?? '') {
-        'forbidden' => 403, 'not_found' => 404, 'last_lead_stage', 'stage_not_empty', 'crm_paid_payments' => 409, default => 422,
+        'forbidden' => 403, 'not_found' => 404, 'last_lead_stage', 'stage_not_empty', 'crm_paid_payments', 'crm_payment_paid' => 409, default => 422,
     };
     return [$status, $json, $out];
 }
