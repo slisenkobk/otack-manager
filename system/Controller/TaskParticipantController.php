@@ -9,6 +9,7 @@ use App\Repository\ProjectMemberRepository;
 use App\Repository\TaskParticipantRepository;
 use App\Repository\TaskRepository;
 use App\Service\DomainEvents;
+use App\Service\TaskParticipants;
 use App\View\Renderer;
 
 /**
@@ -19,6 +20,8 @@ use App\View\Renderer;
 final class TaskParticipantController extends BaseController {
     use AssertsProjectMember;
 
+    private TaskParticipants $service;
+
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -28,6 +31,7 @@ final class TaskParticipantController extends BaseController {
         private DomainEvents $domainEvents,
     ) {
         parent::__construct($view, $user);
+        $this->service = new TaskParticipants($members, $participants, $domainEvents);
     }
 
     /**
@@ -45,36 +49,14 @@ final class TaskParticipantController extends BaseController {
         $this->assertMember($projectId);
 
         $data = $req->jsonBody([]);
-        $raw = $data['user_ids'] ?? null;
-        if (!is_array($raw) || !array_is_list($raw)) {
+        $res = $this->service->replace($this->user, $task, $data['user_ids'] ?? null);
+        if (isset($res['error'])) {
+            if ($res['error'] === TaskParticipants::ERR_NOT_MEMBERS) {
+                Response::json(['error' => 'Participants must be members of the project', 'invalid_user_ids' => $res['invalid']], 422); return;
+            }
             Response::json(['error' => 'user_ids must be an array of user ids'], 422); return;
         }
-        $ids = [];
-        foreach ($raw as $v) {
-            $n = filter_var($v, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            if ($n === false) {
-                Response::json(['error' => 'user_ids must be an array of user ids'], 422); return;
-            }
-            $ids[$n] = $n;
-        }
-        $memberIds = array_map('intval', array_column($this->members->list($projectId), 'id'));
-        $invalid = array_values(array_diff($ids, $memberIds));
-        if ($invalid) {
-            Response::json(['error' => 'Participants must be members of the project', 'invalid_user_ids' => $invalid], 422); return;
-        }
-        unset($ids[(int)($task['assignee_id'] ?? 0)]);
-
-        $before = $this->participants->listForTask($id);
-        $diff = $this->participants->set($id, array_values($ids));
-        $list = $this->participants->listForTask($id);
-        if ($diff['added'] || $diff['removed']) {
-            // Names for added/removed ids (removed ones are gone from $list).
-            $byId = [];
-            foreach (array_merge($before, $list) as $p) $byId[(int)$p['user_id']] = (string)$p['name'];
-            $diff['added_names']   = array_map(fn($u) => $byId[$u] ?? ('#' . $u), $diff['added']);
-            $diff['removed_names'] = array_map(fn($u) => $byId[$u] ?? ('#' . $u), $diff['removed']);
-            $this->domainEvents->taskParticipantsChanged($this->user, $task, $list, $diff);
-        }
+        $list = $res['participants'];
         Response::json([
             'ok' => true,
             'participants' => $list,

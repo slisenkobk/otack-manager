@@ -157,6 +157,18 @@ components:
           type: [string, 'null']
           enum: [researching, awaiting_approval, implementing, review, blocked, null]
           description: Execution phase owned by the external agent bridge.
+        participants:
+          type: array
+          description: >-
+            Project members working on the task next to the assignee, ordered
+            by name. The assignee is never listed (it has its own field);
+            no avatars or emails.
+          items:
+            type: object
+            required: [user_id, name]
+            properties:
+              user_id: { type: integer }
+              name: { type: string }
         created_at: { type: [string, 'null'] }
         updated_at: { type: [string, 'null'] }
     Task:
@@ -861,7 +873,16 @@ paths:
                     Setting it also stamps agent_state_at server-side
                     (not itself accepted or returned) with the current
                     time; clients cannot set that timestamp directly.
-            example: { priority: high, assignee_id: 12 }
+                participants:
+                  type: array
+                  items: { type: integer, minimum: 1 }
+                  description: >-
+                    Replaces the participant set. Every id must be a member of
+                    the task's project, otherwise 422 with
+                    fields.invalid_user_ids. The assignee is silently dropped
+                    from the list. Changing assignee_id to a current
+                    participant removes that user from the participants.
+            example: { priority: high, assignee_id: 12, participants: [14, 15] }
       responses:
         '200':
           description: OK
@@ -931,7 +952,14 @@ paths:
                 tag_ids:
                   type: array
                   items: { type: integer }
-            example: { title: Draft homepage copy, priority: medium, tag_ids: [3, 7] }
+                participants:
+                  type: array
+                  items: { type: integer, minimum: 1 }
+                  description: >-
+                    Participant user ids. Every id must be a member of the
+                    project, otherwise 422 with fields.invalid_user_ids and
+                    nothing is created. The assignee is silently dropped.
+            example: { title: Draft homepage copy, priority: medium, tag_ids: [3, 7], participants: [14] }
       responses:
         '201':
           description: Created

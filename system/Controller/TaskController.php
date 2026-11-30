@@ -233,6 +233,11 @@ final class TaskController extends BaseController {
         }
         if (array_key_exists('assignee_id', $fields) && (int)($fields['assignee_id'] ?? 0) !== (int)($task['assignee_id'] ?? 0)) {
             $this->domainEvents->taskAssigneeChanged($this->user, $id, (string)$fresh['title'], $fields['assignee_id']);
+            // The new responsible person stops being a participant (same as API v1).
+            $newAid = (int)($fields['assignee_id'] ?? 0);
+            if ($newAid && $this->participants->isParticipant($id, $newAid)) {
+                $this->participants->set($id, array_values(array_diff($this->participants->userIds($id), [$newAid])));
+            }
         }
         // Never trust the stored value: sanitise on read exactly as
         // views/tasks/show.php does, then enhance plain links into preview

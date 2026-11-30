@@ -191,6 +191,7 @@ if (str_starts_with($req->path, '/api/v1/')) {
         'columns'          => App::make('columns'),
         'tasks'            => App::make('tasks'),
         'task_links'       => App::make('task_links'),
+        'task_participants'=> App::make('task_participants'),
         'comments'         => App::make('comments'),
         'attachments'      => App::make('attachments'),
         'tags'             => App::make('tags'),

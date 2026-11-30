@@ -911,6 +911,9 @@ Fetch a single task with full detail.
   "due_date": "2026-06-30",
   "sub_status": null,
   "agent_state": null,
+  "participants": [
+    { "user_id": 14, "name": "Anna" }
+  ],
   "created_at": "2026-06-01T12:00:00Z",
   "updated_at": "2026-06-01T12:00:00Z",
   "description": "<p>Sanitised HTML body</p>",
@@ -926,6 +929,14 @@ Fetch a single task with full detail.
 ```
 
 `links` is the array of other task ids linked to this one (symmetric).
+
+<a id="participants-field"></a>
+`participants` lists the project members working on the task next to the
+assignee: `[{"user_id": int, "name": string}]` ordered by name, `[]` when
+there are none. The assignee is never listed (it has its own field `assignee_id`);
+no avatars or emails. It is also present on every item of the task lists
+(`GET /tasks`, `GET /projects/{id}/tasks`), fetched for the whole page in
+one query. Write it with `POST /projects/{id}/tasks` or `PATCH /tasks/{id}`.
 
 `description` is sanitised HTML authored in the task's WYSIWYG editor —
 not plain text, don't treat it as Markdown. **This API sanitises
@@ -1004,7 +1015,7 @@ List tasks in a project.
   answered with an empty page.
 
 **Response 200:** paginated list of the **light** task shape (no description,
-no counts, no tags, no links — fetch the single-task endpoint for the rich
+no counts, no tags, no links; `participants` is included — fetch the single-task endpoint for the rich
 shape):
 
 ```json
@@ -1021,6 +1032,7 @@ shape):
       "due_date": "2026-06-30",
       "sub_status": null,
       "agent_state": null,
+      "participants": [{ "user_id": 14, "name": "Anna" }],
       "created_at": "2026-06-01T12:00:00Z",
       "updated_at": "2026-06-01T12:00:00Z"
     }
@@ -1047,7 +1059,8 @@ Create a task in a project.
   "assignee_id": 12,
   "priority": "high",
   "sub_status": null,
-  "tag_ids": [3, 7]
+  "tag_ids": [3, 7],
+  "participants": [14, 15]
 }
 ```
 
@@ -1060,6 +1073,9 @@ Only `title` is required. Defaults:
 allow-list — see the [`GET /tasks/{id}`](#get-tasksid) entry above for the
 full tag/attribute list. The stored value may differ from what you sent.
 
+`participants` is an optional array of user ids with the same rules as
+`PATCH /tasks/{id}` below; it is validated before anything is created.
+
 **Response 201:** the rich task shape (same as `GET /tasks/{id}`).
 
 **Errors:**
@@ -1067,7 +1083,8 @@ full tag/attribute list. The stored value may differ from what you sent.
 - `403 forbidden` — caller is not a member.
 - `404 not_found` — project does not exist or invisible.
 - `422 validation_failed` — `title` empty, `column_id` does not belong to the
-  project, project has no columns.
+  project, project has no columns, or `participants` is not an array of ids
+  ≥ 1 / contains a non-member (`fields.invalid_user_ids` lists them).
 
 **Example:**
 
@@ -1115,7 +1132,8 @@ Update mutable task fields.
   "due_date": "2026-07-15",
   "priority": "medium",
   "sub_status": "blocked",
-  "agent_state": "implementing"
+  "agent_state": "implementing",
+  "participants": [14, 15]
 }
 ```
 
@@ -1140,6 +1158,14 @@ Update mutable task fields.
   Setting it stamps `agent_state_at` server-side; you cannot set that
   timestamp yourself, and it isn't in the response (see
   [§5.4 `GET /tasks/{id}`](#agent_state-fields)).
+- `participants` (array of user ids, see [`participants`](#participants-field))
+  **replaces** the whole set; `[]` clears it. Ids must be integers ≥ 1 and
+  members of the task's project, otherwise `422 validation_failed` with
+  `fields.invalid_user_ids` (for non-members) and nothing is written. The
+  assignee (including one set in the same request) is silently dropped from
+  the list. Re-sending the current set changes nothing and notifies nobody.
+  Setting `assignee_id` to a current participant removes that user from
+  `participants`.
 
 **Response 200:** rich task shape.
 

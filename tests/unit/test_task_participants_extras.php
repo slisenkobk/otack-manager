@@ -68,3 +68,16 @@ it('removing a member drops their participation in that project only', function 
         assert_eq([$bob], $x['task_participants']->userIds($t2), 'other project untouched');
     } finally { _de_cleanup($s); }
 });
+
+it('web PATCH making a participant the assignee drops them from participants', function () {
+    $s = _de_setup();
+    try {
+        $x = $s['services'];
+        $bob = $s['bobId'];
+        $x['members']->add($s['pid'], $bob, 'member');
+        $x['task_participants']->set($s['taskId'], [$bob]);
+        _de_with_body(['assignee_id' => $bob],
+            fn() => _de_web_task($s)->update(_de_req('PATCH', '/tasks/x'), ['id' => $s['taskId']]));
+        assert_eq([], $x['task_participants']->userIds($s['taskId']));
+    } finally { _de_cleanup($s); }
+});
