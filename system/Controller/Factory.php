@@ -89,6 +89,7 @@ final class Factory
                 App::make('app_versions'),
                 App::make('app_backups'),
                 App::make('csrf'),
+                App::make('tags'),
             ),
             'Attachment' => new AttachmentController(
                 $view, $user,

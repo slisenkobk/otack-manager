@@ -100,11 +100,6 @@ if ($canFormsSb) {
         <span><?= e(t('nav.users')) ?></span>
         <span></span>
       </a>
-      <a class="nav-item<?= ($activeNav ?? '') === 'tags' ? ' nav-item--active' : '' ?>" href="/admin/tags">
-        <span class="nav-item__marker"><i class="fa-solid fa-tags"></i></span>
-        <span><?= e(t('nav.tags')) ?></span>
-        <span></span>
-      </a>
       <a class="nav-item<?= ($activeNav ?? '') === 'settings' ? ' nav-item--active' : '' ?>" href="/admin/settings">
         <span class="nav-item__marker"><i class="fa-solid fa-gear"></i></span>
         <span><?= e(t('nav.settings')) ?></span>

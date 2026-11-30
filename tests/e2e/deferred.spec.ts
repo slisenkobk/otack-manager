@@ -132,7 +132,7 @@ test('D.2.1 admin tags page: create tags and visit /admin/tags', async ({ page }
 
   // Visit /admin/tags
   await page.goto('/admin/tags');
-  await expect(page.locator('.topbar__title')).toContainText('Tags');
+  await expect(page).toHaveURL(/\/admin\/settings\?tab=tags/);
 
   // Both tags should be listed
   await expect(page.locator('[data-tag-id]')).toHaveCount(2);
@@ -207,14 +207,15 @@ test('D.2.3 admin tags page: delete a tag', async ({ page }) => {
   await expect(page.locator('[data-tag-id]')).toHaveCount(countBefore - 1);
 });
 
-test('D.2.4 sidebar shows Tags nav item for admin', async ({ page }) => {
+test('D.2.4 sidebar no longer shows Tags nav item (moved to Settings tab)', async ({ page }) => {
   await page.goto('/login');
   await page.fill('input[name=email]', 'admin@def.test');
   await page.fill('input[name=password]', 'password123');
   await page.locator('button.submit[type=submit], button.submit').first().click();
   await expect(page).toHaveURL('/');
 
-  await expect(page.locator('aside.sidebar a[href="/admin/tags"]')).toBeVisible();
+  await expect(page.locator('aside.sidebar a[href="/admin/tags"]')).toHaveCount(0);
+  await expect(page.locator('aside.sidebar a[href="/admin/settings"]')).toBeVisible();
 });
 
 // ──────────────────────────────────────────────────────────────────

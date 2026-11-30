@@ -38,6 +38,11 @@ $localeNames = locale_display_names();
       <i class="fa-solid fa-address-card mr-space-2" aria-hidden="true"></i>
       <?= e(t('settings.tab.contact')) ?>
     </a>
+    <a href="/admin/settings?tab=tags"
+       class="project-tab<?= $currentTab === 'tags' ? ' project-tab--active' : '' ?>">
+      <i class="fa-solid fa-tags mr-space-2" aria-hidden="true"></i>
+      <?= e(t('nav.tags')) ?>
+    </a>
     <?php if (!empty($updatesEnabled)): ?>
       <a href="/admin/settings?tab=updates"
          class="project-tab<?= $currentTab === 'updates' ? ' project-tab--active' : '' ?>">
@@ -53,7 +58,7 @@ $localeNames = locale_display_names();
   </a>
 </div>
 
-<?php if ($currentTab !== 'updates'): ?>
+<?php if ($currentTab !== 'updates' && $currentTab !== 'tags'): ?>
 <form method="post" action="/admin/settings" class="brief brief--wide">
   <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
   <input type="hidden" name="_tab" value="<?= e($currentTab) ?>">
@@ -187,6 +192,10 @@ $localeNames = locale_display_names();
 
 <?php if ($currentTab === 'updates'): ?>
   <?php require __DIR__ . '/updates-tab.php'; ?>
+<?php endif; ?>
+
+<?php if ($currentTab === 'tags'): ?>
+  <?php require APP_ROOT . '/views/tags/index.php'; ?>
 <?php endif; ?>
 
 <script type="module" src="<?= e(asset_url('/assets/js/settings.js')) ?>"></script>

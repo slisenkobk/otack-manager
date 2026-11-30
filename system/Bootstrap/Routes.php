@@ -179,7 +179,7 @@ final class Routes
         $router->get('/p/{hash}', 'PublicPoll@show');
         $router->post('/p/{hash}', 'PublicPoll@submit');
 
-        $router->get('/admin/tags', 'TagAdmin@index');
+        $router->get('/admin/tags', 'TagAdmin@redirectToSettings');
         $router->post('/api/admin/tags/{id}', 'TagAdmin@update');
         $router->post('/api/admin/tags/{id}/delete', 'TagAdmin@delete');
 

@@ -20,39 +20,16 @@ final class TagAdminController extends BaseController {
         AuthGuard::requireAdmin($this->user);
     }
 
-    public function index(Request $req, array $params = []): void {
-        $page    = max(1, (int)($req->query['page'] ?? 1));
-        $query   = trim((string)($req->query['q'] ?? ''));
-        $perPage = 30;
-        $offset  = ($page - 1) * $perPage;
-        $allTags = $this->tags->listPaged($perPage, $offset, $query);
-        $total   = $this->tags->countAll($query);
-        $pages   = max(1, (int)ceil($total / $perPage));
-        $usages  = [];
-        foreach ($allTags as $tag) {
-            $usages[(int)$tag['id']] = $this->tags->countUsage((int)$tag['id']);
-        }
-        $csrfToken = $this->csrf->token();
-        $sidebar = $this->view->render('partials/sidebar', [
-            'user' => $this->user, 'activeNav' => 'tags', 'csrfToken' => $csrfToken,
-        ]);
-        $topbar = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Tags',
-        ]);
-        Response::html($this->view->render('layouts/main', [
-            'title'     => 'Tags',
-            'csrfToken' => $csrfToken,
-            'sidebar'   => $sidebar,
-            'topbar'    => $topbar,
-            'content'   => $this->view->render('tags/index', [
-                'tags'   => $allTags,
-                'usages' => $usages,
-                'page'   => $page,
-                'pages'  => $pages,
-                'total'  => $total,
-                'query'  => $query,
-            ]),
-        ]));
+    /** Legacy URL: the tag UI now lives in Settings → Tags tab. */
+    public function redirectToSettings(Request $req, array $params = []): void {
+        Response::redirect(self::settingsTagsUrl($req->query), 301);
+    }
+
+    public static function settingsTagsUrl(array $query): string {
+        $qs = ['tab' => 'tags'];
+        if (!empty($query['q'])) $qs['q'] = (string)$query['q'];
+        if (!empty($query['page'])) $qs['page'] = (string)(int)$query['page'];
+        return '/admin/settings?' . http_build_query($qs);
     }
 
     public function update(Request $req, array $params): void {

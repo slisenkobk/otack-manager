@@ -1,4 +1,5 @@
-<form method="get" action="/admin/tags" class="kanban-search kanban-search--with-submit tags-search">
+<form method="get" action="/admin/settings" class="kanban-search kanban-search--with-submit tags-search">
+  <input type="hidden" name="tab" value="tags">
   <i class="fa-solid fa-magnifying-glass"></i>
   <input class="input input--inline" name="q" placeholder="<?= e(t('tags.search_placeholder')) ?>" value="<?= e($query ?? '') ?>" data-tag-search>
   <button type="submit" class="kanban-search__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
@@ -56,7 +57,7 @@ foreach ($scopeLabels as $scope => $label):
 
 <?php
   $hrefBuilder = function (int $p) use ($query) {
-      return '/admin/tags?page=' . $p . (!empty($query) ? '&q=' . urlencode($query) : '');
+      return '/admin/settings?tab=tags&page=' . $p . (!empty($query) ? '&q=' . urlencode($query) : '');
   };
   require APP_ROOT . '/views/partials/pagination.php';
 ?>

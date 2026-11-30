@@ -9,6 +9,7 @@ use App\Http\Response;
 use App\Repository\AppBackupRepository;
 use App\Repository\AppVersionRepository;
 use App\Repository\SettingsRepository;
+use App\Repository\TagRepository;
 use App\Service\Updater;
 use App\View\Renderer;
 
@@ -38,6 +39,7 @@ final class SettingsController extends BaseController
         private AppVersionRepository $appVersions,
         private AppBackupRepository $appBackups,
         private Csrf $csrf,
+        private TagRepository $tags,
     ) {
         parent::__construct($view, $user);
         AuthGuard::requireAdmin($this->user);
@@ -50,7 +52,7 @@ final class SettingsController extends BaseController
         $values = $this->settings->getMany($keys, $defaults);
 
         $tab = (string)($req->query['tab'] ?? 'workspace');
-        $allowedTabs = ['workspace', 'contact'];
+        $allowedTabs = ['workspace', 'contact', 'tags'];
         if (Updater::isEnabled()) $allowedTabs[] = 'updates';
         if (!in_array($tab, $allowedTabs, true)) $tab = 'workspace';
 
@@ -70,6 +72,25 @@ final class SettingsController extends BaseController
             ? $this->appBackups->listAll()
             : [];
 
+        // Tags tab: same data the old /admin/tags page used (search + paging).
+        $tagVars = [];
+        if ($tab === 'tags') {
+            $page    = max(1, (int)($req->query['page'] ?? 1));
+            $query   = trim((string)($req->query['q'] ?? ''));
+            $perPage = 30;
+            $allTags = $this->tags->listPaged($perPage, ($page - 1) * $perPage, $query);
+            $total   = $this->tags->countAll($query);
+            $usages  = [];
+            foreach ($allTags as $tag) {
+                $usages[(int)$tag['id']] = $this->tags->countUsage((int)$tag['id']);
+            }
+            $tagVars = [
+                'tags' => $allTags, 'usages' => $usages, 'page' => $page,
+                'pages' => max(1, (int)ceil($total / $perPage)),
+                'total' => $total, 'query' => $query,
+            ];
+        }
+
         $csrfToken = $this->csrf->token();
         $sidebar = $this->view->render('partials/sidebar', [
             'user' => $this->user, 'activeNav' => 'settings', 'csrfToken' => $csrfToken,
@@ -82,7 +103,7 @@ final class SettingsController extends BaseController
             'csrfToken' => $csrfToken,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
-            'content'   => $this->view->render('admin/settings', [
+            'content'   => $this->view->render('admin/settings', $tagVars + [
                 'values'         => $values,
                 'fields'         => self::KEYS,
                 'csrfToken'      => $csrfToken,
