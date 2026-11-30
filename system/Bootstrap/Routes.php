@@ -193,6 +193,14 @@ final class Routes
         $router->post('/api/admin/crm/types/{id}',          'CrmSettings@typeRename');
         $router->post('/api/admin/crm/types/{id}/delete',   'CrmSettings@typeDelete');
 
+        $router->get ('/crm',                                'CrmBoard@index');
+        $router->get ('/crm/api/stages/{id}/cards',          'CrmBoard@stageCards');
+        $router->get ('/crm/api/board/candidates',           'CrmBoard@candidates');
+        $router->post('/crm/api/board/projects',             'CrmBoard@createProject');
+        $router->post('/crm/api/board/clients',              'CrmBoard@createClient');
+        $router->post('/crm/api/projects/{id}/move',         'CrmBoard@move');
+        $router->post('/crm/api/projects/{id}/enroll',       'CrmBoard@enroll');
+
         $router->get ('/knowledge',                              'Knowledge@index');
         $router->get ('/knowledge/new',                          'Knowledge@newForm');
         $router->post('/knowledge',                              'Knowledge@create');

@@ -1,4 +1,5 @@
 <?php
+$canCrmSb    = !empty($user) && \App\Service\RolePolicy::canUseCrm($user);
 $isAdminSb   = !empty($user['role']) && $user['role'] === 'admin';
 $isManagerSb = !empty($user['role']) && $user['role'] === 'manager';
 $canFormsSb  = $isAdminSb || $isManagerSb;
@@ -107,6 +108,17 @@ if ($canFormsSb) {
       </a>
     <?php endif; ?>
   </div>
+
+  <?php if ($canCrmSb): ?>
+  <div class="nav-group">
+    <p class="nav-group__label"><?= e(t('nav.crm')) ?></p>
+    <a class="nav-item<?= ($activeNav ?? '') === 'crm' ? ' nav-item--active' : '' ?>" href="/crm">
+      <span class="nav-item__marker"><i class="fa-solid fa-filter"></i></span>
+      <span><?= e(t('nav.pipeline')) ?></span>
+      <span></span>
+    </a>
+  </div>
+  <?php endif; ?>
 
   <?php
   // Footer credit — always show the product name "Otack Manager", never the

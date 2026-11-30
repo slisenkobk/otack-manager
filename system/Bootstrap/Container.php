@@ -64,6 +64,7 @@ final class Container
         App::singleton('crm_payments',  fn() => new \App\Repository\CrmPaymentRepository(App::make('db')));
         App::singleton('crm_reminders', fn() => new \App\Repository\CrmReminderRepository(App::make('db')));
         App::singleton('crm_history',   fn() => new \App\Repository\CrmStageHistoryRepository(App::make('db')));
+        App::singleton('crm_query',     fn() => new \App\Repository\CrmProjectQuery(App::make('db')));
         App::singleton('crm_events',    fn() => new \App\Service\CrmEvents(App::make('activity')));
         App::singleton('crm_projects',  fn() => new \App\Service\CrmProjects(
             App::make('projects'), App::make('members'), App::make('columns'), App::make('project_crm'),
