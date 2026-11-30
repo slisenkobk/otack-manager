@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/crm_helpers.php';
 
-use App\Repository\CrmReminderRepository;
 
 it('crm project: enroll once, defaults, field validation, contact must belong to the client', function () {
     $s = _crm_setup();
@@ -154,7 +153,7 @@ it('crm payments: CRUD, setPaid, hasPaid, finance listing carries currency + pha
     } finally { _de_cleanup($s); }
 });
 
-it('crm reminders: next action = earliest open, done/reopen, user widget window, urgency', function () {
+it('crm reminders: next action = earliest open, done/reopen, user widget window', function () {
     $s = _crm_setup();
     try {
         $a = _crm_project($s, 'A');
@@ -176,9 +175,5 @@ it('crm reminders: next action = earliest open, done/reopen, user widget window,
         $s['reminders']->delete($r3);
         assert_eq([], $s['reminders']->nextOpenForProjects([$b]));
         assert_eq([], $s['reminders']->nextOpenForProjects([]));
-
-        assert_eq(['level' => 'today', 'days' => 0], CrmReminderRepository::urgency('2026-11-30', '2026-11-30'));
-        assert_eq(['level' => 'overdue', 'days' => 3], CrmReminderRepository::urgency('2026-11-27', '2026-11-30'));
-        assert_eq(['level' => 'later', 'days' => 2], CrmReminderRepository::urgency('2026-12-02', '2026-11-30'));
     } finally { _de_cleanup($s); }
 });

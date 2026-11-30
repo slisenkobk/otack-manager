@@ -136,17 +136,4 @@ final class CrmReminderRepository
         return "($role = 'admin' OR ($role = 'manager' AND EXISTS (
                     SELECT 1 FROM project_members pm WHERE pm.project_id = $projectId AND pm.user_id = $userId)))";
     }
-
-    /**
-     * Urgency of a due date against "today" in the app timezone (A3):
-     * overdue (with days late) / today / later.
-     *
-     * @return array{level: string, days: int}
-     */
-    public static function urgency(string $dueDate, string $today): array
-    {
-        if ($dueDate === $today) return ['level' => 'today', 'days' => 0];
-        $days = (int)(new \DateTimeImmutable($today))->diff(new \DateTimeImmutable($dueDate))->format('%r%a');
-        return $days < 0 ? ['level' => 'overdue', 'days' => -$days] : ['level' => 'later', 'days' => $days];
-    }
 }
