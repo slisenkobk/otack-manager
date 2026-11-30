@@ -231,6 +231,27 @@ final class Factory
                 App::make('csrf'),
                 App::make('db'),
             ),
+            'TaskBoard'  => new TaskBoardController(
+                $view, $user,
+                App::make('tasks'),
+                App::make('projects'),
+                App::make('members'),
+                App::make('entity_lifecycle'),
+                App::make('domain_events'),
+                App::make('db'),
+            ),
+            'TaskLink'   => new TaskLinkController(
+                $view, $user,
+                App::make('tasks'),
+                App::make('projects'),
+                App::make('members'),
+                App::make('columns'),
+                App::make('task_links'),
+                App::make('tags'),
+                App::make('attachments'),
+                App::make('domain_events'),
+                App::make('db'),
+            ),
             default      => throw new \RuntimeException("Unknown controller: $controller"),
         };
     }

@@ -86,13 +86,13 @@ final class Routes
         $router->post('/tasks/{id}', 'Task@update');
         $router->post('/projects/{id}/tasks', 'Task@create');
         $router->post('/tasks/{id}/delete', 'Task@delete');
-        $router->post('/api/tasks/{id}/promote-to-project', 'Task@promoteToProject');
-        $router->post('/api/tasks/{id}/move', 'Task@move');
-        $router->get('/api/projects/{id}/tasks/search', 'Task@search');
-        $router->get('/api/projects/{id}/columns/{cid}/tasks', 'Task@listForColumn');
-        $router->get('/api/tasks/{id}/links/search', 'Task@searchLinkable');
-        $router->post('/api/tasks/{id}/links', 'Task@link');
-        $router->post('/api/tasks/{id}/links/{otherId}/delete', 'Task@unlink');
+        $router->post('/api/tasks/{id}/promote-to-project', 'TaskLink@promoteToProject');
+        $router->post('/api/tasks/{id}/move', 'TaskBoard@move');
+        $router->get('/api/projects/{id}/tasks/search', 'TaskLink@search');
+        $router->get('/api/projects/{id}/columns/{cid}/tasks', 'TaskBoard@listForColumn');
+        $router->get('/api/tasks/{id}/links/search', 'TaskLink@searchLinkable');
+        $router->post('/api/tasks/{id}/links', 'TaskLink@link');
+        $router->post('/api/tasks/{id}/links/{otherId}/delete', 'TaskLink@unlink');
 
         $router->post('/api/projects/{id}/members', 'Project@addMember');
         $router->post('/api/projects/{id}/members/{userId}/delete', 'Project@removeMember');
