@@ -117,8 +117,9 @@ final class CrmProjectListQuery
     {
         if ($f['q'] !== '') {
             $lower = \App\Database\Connection::driverFor($this->pdo)?->name() === 'sqlite' ? 'mb_lower' : 'LOWER';
-            $where[] = "($lower(p.name) LIKE ? ESCAPE '\\' OR $lower(c.name) LIKE ? ESCAPE '\\')";
-            $like = '%' . addcslashes(mb_strtolower($f['q'], 'UTF-8'), '%_\\') . '%';
+            // '!' as the escape char: a backslash in a string literal escapes the quote on MySQL ('\\' is a syntax error there).
+            $where[] = "($lower(p.name) LIKE ? ESCAPE '!' OR $lower(c.name) LIKE ? ESCAPE '!')";
+            $like = '%' . strtr(mb_strtolower($f['q'], 'UTF-8'), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             array_push($params, $like, $like);
         }
         if ($f['owner'] === 'none') $where[] = 'pc.owner_id IS NULL';
