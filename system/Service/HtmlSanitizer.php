@@ -156,8 +156,7 @@ final class HtmlSanitizer
      * `clean()` so they don't accidentally accept e.g. raw <table> — project
      * descriptions in particular stay narrow on purpose even when copied
      * from a task description that was allowed to contain one (see
-     * `TaskController::promoteToProject()` /
-     * `TasksHandler::promoteToProject()`).
+     * `TaskLinkController` / `TaskActions` `promoteToProject()`).
      *
      * Emits **no `id`** on any tag. Heading anchors live in
      * `cleanRichWithAnchors()`, which only `Markdown::renderRich()` uses.

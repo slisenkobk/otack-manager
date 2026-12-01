@@ -33,13 +33,13 @@ trait TaskActions
         if ($columnId <= 0) {
             return ApiResponse::error(422, 'validation_failed', 'column_id is required', ['column_id' => 'required']);
         }
-        // Shared with TaskController::move: validates the column belongs to
+        // Shared with TaskBoardController::move: validates the column belongs to
         // this task's project and writes the reopened/returned sub_status.
         $column = $this->lifecycle()->moveTask($task, $columnId, $position);
         if ($column === null) {
             return ApiResponse::error(422, 'validation_failed', 'column_id does not belong to project', ['column_id' => 'invalid']);
         }
-        // Mirrors TaskController::move, which notifies on every move call.
+        // Mirrors TaskBoardController::move, which notifies on every move call.
         $this->domainEvents()->taskStatusChanged($this->user(), $id, (int)$task['project_id'], (string)$task['title'], $columnId, (string)$column['name']);
         return ApiResponse::ok($this->serializeOne($this->svc('tasks')->findById($id)));
     }
