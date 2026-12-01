@@ -163,6 +163,14 @@ function smoke_fail(string $msg): void
 {
     $GLOBALS['smoke']['fail'][] = $msg;
     echo "  x $msg\n";
+    smoke_gh_error($msg);
+}
+
+/** In GitHub Actions also emit an annotation: those are readable without signing in, step logs are not. */
+function smoke_gh_error(string $msg): void
+{
+    if (getenv('GITHUB_ACTIONS') !== 'true') return;
+    echo '::error::' . str_replace(['%', "\r", "\n"], ['%25', '%0D', '%0A'], mb_substr($msg, 0, 3000)) . "\n";
 }
 
 function smoke_ok(bool $cond, string $label, string $detail = ''): bool

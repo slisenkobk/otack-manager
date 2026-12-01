@@ -44,7 +44,7 @@ echo "CRM smoke — $dsnShown, port $port\n";
 // ── 1. migrations ────────────────────────────────────────────────────────
 [$code, $out] = smoke_run([PHP_BINARY, $root . '/bin/migrate.php'], $env, $root);
 echo '  migrate: ' . trim(strtok($out, "\n") ?: '') . "\n";
-if ($code !== 0) { echo $out; exit(1); }
+if ($code !== 0) { echo $out; smoke_gh_error('migrate failed: ' . $out); exit(1); }
 
 require $root . '/system/bootstrap.php';
 $pdo = \App\Database\Connection::openFromEnv();
@@ -68,7 +68,7 @@ $byPhase = [];
 foreach ($stages as $s) $byPhase[$s['phase']][] = (int)$s['id'];
 $types = array_map('intval', $pdo->query('SELECT id FROM crm_project_types ORDER BY position, id')->fetchAll(PDO::FETCH_COLUMN));
 if (count($byPhase['lead'] ?? []) < 2 || count($byPhase['active'] ?? []) < 2 || empty($byPhase['won']) || empty($byPhase['lost']) || !$types) {
-    echo "  x default CRM stages/types missing after migrate\n";
+    smoke_fail('default CRM stages/types missing after migrate');
     exit(1);
 }
 [$lead1, $lead2] = $byPhase['lead'];
@@ -286,7 +286,9 @@ $s = $GLOBALS['smoke'];
 echo "\n{$s['steps']} requests, {$s['pass']} checks passed, " . count($s['fail']) . " failed\n";
 foreach ($s['fail'] as $f) echo "  FAIL $f\n";
 if ($s['fail']) {
-    echo "\nphp -S log tail ($serverLog):\n" . implode("\n", array_slice(explode("\n", trim($srv)), -30)) . "\n";
+    $tail = implode("\n", array_slice(explode("\n", trim($srv)), -30));
+    echo "\nphp -S log tail ($serverLog):\n$tail\n";
+    smoke_gh_error("php -S log tail:\n$tail");
     exit(1);
 }
 exit(0);
