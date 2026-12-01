@@ -36,6 +36,7 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/utilities.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/polish.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/sidebar-touch.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/knowledge.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/participants.css')) ?>">

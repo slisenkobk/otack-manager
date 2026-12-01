@@ -28,7 +28,7 @@ document.querySelectorAll('.members-section').forEach(section => {
   function colorFor(id) {
     // Mirrors PHP user_color(): deterministic hue per user id.
     if (id <= 0) return '#9a9a9a';
-    return 'hsl(' + ((id * 47) % 360) + ', 55%, 48%)';
+    return 'hsl(' + ((id * 47) % 360) + ', 55%, 30%)';
   }
 
   function render(q) {

@@ -1125,7 +1125,7 @@ return [
     'crm_board.new_project' => 'Nowy projekt',
     'crm_board.add_existing' => 'Dodaj istniejący projekt',
     'crm_board.stage' => 'Etap',
-    'crm_board.count_label' => ':n projektów',
+    'crm_board.count_label' => ['one' => ':n projekt', 'few' => ':n projekty', 'many' => ':n projektów'],
     'crm.list.count' => ['one' => ':n projekt', 'few' => ':n projekty', 'many' => ':n projektów'],
     'crm_board.empty_column' => 'Brak projektów na tym etapie',
     'crm_board.add_here' => 'Dodaj projekt',

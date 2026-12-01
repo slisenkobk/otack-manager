@@ -10,7 +10,7 @@ $sid = (int)$st['id'];
     <span class="crm-col__dot" data-bg="<?= e($st['color']) ?>" aria-hidden="true"></span>
     <h2 class="crm-col__name" id="crm-col-<?= $sid ?>" data-name><?= e($st['name']) ?></h2>
     <span class="crm-col__meta">
-      <span class="crm-col__n mono" data-count aria-label="<?= e(t('crm_board.count_label', ['n' => (string)$col['total']])) ?>"><?= (int)$col['total'] ?></span>
+      <span class="crm-col__n mono" data-count aria-label="<?= e(tn('crm_board.count_label', (int)$col['total'])) ?>"><?= (int)$col['total'] ?></span>
       <?php if ($money): ?><span class="crm-col__sums mono" data-sums><?php
         foreach (\App\Service\CrmMoney::formatMap($col['sums'] ?? [], $locale) as $line): ?><span class="crm-col__sum"><?= e($line) ?></span><?php endforeach;
       ?></span><?php endif; ?>

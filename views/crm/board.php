@@ -4,7 +4,7 @@ $activeId = (int)($stages[0]['id'] ?? 0);
 foreach ($columns as $c) { if ($c['total'] > 0 && $c['stage']['phase'] !== 'lost' && $c['stage']['phase'] !== 'on_hold') { $activeId = (int)$c['stage']['id']; break; } }
 ?>
 <div class="crm-board-page" data-crm-board data-focus="<?= (int)$focus ?>" data-money="<?= $money ? '1' : '0' ?>"
-     data-count-label="<?= e(t('crm_board.count_label', ['n' => ':n'])) ?>">
+     data-count-forms="<?= e(json_encode(i18n_catalog()['crm_board.count_label'] ?? [], JSON_UNESCAPED_UNICODE)) ?>">
   <div class="crm-bar">
     <div class="crm-bar__actions">
       <button type="button" class="btn btn--secondary" data-new-project><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_board.new_project')) ?></button>

@@ -2,9 +2,9 @@ import { api, UI } from './ui.js';
 import { logSilent, t } from './utils.js';
 
 function avatarBg(userId) {
-  // Mirrors PHP helper user_color(): hsl((id*47) % 360, 55%, 48%)
+  // Mirrors PHP helper user_color(): hsl((id*47) % 360, 55%, 30%)
   const hue = ((+userId || 0) * 47) % 360;
-  return `hsl(${hue}, 55%, 48%)`;
+  return `hsl(${hue}, 55%, 30%)`;
 }
 
 function makeIcon(faClasses) {

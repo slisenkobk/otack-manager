@@ -38,13 +38,19 @@ function init() {
   }
 
   // ── counts and sums after a write ───────────────────────────────────────
+  const countForms = JSON.parse(root.dataset.countForms || '{}');
+  const plural = new Intl.PluralRules(document.documentElement.lang || 'en');
+  function countLabel(n) {
+    const f = countForms[plural.select(n)] || countForms.other || countForms.many || '';
+    return f.replace(':n', String(n));
+  }
   function applyColumns(columns) {
     (columns || []).forEach(c => {
       const col = colOf(c.stage_id);
       if (!col) return;
       const n = col.querySelector('[data-count]');
       n.textContent = String(c.total);
-      n.setAttribute('aria-label', root.dataset.countLabel.replace(':n', String(c.total)));
+      n.setAttribute('aria-label', countLabel(c.total));
       const sums = col.querySelector('[data-sums]');
       if (sums && c.sums_text) {
         sums.replaceChildren(...c.sums_text.map(line => {

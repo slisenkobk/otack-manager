@@ -355,7 +355,7 @@ function user_color(int $id): string
 {
     if ($id <= 0) return '#9a9a9a';
     $hue = ($id * 47) % 360;
-    return 'hsl(' . $hue . ', 55%, 48%)';
+    return 'hsl(' . $hue . ', 55%, 30%)';
 }
 
 /**

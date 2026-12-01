@@ -1126,7 +1126,7 @@ return [
     'crm_board.new_project' => 'Новий проєкт',
     'crm_board.add_existing' => 'Додати наявний проєкт',
     'crm_board.stage' => 'Етап',
-    'crm_board.count_label' => ':n проєктів',
+    'crm_board.count_label' => ['one' => ':n проєкт', 'few' => ':n проєкти', 'many' => ':n проєктів'],
     'crm.list.count' => ['one' => ':n проєкт', 'few' => ':n проєкти', 'many' => ':n проєктів'],
     'crm_board.empty_column' => 'На цьому етапі немає проєктів',
     'crm_board.add_here' => 'Додати проєкт',

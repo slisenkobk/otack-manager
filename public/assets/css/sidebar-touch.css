@@ -1,0 +1,17 @@
+/* Touch targets in the mobile nav drawer: >= 44px tall. Same breakpoint as
+   the drawer itself (utilities.css); desktop sidebar is untouched. */
+@media (max-width: 960px) {
+  .sidebar .nav-item,
+  .sidebar .nav-group__toggle {
+    min-height: 44px;
+  }
+  .sidebar .sidebar__foot-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .sidebar .sidebar__close {
+    width: 44px;
+    height: 44px;
+  }
+}
