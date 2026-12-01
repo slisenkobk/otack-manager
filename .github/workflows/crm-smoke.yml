@@ -1,0 +1,55 @@
+name: CRM smoke
+
+# Boots the app on a real MySQL 8 (production's database) and walks the CRM
+# end to end over HTTP: admin pages + JSON writes, manager money/analytics
+# restrictions. Fails on any 5xx, an error page or a new data/errors.log
+# entry. The script is tests/smoke/crm_smoke.php; without DB_DSN it runs on a
+# throw-away SQLite file, which is how it is run locally.
+#
+# runs-on is pinned to ubuntu-24.04 for the same reason as unit-tests.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  crm-smoke-mysql:
+    name: crm smoke (mysql 8.0)
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpw
+          MYSQL_DATABASE: otack_test
+          MYSQL_USER: otack
+          MYSQL_PASSWORD: otack
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      DB_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=otack_test;charset=utf8mb4'
+      DB_USER: 'otack'
+      DB_PASSWORD: 'otack'
+      SMOKE_PORT: '8150'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, pdo_sqlite, dom, fileinfo, mbstring
+          coverage: none
+      - name: Wait for MySQL
+        run: |
+          for i in {1..30}; do
+            mysqladmin ping -h 127.0.0.1 -P 3306 -u otack -potack --silent && break
+            sleep 1
+          done
+      - name: Run CRM smoke (migrate, php -S, HTTP walk)
+        run: php tests/smoke/crm_smoke.php
