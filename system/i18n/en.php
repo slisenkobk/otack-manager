@@ -136,6 +136,7 @@ return [
     'projects.form.dev_url'            => 'Dev environment URL',
     'projects.form.agent_instructions' => 'Instructions for the agent',
     'projects.form.agent_hint'         => 'Stack, how to run tests, conventions, what not to touch.',
+    'projects.error.name_too_long' => 'Project name is too long: :max characters at most',
     'projects.kanban.filter_all'      => 'All',
     'projects.kanban.filter_mine'     => 'Show only my tasks',
     'projects.kanban.filter_mine_label' => 'Mine',
@@ -169,11 +170,13 @@ return [
     'projects.overview.members'       => 'Members',
     'projects.overview.tags'          => 'Tags',
     'projects.overview.attachments'   => 'Attachments',
+    'projects.overview.source_task' => 'Created from task',
 
     // Statuses (project)
     'status.project.active'       => 'Active',
     'status.project.planning'     => 'Planning',
     'status.project.under_review' => 'Under review',
+    'status.project.on_hold'      => 'On hold',
     'status.project.archived'     => 'Archived',
 
     // ─── Tasks ───────────────────────────────────────────────────────────────
@@ -206,6 +209,9 @@ return [
     'tasks.unassigned'      => 'Unassigned',
     'tasks.unknown_user'    => 'unknown',
     'tasks.promote_to_project' => 'Promote to project',
+    'tasks.promoted.project' => 'Project created from this task',
+    'tasks.promoted.no_done_column' => 'Project created. The task stayed where it was: its board has no column for done tasks.',
+    'tasks.error.title_too_long' => 'Task title is too long: :max characters at most',
     'tasks.delete_btn'      => 'Delete task',
     'tasks.priority.none'   => 'No priority',
     'tasks.priority.low'    => 'Low',
@@ -565,6 +571,7 @@ return [
     'activity.project.created'    => 'created project',
     'activity.project.updated'    => 'updated project',
     'activity.project.deleted'    => 'deleted project',
+    'activity.project.auto_archived' => 'archived the project automatically',
     'activity.task.created'       => 'added task',
     'activity.task.status_changed' => 'moved task to :col',
     'activity.task.assignee_changed' => 'assigned task to :who',
@@ -596,6 +603,7 @@ return [
     'activity.compass.action'     => 'ran a Compass action',
     'activity.attachment.uploaded' => 'attached file',
     'activity.actor.visitor'      => 'Visitor',
+    'activity.actor.system'       => 'System',
 
     // ─── Polls ─────────────────────────────────────────────────────────────
     'nav.integrations'                => 'Integrations',
@@ -896,7 +904,7 @@ return [
     'js.confirm.delete_submission'     => 'Delete this submission permanently?',
     'js.confirm.remove_link'           => 'Remove this link?',
     'js.confirm.delete_task'           => 'Delete this task permanently?',
-    'js.confirm.create_project_from_task' => 'Create a new project from this task? Title and description will be copied.',
+    'js.confirm.create_project_from_task' => 'Create a new project from this task? The description, comments, files, tags and participants will be copied, and the task will move to the done column.',
     'js.confirm.remove_member'         => 'Remove this member?',
     'js.confirm.rotate_public_link'    => 'Rotate the public link? The current URL will stop working immediately.',
     'js.confirm.delete_form'           => 'Delete this form? All collected submissions will be removed too.',

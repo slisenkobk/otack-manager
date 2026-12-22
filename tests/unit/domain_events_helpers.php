@@ -12,7 +12,7 @@ use App\Repository\{ActivityLogRepository, AttachmentRepository, CommentReposito
     FormSubmissionRepository, PollRepository, ProjectMemberRepository, ProjectRepository,
     TagRepository, TaskColumnRepository, TaskLinkRepository, TaskParticipantRepository, TaskRepository,
     UserRepository};
-use App\Service\{DomainEvents, EntityLifecycle, EventBus};
+use App\Service\{DomainEvents, EntityLifecycle, EventBus, TaskPromotion};
 
 /**
  * Serves a fixed body for php://input so web controllers (Request::jsonBody)
@@ -123,6 +123,8 @@ function _de_setup(): array
         'crm_payments'     => $crmPayments,
         'entity_lifecycle' => new EntityLifecycle($tasks, $projects, $columns, $taskLinks, $formSubs, $polls, $crmPayments),
     ];
+    $services['task_promotion'] = new TaskPromotion($pdo, $tasks, $projects, $members, $columns, $comments,
+        $services['attachments'], $services['tags'], $services['entity_lifecycle'], $de);
     return compact('file', 'pdo', 'admin', 'bobId', 'pid', 'todo', 'next', 'taskId', 'recorded', 'de', 'services');
 }
 
@@ -169,6 +171,13 @@ function _de_web_project(array $s): \App\Controller\ProjectController
         $x['projects'], $x['members'], $x['columns'], $x['tasks'], $x['tags'], $x['users'],
         $x['comments'], $x['attachments'], $x['entity_lifecycle'], $s['de'], $s['pdo'],
         $x['task_participants']);
+}
+
+function _de_web_task_link(array $s): \App\Controller\TaskLinkController
+{
+    $x = $s['services'];
+    return new \App\Controller\TaskLinkController(_de_view(), $s['admin'],
+        $x['tasks'], $x['projects'], $x['members'], $x['task_links'], $x['task_promotion'], $s['de'], $s['pdo']);
 }
 
 function _de_req(string $method, string $path): Request

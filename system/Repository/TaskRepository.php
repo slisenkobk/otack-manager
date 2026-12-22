@@ -6,7 +6,12 @@ final class TaskRepository {
     /** Task `t` is "mine": binds the user id twice (assignee, participant). */
     private const MINE_SQL = '(t.assignee_id = ? OR EXISTS (SELECT 1 FROM task_participants tp WHERE tp.task_id = t.id AND tp.user_id = ?))';
 
-    public function __construct(private \PDO $pdo) {}
+    /** Longest title the column takes (VARCHAR(255) on MySQL); callers answer 422 above it. */
+    public const TITLE_MAX = 255;
+
+    private ProjectActivity $activity;
+
+    public function __construct(private \PDO $pdo) { $this->activity = new ProjectActivity($pdo); }
 
     public static function computePosition(?float $prev, ?float $next): float {
         if ($prev === null && $next === null) return 1024.0;
@@ -29,7 +34,9 @@ final class TaskRepository {
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $ins->execute([$projectId, $columnId, $title, $description, $position, $assigneeId, $dueDate, $createdBy, $now, $now]);
-        return (int)$this->pdo->lastInsertId();
+        $id = (int)$this->pdo->lastInsertId(); // before the touch: an UPDATE resets it on MySQL
+        $this->activity->touchProject($projectId);
+        return $id;
     }
 
     /** @return list<array<string,mixed>> */
@@ -308,6 +315,7 @@ final class TaskRepository {
         $vals[] = iso_now_utc();
         $vals[] = $id;
         $this->pdo->prepare('UPDATE tasks SET ' . implode(', ', $set) . ' WHERE id = ?')->execute($vals);
+        $this->activity->touchTask($id);
     }
 
     public function move(int $id, int $newColumnId, float $newPosition, ?string $subStatus = null, bool $clearSubStatus = false): void {
@@ -322,9 +330,11 @@ final class TaskRepository {
             $this->pdo->prepare('UPDATE tasks SET column_id = ?, position = ?, updated_at = ? WHERE id = ?')
                 ->execute([$newColumnId, $newPosition, $now, $id]);
         }
+        $this->activity->touchTask($id);
     }
 
     public function delete(int $id): void {
+        $this->activity->touchTask($id);
         $this->pdo->prepare('DELETE FROM tasks WHERE id = ?')->execute([$id]);
     }
 

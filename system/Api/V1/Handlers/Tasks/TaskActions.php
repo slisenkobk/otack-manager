@@ -6,6 +6,7 @@ use App\Api\V1\ApiResponse;
 use App\Api\V1\JsonRequest;
 use App\Service\EntityLifecycle;
 use App\Service\RolePolicy;
+use App\Service\TaskPromotion;
 use App\Http\Request;
 
 /**
@@ -63,7 +64,7 @@ trait TaskActions
         return ApiResponse::noContent();
     }
 
-    /** POST /api/v1/tasks/{id}/promote-to-project */
+    /** POST /api/v1/tasks/{id}/promote-to-project — repeating it returns the same project. */
     public function promoteToProject(Request $req, array $params = []): array
     {
         $id = (int)($params['id'] ?? 0);
@@ -76,57 +77,13 @@ trait TaskActions
         }
         if (!RolePolicy::canPromoteTaskToProject($this->user())) return $this->forbidden();
 
-        $name = trim((string)$task['title']);
-        if ($name === '') {
-            return ApiResponse::error(422, 'validation_failed', 'task has no title', ['title' => 'required']);
+        $res = $this->svc('task_promotion')->promote($this->user(), $id);
+        if (isset($res['error'])) {
+            return $res['error'] === TaskPromotion::ERR_NO_TITLE
+                ? ApiResponse::error(422, 'validation_failed', 'task has no title', ['title' => 'required'])
+                : $this->notFound();
         }
-        // Re-sanitise on copy: the source row may predate the sanitiser, or
-        // have been written through a path that did not sanitise.
-        //
-        // Deliberately `clean()`, not `cleanRich()`: project descriptions
-        // stay on the narrow allow-list everywhere (see ProjectsHandler /
-        // ProjectController), even though task descriptions are now
-        // `cleanRich()`. Promoting a task whose description contains a
-        // heading or table therefore loses that markup here — known and
-        // accepted, not an oversight.
-        $description = \App\Service\HtmlSanitizer::clean((string)($task['description'] ?? ''));
-
-        $newId = $this->svc('projects')->create(
-            $name,
-            $description !== '' ? $description : null,
-            $this->userId()
-        );
-        $this->svc('members')->add($newId, $this->userId(), 'owner');
-        $this->svc('columns')->seedDefaults($newId);
-
-        // Duplicate attachments (filename paths shared, no file copy).
-        $attachments = $this->svc('attachments')->listFor('task', $id);
-        foreach ($attachments as $a) {
-            $this->svc('attachments')->create([
-                'entity_type'   => 'project',
-                'entity_id'     => $newId,
-                'filename'      => $a['filename'],
-                'original_name' => $a['original_name'],
-                'mime'          => $a['mime'],
-                'size'          => (int)$a['size'],
-                'is_image'      => (int)$a['is_image'] === 1,
-                'uploaded_by'   => $this->userId(),
-            ]);
-        }
-
-        // Copy tags into the project scope.
-        $tagsRepo = $this->svc('tags');
-        foreach ($tagsRepo->listForTask($id) as $tg) {
-            $projTagId = $tagsRepo->create('project', (string)$tg['name'], (string)($tg['color'] ?? '#8B7C68'));
-            $tagsRepo->attachToProject($newId, $projTagId);
-        }
-
-        $this->domainEvents()->projectPromotedFromTask($this->user(), $newId, $name, $task, count($attachments));
-
-        return ApiResponse::ok([
-            'project_id' => $newId,
-            'url'        => '/projects/' . $newId . '?tab=overview',
-        ]);
+        return ApiResponse::ok($res);
     }
 
     /** POST /api/v1/tasks/{id}/links */

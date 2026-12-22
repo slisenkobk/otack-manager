@@ -4,6 +4,7 @@ namespace App\Api\V1\Handlers;
 
 use App\Api\V1\ApiResponse;
 use App\Api\V1\JsonRequest;
+use App\Repository\ProjectRepository;
 use App\Service\RolePolicy;
 use App\Http\Request;
 
@@ -50,6 +51,7 @@ final class ProjectsHandler extends BaseHandler
         catch (\InvalidArgumentException $e) {
             return ApiResponse::error(422, 'validation_failed', 'name is required', ['name' => 'required']);
         }
+        if (mb_strlen($name) > ProjectRepository::NAME_MAX) return self::nameTooLong();
         // ProjectRepository::create signature: (name, description, createdBy, color)
         $id = $this->svc('projects')->create(
             $name,
@@ -57,8 +59,10 @@ final class ProjectsHandler extends BaseHandler
             $this->userId(),
             JsonRequest::optionalString($body, 'color')
         );
-        // Mirror web controller: register creator as owner so canEditProject works.
+        // Mirror web controller: register creator as owner so canEditProject
+        // works, and give the board its default columns.
         $this->svc('members')->add($id, $this->userId(), 'owner');
+        $this->svc('columns')->seedDefaults($id);
         $project = $this->svc('projects')->findById($id);
         $this->domainEvents()->projectCreated($this->user(), $id, $name);
         return ApiResponse::created($this->serializeMany([$project])[0]);
@@ -71,12 +75,18 @@ final class ProjectsHandler extends BaseHandler
         if (!$project) return $this->notFound();
         if (!RolePolicy::canEditProject($this->user(), $project, $this->svc('members'))) return $this->forbidden();
         $body = $this->readBody($req);
+        // null = absent, like every other field here; anything else must be a known status.
+        if (isset($body['status']) && !in_array($body['status'], project_status_codes(), true)) {
+            return ApiResponse::error(422, 'validation_failed',
+                'status must be one of: ' . implode(', ', project_status_codes()), ['status' => 'invalid']);
+        }
         $patch = [];
         foreach (['name', 'color', 'description', 'status', 'repo_url', 'default_branch', 'dev_branch', 'dev_url', 'agent_instructions'] as $f) {
             $v = JsonRequest::optionalString($body, $f);
             if ($v === null) continue;
             $patch[$f] = $f === 'description' ? self::sanitizeDescription($v) : $v;
         }
+        if (mb_strlen($patch['name'] ?? '') > ProjectRepository::NAME_MAX) return self::nameTooLong();
         if ($patch) $this->svc('projects')->update($id, $patch);
         $fresh = $this->svc('projects')->findById($id);
         // Mirrors ProjectController::update, which notifies on every save.
@@ -147,6 +157,10 @@ final class ProjectsHandler extends BaseHandler
         $project = $this->svc('projects')->findById($id);
         if (!$project) return $this->notFound();
         if (!RolePolicy::canEditProject($this->user(), $project, $this->svc('members'))) return $this->forbidden();
+        // Same rule as ProjectController::removeMember.
+        if ($this->svc('members')->isLastOwner($id, $userId)) {
+            return ApiResponse::error(422, 'validation_failed', 'cannot remove the last owner', ['user_id' => 'last_owner']);
+        }
         $this->svc('members')->remove($id, $userId);
         return ApiResponse::noContent();
     }
@@ -203,6 +217,12 @@ final class ProjectsHandler extends BaseHandler
         return $html === null ? null : \App\Service\HtmlSanitizer::clean($html);
     }
 
+    private static function nameTooLong(): array
+    {
+        return ApiResponse::error(422, 'validation_failed',
+            'name must be at most ' . ProjectRepository::NAME_MAX . ' characters', ['name' => 'too_long']);
+    }
+
     private function serializeMany(array $rows): array
     {
         return array_map(fn($p) => [
@@ -218,6 +238,7 @@ final class ProjectsHandler extends BaseHandler
             'color'      => $p['color'] ?? null,
             'status'     => $p['status'] ?? 'active',
             'pinned'     => !empty($p['pinned_at']),
+            'source_task_id' => isset($p['source_task_id']) ? (int)$p['source_task_id'] : null,
             'created_at' => $this->isoTime($p['created_at'] ?? null),
             'updated_at' => $this->isoTime($p['updated_at'] ?? null),
         ], $rows);

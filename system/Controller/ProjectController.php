@@ -17,6 +17,7 @@ use App\Repository\TaskRepository;
 use App\Repository\UserRepository;
 use App\Service\DomainEvents;
 use App\Service\EntityLifecycle;
+use App\Service\ProjectAutoArchive;
 use App\View\Renderer;
 use PDO;
 
@@ -36,6 +37,7 @@ final class ProjectController extends BaseController {
         private DomainEvents $domainEvents,
         private PDO $db,
         private TaskParticipantRepository $participants,
+        private ?ProjectAutoArchive $autoArchive = null,
     ) {
         parent::__construct($view, $user);
     }
@@ -49,6 +51,7 @@ final class ProjectController extends BaseController {
     }
 
     public function index(Request $req, array $params = []): void {
+        $this->autoArchive?->runIfStale(); // projects paused for six months; once a day, never throws
         $isAdmin = $this->user['role'] === 'admin';
         $allStatuses = array_keys(\project_statuses());
         $reqStatus   = (string)($req->query['status'] ?? 'active');
@@ -92,9 +95,10 @@ final class ProjectController extends BaseController {
         $isJson = $this->isJsonRequest($req);
         $data   = $isJson ? $req->jsonBody([]) : $req->post;
         try {
-            $clean = Validator::for($data)->required('name')->clean();
+            $clean = Validator::for($data)->required('name')->maxLength('name', ProjectRepository::NAME_MAX)->clean();
         } catch (ValidationException $e) {
-            if ($isJson) { Response::json(['error' => 'Name is required', 'fields' => $e->fields], 422); return; }
+            $msg = $e->fields['name'] === 'too_long' ? self::nameTooLong() : 'Name is required';
+            if ($isJson) { Response::json(['error' => $msg, 'fields' => $e->fields], 422); return; }
             Response::redirect('/projects'); return;
         }
         $name        = $clean['name'];
@@ -154,6 +158,9 @@ final class ProjectController extends BaseController {
             }
         }
         $projectTags         = $this->tags->listForProject($id);
+        // The task this project was made from; hidden from whoever can't open it.
+        $sourceTask = !empty($project['source_task_id']) ? $this->tasks->findById((int)$project['source_task_id']) : null;
+        if ($sourceTask && !$isAdmin && !$this->members->isMember((int)$sourceTask['project_id'], $currentUserId)) $sourceTask = null;
         $allProjectTags      = $this->tags->listAll();
         $csrf    = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', ['user' => $this->user, 'activeNav' => 'projects', 'csrfToken' => $csrf]);
@@ -190,6 +197,7 @@ final class ProjectController extends BaseController {
                 'projectAttachments' => $projectAttachments,
                 'commentAttachments' => $commentAttachments,
                 'projectTags'        => $projectTags,
+                'sourceTask'         => $sourceTask,
                 'allProjectTags'     => $allProjectTags,
             ]),
         ]));
@@ -229,7 +237,11 @@ final class ProjectController extends BaseController {
         $fields = [];
         if (isset($data['name'])) {
             $name = trim((string)$data['name']);
-            if ($name !== '') {
+            if (mb_strlen($name) > ProjectRepository::NAME_MAX) {
+                if ($isJson) { Response::json(['error' => self::nameTooLong(), 'fields' => ['name' => 'too_long']], 422); return; }
+                $this->flashFieldErrors(['name' => 'too_long']);
+                Response::redirect('/projects/' . $id . '/edit'); return;
+            } elseif ($name !== '') {
                 $fields['name'] = $name;
             } elseif (!$isJson) {
                 // The edit-form posts name= unconditionally; an empty value
@@ -301,6 +313,10 @@ final class ProjectController extends BaseController {
         Response::json(['ok' => true, 'pinned' => $shouldPin]);
     }
 
+    private static function nameTooLong(): string {
+        return t('projects.error.name_too_long', ['max' => ProjectRepository::NAME_MAX]);
+    }
+
     private function isJsonRequest(Request $req): bool {
         $ct = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '';
         return stripos($ct, 'application/json') !== false;
@@ -352,15 +368,8 @@ final class ProjectController extends BaseController {
         $isOwnerOrAdmin = $this->user['role'] === 'admin' || $this->members->isOwner($projectId, (int)$this->user['id']);
         if (!$isOwnerOrAdmin) { Response::json(['error' => 'Forbidden'], 403); return; }
 
-        // Refuse if removing the last owner
-        if ($this->members->isOwner($projectId, $userId)) {
-            $ownerCount = 0;
-            foreach ($this->members->list($projectId) as $m) {
-                if ($m['role'] === 'owner') $ownerCount++;
-            }
-            if ($ownerCount <= 1) {
-                Response::json(['error' => 'Cannot remove the last owner'], 422); return;
-            }
+        if ($this->members->isLastOwner($projectId, $userId)) {
+            Response::json(['error' => 'Cannot remove the last owner'], 422); return;
         }
         $this->members->remove($projectId, $userId);
         Response::json(['ok' => true]);

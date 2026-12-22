@@ -145,6 +145,10 @@ trait TaskSerialization
         // Linked task ids (other-side only).
         $base['links'] = array_values(array_map('intval', $this->svc('task_links')->linkedIds($id)));
 
+        // The project created from this task, if any (promote-to-project).
+        $promoted = $this->svc('projects')->findBySourceTask($id);
+        $base['promoted_project_id'] = $promoted ? (int)$promoted['id'] : null;
+
         // Tasks auto-created from a public form submission carry text written
         // by anonymous internet users. The agent bridge refuses to act on them
         // until a human re-assigns the task (see the agent-bridge spec §10).

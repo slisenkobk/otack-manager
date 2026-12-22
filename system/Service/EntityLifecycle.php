@@ -35,9 +35,10 @@ final class EntityLifecycle
 
     /**
      * Delete a task and detach everything that pointed at it, so a form
-     * submission or poll doesn't carry a dangling converted/summary task id
-     * (the task page would 404 and "open linked entity" buttons would
-     * mislead; the submission goes back to `new` and can be re-promoted).
+     * submission, a poll or the project spun off from the task doesn't carry
+     * a dangling task id (the task page would 404 and "open linked entity"
+     * buttons would mislead; the submission goes back to `new` and can be
+     * re-promoted).
      */
     public function deleteTask(int $id): void
     {
@@ -45,6 +46,7 @@ final class EntityLifecycle
         $this->formSubmissions->detachConverted('task', $id);
         $this->polls->detachSummaryTask($id);
         $this->taskLinks->deleteForTask($id);
+        $this->projects->detachSourceTask($id);
     }
 
     /**

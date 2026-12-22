@@ -94,9 +94,13 @@ components:
         color: { type: [string, 'null'], example: '#8B7C68' }
         status:
           type: string
-          enum: [active, archived]
+          enum: [active, planning, under_review, on_hold, archived]
           default: active
+          description: >-
+            on_hold = paused. A project that stays on hold for six months is
+            archived automatically; any status change restarts the count.
         pinned: { type: boolean }
+        source_task_id: { type: [integer, 'null'], description: The task this project was created from (promote-to-project). }
         created_at:
           type: [string, 'null']
           format: date-time
@@ -196,6 +200,7 @@ components:
             from_form:
               type: boolean
               description: True when the task was auto-created from a public form submission.
+            promoted_project_id: { type: [integer, 'null'], description: The project created from this task (promote-to-project). }
     Comment:
       type: object
       required: [id, entity_type, entity_id, user_id, body]
@@ -557,7 +562,7 @@ paths:
         '429': { $ref: '#/components/responses/RateLimited' }
     post:
       tags: [Projects]
-      summary: Create a project (caller becomes owner)
+      summary: Create a project with the default board columns (caller becomes owner)
       requestBody:
         required: true
         content:
@@ -566,7 +571,7 @@ paths:
               type: object
               required: [name]
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 255 }
                 description: { type: string }
                 color: { type: string }
             example: { name: Website Redesign, color: '#8B7C68' }
@@ -606,10 +611,12 @@ paths:
             schema:
               type: object
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 255 }
                 color: { type: string }
                 description: { type: string, description: 'Sanitised HTML, authored in the WYSIWYG editor. Sanitised on write - disallowed tags and attributes are stripped, so the stored value may differ from what was sent.' }
-                status: { type: string }
+                status:
+                  type: string
+                  enum: [active, planning, under_review, on_hold, archived]
                 repo_url: { type: string, example: 'git@github.com:org/repo.git' }
                 default_branch: { type: string, example: main }
                 dev_branch: { type: string, example: develop }
@@ -625,6 +632,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
         '429': { $ref: '#/components/responses/RateLimited' }
     delete:
       tags: [Projects]
@@ -712,11 +720,13 @@ paths:
     delete:
       tags: [Projects]
       summary: Remove a project member
+      description: The last owner can't be removed (422, fields.user_id = last_owner).
       responses:
         '204': { $ref: '#/components/responses/NoContent' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /projects/{id}/columns:
@@ -894,7 +904,7 @@ paths:
             schema:
               type: object
               properties:
-                title: { type: string }
+                title: { type: string, maxLength: 255 }
                 description: { type: [string, 'null'] }
                 column_id: { type: integer }
                 assignee_id: { type: [integer, 'null'] }
@@ -979,7 +989,7 @@ paths:
               type: object
               required: [title]
               properties:
-                title: { type: string }
+                title: { type: string, maxLength: 255 }
                 description: { type: string }
                 column_id: { type: integer, description: Defaults to first non-backlog column }
                 assignee_id: { type: integer }
@@ -1044,7 +1054,12 @@ paths:
       - $ref: '#/components/parameters/PathId'
     post:
       tags: [Tasks]
-      summary: Promote a task into a brand-new project (admin/manager)
+      summary: Create a project from a task (admin/manager)
+      description: >-
+        Copies the title, description, comments (authors, dates, replies,
+        files), files, tags and people, then moves the task to the Done column
+        of its own project. One task makes one project: a repeated call returns
+        the existing one with created = false and changes nothing.
       responses:
         '200':
           description: OK
@@ -1052,10 +1067,18 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [project_id, url]
+                required: [project_id, url, created, source_task_state]
                 properties:
                   project_id: { type: integer }
                   url: { type: string, example: '/projects/42?tab=overview' }
+                  created: { type: boolean, description: False when the project already existed. }
+                  source_task_state:
+                    type: string
+                    enum: [done, no_done_column, unchanged]
+                    description: >-
+                      done = the task is in a done column; no_done_column = its
+                      project has none, so the task stayed where it was;
+                      unchanged = repeated call.
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }

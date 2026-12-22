@@ -190,6 +190,9 @@
 .status--planning::before { background: var(--blue); box-shadow: 0 0 0 2px rgba(46, 90, 136, .22); }
 .status--under_review { color: var(--yellow); }
 .status--under_review::before { background: var(--yellow); box-shadow: 0 0 0 2px rgba(181, 135, 30, .22); }
+.status--on_hold { color: var(--ink-3); }
+.status--on_hold::before,
+.status-dot--on_hold { background: transparent; box-shadow: inset 0 0 0 2px var(--ink-3); }
 .status--archived { color: var(--text-muted); }
 .status--archived::before { background: var(--text-muted); }
 .status--new { color: var(--blue); }

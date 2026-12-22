@@ -76,6 +76,7 @@ final class TaskColumnRepository {
             if ($hasTasks) {
                 if ($moveTasksTo === null) throw new \RuntimeException('Column has tasks; provide moveTasksTo');
                 $this->pdo->prepare('UPDATE tasks SET column_id = ? WHERE column_id = ?')->execute([$moveTasksTo, $id]);
+                $this->touchProjectOf($id);
             }
             $this->pdo->prepare('DELETE FROM task_columns WHERE id = ?')->execute([$id]);
             $this->pdo->commit();
@@ -88,12 +89,22 @@ final class TaskColumnRepository {
     public function deleteWithTasks(int $id): void {
         $this->pdo->beginTransaction();
         try {
-            $this->pdo->prepare('DELETE FROM tasks WHERE column_id = ?')->execute([$id]);
+            // Projects made from these tasks must not keep a dead link (EntityLifecycle::deleteTask).
+            $this->pdo->prepare('UPDATE projects SET source_task_id = NULL WHERE source_task_id IN (SELECT id FROM tasks WHERE column_id = ?)')->execute([$id]);
+            $del = $this->pdo->prepare('DELETE FROM tasks WHERE column_id = ?');
+            $del->execute([$id]);
+            if ($del->rowCount() > 0) $this->touchProjectOf($id);
             $this->pdo->prepare('DELETE FROM task_columns WHERE id = ?')->execute([$id]);
             $this->pdo->commit();
         } catch (\Throwable $e) {
             $this->pdo->rollBack(); throw $e;
         }
+    }
+
+    /** Tasks moved or went away together with their column: that is project activity. */
+    private function touchProjectOf(int $columnId): void {
+        $projectId = (int)($this->findById($columnId)['project_id'] ?? 0);
+        if ($projectId) (new ProjectActivity($this->pdo))->touchProject($projectId);
     }
 
     public function reorder(int $projectId, array $orderedIds): void {

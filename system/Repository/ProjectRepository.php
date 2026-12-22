@@ -5,13 +5,22 @@ namespace App\Repository;
 final class ProjectRepository {
     public function __construct(private \PDO $pdo) {}
 
+    /** Longest name the column takes (VARCHAR(255) on MySQL); callers answer 422 above it. */
+    public const NAME_MAX = 255;
+    /** projects.slug is VARCHAR(100): the rest is room for the uniqueness suffix. */
+    private const SLUG_BASE_MAX = 90;
+    /** Pinned first, then the most recently active. */
+    private const LIST_ORDER = '(p.pinned_at IS NULL), p.pinned_at DESC, COALESCE(p.last_activity_at, p.updated_at) DESC';
+
     public const PALETTE = [
         '#EA580C', '#5A4E3F', '#2563EB', '#CA8A04', '#4D6840',
         '#6D28D9', '#DC2626', '#0891B2', '#9333EA', '#0F766E',
     ];
 
     public function create(string $name, ?string $description, int $createdBy, ?string $color = null): int {
-        $this->pdo->beginTransaction();
+        // TaskPromotion creates the project inside its own transaction.
+        $own = !$this->pdo->inTransaction();
+        if ($own) $this->pdo->beginTransaction();
         try {
             $slug = $this->slugify($name);
             $now = iso_now_utc();
@@ -19,14 +28,14 @@ final class ProjectRepository {
                 $color = self::PALETTE[array_rand(self::PALETTE)];
             }
             $stmt = $this->pdo->prepare(
-                'INSERT INTO projects (name, slug, description, color, status, created_by, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO projects (name, slug, description, color, status, created_by, created_at, updated_at, last_activity_at, status_changed_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
-            $stmt->execute([$name, $slug, $description, $color, 'active', $createdBy, $now, $now]);
+            $stmt->execute([$name, $slug, $description, $color, 'active', $createdBy, $now, $now, $now, $now]);
             $id = (int)$this->pdo->lastInsertId();
-            $this->pdo->commit();
+            if ($own) $this->pdo->commit();
             return $id;
-        } catch (\Throwable $e) { $this->pdo->rollBack(); throw $e; }
+        } catch (\Throwable $e) { if ($own) $this->pdo->rollBack(); throw $e; }
     }
 
     /** @return array<string,mixed>|null */
@@ -52,25 +61,77 @@ final class ProjectRepository {
             $set[] = "$k = ?"; $vals[] = $v;
         }
         if (!$set) return;
-        $set[] = 'updated_at = ?';
-        $vals[] = iso_now_utc();
-        $vals[] = $id;
+        $now = iso_now_utc();
+        if (array_key_exists('status', $fields)) {
+            // A real change only: saving the same status again must not restart
+            // the on-hold countdown. First in SET on purpose — MySQL applies
+            // assignments left to right, so after `status = ?` the comparison
+            // would see the new value.
+            array_unshift($set, 'status_changed_at = CASE WHEN status <> ? THEN ? ELSE status_changed_at END');
+            array_unshift($vals, $fields['status'], $now);
+        }
+        array_push($set, 'updated_at = ?', 'last_activity_at = ?');
+        array_push($vals, $now, $now, $id);
         $this->pdo->prepare('UPDATE projects SET ' . implode(', ', $set) . ' WHERE id = ?')->execute($vals);
     }
 
     /** @return list<array<string,mixed>> */
     public function listForUser(int $userId, bool $isAdmin): array {
         if ($isAdmin) {
-            return $this->pdo->query('SELECT * FROM projects ORDER BY (pinned_at IS NULL), pinned_at DESC, updated_at DESC')->fetchAll();
+            return $this->pdo->query('SELECT * FROM projects p ORDER BY ' . self::LIST_ORDER)->fetchAll();
         }
         $stmt = $this->pdo->prepare(
             'SELECT p.* FROM projects p
              INNER JOIN project_members pm ON pm.project_id = p.id
              WHERE pm.user_id = ?
-             ORDER BY (p.pinned_at IS NULL), p.pinned_at DESC, p.updated_at DESC'
+             ORDER BY ' . self::LIST_ORDER
         );
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
+    }
+
+    // ─── Spun off from a task (TaskPromotion) ────────────────────────────
+
+    /** @return array<string,mixed>|null */
+    public function findBySourceTask(int $taskId): ?array {
+        $stmt = $this->pdo->prepare('SELECT * FROM projects WHERE source_task_id = ?');
+        $stmt->execute([$taskId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function setSourceTask(int $id, int $taskId): void {
+        $this->pdo->prepare('UPDATE projects SET source_task_id = ? WHERE id = ?')->execute([$taskId, $id]);
+    }
+
+    /** The task is gone: the project it became must not link to a 404. */
+    public function detachSourceTask(int $taskId): void {
+        $this->pdo->prepare('UPDATE projects SET source_task_id = NULL WHERE source_task_id = ?')->execute([$taskId]);
+    }
+
+    // ─── Auto-archive of paused projects (ProjectAutoArchive) ────────────
+
+    /** @return list<array<string,mixed>> projects on hold since $cutoff or earlier */
+    public function listOnHoldSince(string $cutoff): array {
+        $stmt = $this->pdo->prepare(
+            "SELECT * FROM projects WHERE status = 'on_hold' AND status_changed_at IS NOT NULL AND status_changed_at <= ? ORDER BY id ASC"
+        );
+        $stmt->execute([$cutoff]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Archive one project if it is still on hold since $cutoff or earlier.
+     * False when it no longer is — another request got there first, or somebody
+     * resumed it meanwhile. Not project activity: nobody worked on it.
+     */
+    public function archiveOnHold(int $id, string $cutoff): bool {
+        $now  = iso_now_utc();
+        $stmt = $this->pdo->prepare(
+            "UPDATE projects SET status = 'archived', status_changed_at = ?, updated_at = ?
+             WHERE id = ? AND status = 'on_hold' AND status_changed_at <= ?"
+        );
+        $stmt->execute([$now, $now, $id, $cutoff]);
+        return $stmt->rowCount() === 1;
     }
 
     public function delete(int $id): void {
@@ -112,14 +173,14 @@ final class ProjectRepository {
         if ($status !== null) { $where .= ' AND p.status = ?'; $args[] = $status; }
         if ($query !== '')    { $where .= ' AND LOWER(p.name) LIKE ?'; $args[] = '%' . mb_strtolower($query) . '%'; }
         if ($isAdmin) {
-            $sql = 'SELECT * FROM projects p WHERE 1=1' . $where . ' ORDER BY (p.pinned_at IS NULL), p.pinned_at DESC, p.updated_at DESC LIMIT ? OFFSET ?';
+            $sql = 'SELECT * FROM projects p WHERE 1=1' . $where . ' ORDER BY ' . self::LIST_ORDER . ' LIMIT ? OFFSET ?';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute(array_merge($args, [$limit, $offset]));
         } else {
             $sql = 'SELECT p.* FROM projects p
                     INNER JOIN project_members pm ON pm.project_id = p.id
                     WHERE pm.user_id = ?' . $where . '
-                    ORDER BY (p.pinned_at IS NULL), p.pinned_at DESC, p.updated_at DESC LIMIT ? OFFSET ?';
+                    ORDER BY ' . self::LIST_ORDER . ' LIMIT ? OFFSET ?';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute(array_merge([$userId], $args, [$limit, $offset]));
         }
@@ -144,14 +205,14 @@ final class ProjectRepository {
     /** @return list<array<string,mixed>> */
     public function recentForUser(int $userId, bool $isAdmin, int $limit = 3): array {
         if ($isAdmin) {
-            $stmt = $this->pdo->prepare('SELECT * FROM projects ORDER BY (pinned_at IS NULL), pinned_at DESC, updated_at DESC LIMIT ?');
+            $stmt = $this->pdo->prepare('SELECT * FROM projects p ORDER BY ' . self::LIST_ORDER . ' LIMIT ?');
             $stmt->execute([$limit]);
         } else {
             $stmt = $this->pdo->prepare(
                 'SELECT p.* FROM projects p
                  INNER JOIN project_members pm ON pm.project_id = p.id
                  WHERE pm.user_id = ?
-                 ORDER BY (p.pinned_at IS NULL), p.pinned_at DESC, p.updated_at DESC LIMIT ?'
+                 ORDER BY ' . self::LIST_ORDER . ' LIMIT ?'
             );
             $stmt->execute([$userId, $limit]);
         }
@@ -169,7 +230,7 @@ final class ProjectRepository {
         $lower = mb_strtolower($name, 'UTF-8');
         $lower = strtr($lower, $tr);
         $slug = preg_replace('/[^a-z0-9]+/u', '-', $lower);
-        $slug = trim($slug, '-');
+        $slug = rtrim(substr(trim($slug, '-'), 0, self::SLUG_BASE_MAX), '-');
         if ($slug === '') $slug = 'project';
 
         // Uniqueness
