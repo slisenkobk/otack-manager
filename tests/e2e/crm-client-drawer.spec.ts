@@ -24,11 +24,13 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 async function post(page: Page, url: string, body: unknown) {
+  await page.waitForLoadState('domcontentloaded'); // toHaveURL passes before the page has its csrf tag
   return page.evaluate(async ([u, b]) => {
     const csrf = (document.querySelector('meta[name=csrf-token]') as HTMLMetaElement)?.content || '';
     const r = await fetch(u as string, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(b),
     });
+    if (!r.ok) throw new Error(`${u}: ${r.status}`);
     return r.json();
   }, [url, body] as const);
 }
