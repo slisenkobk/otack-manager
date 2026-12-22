@@ -168,17 +168,21 @@ export function kanbanTests() {
     // Click Delete button
     await page.locator('.modal button.btn--danger:has-text("Delete")').click();
 
-    // Confirm "Delete this column?" dialog
-    await expect(page.locator('.modal')).toBeVisible({ timeout: 3000 });
-    const confirmBtn = page.locator('.modal button.btn--danger').last();
-    await confirmBtn.click();
+    // Confirm "Delete this column?" dialog. The settings dialog is still fading
+    // out, so address the confirmation by its own class.
+    const confirm = page.locator('.modal--ask');
+    await expect(confirm).toBeVisible({ timeout: 3000 });
+    await expect(confirm.locator('.modal-head h2')).toContainText('Delete this column?');
+    await confirm.locator('button.btn--danger').click();
 
     // Should now show "Move tasks to" modal (because column has tasks)
-    await expect(page.locator('.modal:has-text("Move tasks")')).toBeVisible({ timeout: 3000 });
+    const move = page.locator('.modal:has-text("Move tasks")');
+    await expect(move).toBeVisible({ timeout: 3000 });
     await page.screenshot({ path: SS('3.6-move-tasks-modal'), fullPage: true });
 
     // Select destination and confirm
-    await page.locator('.modal button.btn--danger').click();
+    await move.locator('button.btn--danger').click();
+    await expect(move).toHaveCount(0);
     await page.waitForTimeout(600);
     await page.screenshot({ path: SS('3.6-after-delete-col'), fullPage: true });
     // Old column count - 1
