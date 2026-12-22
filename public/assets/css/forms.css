@@ -90,7 +90,7 @@ select.input {
               box-shadow var(--duration) var(--ease);
 }
 /* The editor loads later: hold its place, so the blocks below do not jump. */
-.wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 42px; }
+.wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 41px; }
 .wysiwyg-host:not(:has(.ql-toolbar)) > .wysiwyg-editor { min-height: 120px; padding: var(--space-5) var(--space-6); }
 .wysiwyg-host .ql-toolbar.ql-snow {
   border: 0;
@@ -111,7 +111,10 @@ select.input {
 .wysiwyg-host .ql-editor { min-height: 120px; padding: var(--space-5) var(--space-6); }
 .wysiwyg-host .ql-editor.ql-blank::before { color: var(--text-placeholder); font-style: normal; }
 
-@media (max-width: 600px) { .wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 66px; } } /* two rows of buttons */
+/* The same place for its larger touch buttons, in one, two and three rows. */
+@media (max-width: 960px) { .wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 61px; } }
+@media (max-width: 545px) { .wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 105px; } }
+@media (max-width: 380px) { .wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 149px; } }
 
 /* ─── §6 Toggle ──────────────────────────────────────────────── */
 .toggle {

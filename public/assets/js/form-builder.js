@@ -329,7 +329,7 @@ class FormBuilder {
     sentinel.className = 'builder-sentinel';
     toolbar.parentElement.insertBefore(sentinel, toolbar);
     new IntersectionObserver(([entry]) => {
-      toolbar.classList.toggle('is-stuck', !entry.isIntersecting);
+      toolbar.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < 0);
     }, { threshold: 1 }).observe(sentinel);
   }
 }
