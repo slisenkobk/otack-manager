@@ -422,7 +422,7 @@ return [
     'public_form.pick'         => 'Оберіть',
     'public_form.submit'       => 'Надіслати',
     'public_form.thanks_title' => 'Дякуємо!',
-    'public_form.thanks_body'  => 'Незабаром зв’яжемося з вами. Можете закрити цю вкладку.',
+    'public_form.thanks_body'  => 'Незабаром зв’яжемося з вами. Це вікно можна закрити.',
     'public_form.contact_info' => 'Контактна інформація',
     'public_form.honeypot'     => 'Залиште це поле порожнім:',
     'public_form.optional'             => '(необов’язково)',

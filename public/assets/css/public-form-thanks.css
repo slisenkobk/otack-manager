@@ -1,0 +1,64 @@
+/* Thank-you screen of the public form: promo card, seal, sent answers. */
+.pf-code{display:flex;flex-wrap:wrap;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px;border:2px dashed var(--accent);border-radius:18px;background:color-mix(in srgb,var(--accent) 7%,var(--paper));color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.pf-code strong{flex:1 1 200px;padding:8px 12px;font:700 clamp(1.75rem,1.3rem + 2.4cqi,2.5rem)/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere;user-select:all}
+.pf-code .pf-btn{flex:1 0 190px;background:var(--ink);color:var(--paper)}
+.pf-code.is-done{border-style:solid;border-color:var(--success);background:var(--success-bg)}
+.pf-code.is-done .pf-btn{background:var(--success)}
+.pf-step>.pf-lead{margin-top:12px;font-size:18px;color:var(--ink-2);max-width:48ch}
+.pf-page[data-done] .pf-main{background:radial-gradient(90% 60% at 50% 0,color-mix(in srgb,var(--accent) 13%,var(--paper)),var(--paper) 100%)}
+.pf-page[data-done] .pf-form{justify-content:center}
+.pf-page[data-done] .pf-step{flex:none;max-width:640px;margin:auto;padding-block:clamp(40px,7cqi,72px);text-align:center}
+.pf-page[data-done] .pf-step h2{font-size:clamp(2.5rem,1.7rem + 3.4cqi,4.25rem);line-height:1.02;letter-spacing:-.04em}
+.pf-page[data-done] .pf-lead{margin:16px auto 0;text-wrap:balance}
+.pf-page[data-done] .pf-code{text-align:center;background:var(--paper)}
+.pf-page[data-done] .pf-code.is-done{background:var(--success-bg)}
+.pf-seal{position:relative;width:104px;height:104px;margin:0 auto 28px}
+.pf-seal span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--paper);box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 16%,transparent)}
+.pf-seal svg{width:60px;height:60px;stroke-width:5;stroke-dasharray:36}
+.pf-seal i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--accent-pop);opacity:0}
+.pf-seal i:nth-child(3n){background:var(--ink);width:7px;height:7px}
+.pf-seal i:nth-child(3n+1){background:var(--success);border-radius:3px}
+.pf-sent{margin-top:32px;padding:8px 24px 12px;border-radius:20px;background:var(--paper);box-shadow:0 0 0 1px var(--rule),0 18px 40px -24px color-mix(in srgb,var(--ink) 45%,transparent);text-align:left}
+.pf .pf-sent h3{margin:0;padding:14px 0 10px;font-size:17px;font-weight:700}
+.pf-sent dl{margin:0}
+.pf-sent dl div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:2px 20px;padding:12px 0;border-top:1px solid var(--rule)}
+.pf-sent dt{color:var(--ink-2);font-size:15px}
+.pf-sent dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line}
+@media(prefers-reduced-motion:no-preference){
+.pf-page[data-done] .pf-seal{animation:none}
+.pf-seal span{animation:pf-seal .75s var(--pop) backwards}
+.pf-seal svg{animation:pf-draw .4s .28s ease-out backwards}
+.pf-seal i{animation:pf-burst .9s .22s cubic-bezier(.1,.7,.3,1)}
+.pf-page[data-done] .pf-step>*:not(.pf-seal){--x:0;animation:pf-rise .6s cubic-bezier(.2,1.3,.4,1) calc(.2s + var(--n,0)*70ms) backwards,pf-fade .25s ease-out calc(.2s + var(--n,0)*70ms) backwards}
+}
+@keyframes pf-seal{from{transform:scale(0)}}
+@keyframes pf-draw{from{stroke-dashoffset:36}}
+@keyframes pf-rise{from{transform:translateY(28px)}}
+@keyframes pf-burst{0%{opacity:1;transform:rotate(var(--a)) translateY(-30px) scale(.4)}60%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(1)}}
+.pf-seal i:nth-child(odd){--d:84px}
+.pf-seal i:nth-child(even){--d:108px}
+.pf-seal i:nth-child(1){--a:0deg}
+.pf-seal i:nth-child(2){--a:25.714deg}
+.pf-seal i:nth-child(3){--a:51.429deg}
+.pf-seal i:nth-child(4){--a:77.143deg}
+.pf-seal i:nth-child(5){--a:102.857deg}
+.pf-seal i:nth-child(6){--a:128.571deg}
+.pf-seal i:nth-child(7){--a:154.286deg}
+.pf-seal i:nth-child(8){--a:180deg}
+.pf-seal i:nth-child(9){--a:205.714deg}
+.pf-seal i:nth-child(10){--a:231.429deg}
+.pf-seal i:nth-child(11){--a:257.143deg}
+.pf-seal i:nth-child(12){--a:282.857deg}
+.pf-seal i:nth-child(13){--a:308.571deg}
+.pf-seal i:nth-child(14){--a:334.286deg}
+.pf .pf-code .pf-i-ok,.pf .pf-code.is-done .pf-i-copy,.pf .pf-code.is-selected svg{display:none}
+.pf .pf-code.is-done .pf-i-ok{display:block}
+html:not(.pf-js) .pf-code .pf-btn{display:none}
+@media(prefers-reduced-motion:no-preference){
+.pf-page[data-done] .pf-code{animation:pf-ticket .7s var(--pop) .25s backwards}
+.pf-code.is-done .pf-btn svg{stroke-dasharray:20;animation:pf-check .35s ease-out backwards}
+.pf-code.is-done{animation:pf-bump .45s var(--pop)!important}
+}
+@keyframes pf-ticket{from{opacity:0;transform:scale(.86)}}
+@keyframes pf-bump{from{transform:scale(.97)}}
+@keyframes pf-check{from{stroke-dashoffset:20}}

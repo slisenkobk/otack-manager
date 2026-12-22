@@ -205,6 +205,7 @@ final class PublicFormController extends BaseController
             'promo_code'  => $saved ? $def['promo_code'] : null,
             'promo_label' => $saved ? $def['promo_label'] : null,
             'answers'     => $answers,
+            'contact'     => FormContactBlock::resolve($form, $this->settings),
         ], null));
     }
 
