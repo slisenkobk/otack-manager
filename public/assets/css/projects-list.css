@@ -1,0 +1,123 @@
+/* projects-list.css — /projects (#93): filter row, view switch, list table → row cards on phones, footer. */
+
+/* ─── Filter row ─── */
+.pl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8); }
+.pl-bar__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-left: auto; }
+.pl-filter { width: auto; max-width: 100%; margin: 0; }
+.pl-filter > summary { list-style: none; min-height: 44px; padding-top: 0; padding-bottom: 0; font-size: var(--fz-ui); }
+.pl-filter > summary::-webkit-details-marker { display: none; }
+.pl-filter > summary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring-alpha); }
+.pl-filter__name { color: var(--text-muted); white-space: nowrap; }
+.pl-filter .custom-select__label { max-width: 180px; }
+.pl-filter .custom-select__pop { right: auto; min-width: 100%; width: max-content; max-width: min(320px, 80vw); }
+.pl-filter--end .custom-select__pop { left: auto; right: 0; }
+.pl-filter--up .custom-select__pop { top: auto; bottom: calc(100% + var(--space-2)); }
+.pl-filter .custom-select__opt { min-height: 36px; font-size: var(--fz-ui); text-decoration: none; overflow-wrap: anywhere; }
+.pl-filter:not([open]) .custom-select__chevron { transform: none; }
+.pl-reset, .pl-dir { min-height: 44px; }
+.pl-dir { min-width: 44px; justify-content: center; }
+.pl-sort { display: flex; gap: var(--space-2); }
+.pl-kbd { padding: 0 var(--space-3); border: 1px solid var(--rule-2); border-radius: var(--radius-sm); font: var(--fz-xs)/1.6 var(--font-mono); color: var(--text-muted); }
+
+/* ─── List / Cards switch ─── */
+.pl-viewsw { display: inline-flex; border: 1px solid var(--rule-2); border-radius: var(--radius-md); overflow: hidden; }
+.pl-viewsw__opt {
+  display: inline-flex; align-items: center; gap: var(--space-3);
+  min-height: 44px; padding: 0 var(--space-5);
+  color: var(--text-2); font-size: var(--fz-ui); text-decoration: none; white-space: nowrap;
+}
+.pl-viewsw__opt + .pl-viewsw__opt { border-left: 1px solid var(--rule-2); }
+.pl-viewsw__opt.is-active { background: var(--accent-tint); color: var(--text); font-weight: 600; }
+
+/* ─── Table ─── (.data-table from polish.css; no scroll box, menus must not be clipped) */
+.data-table-wrap.pl-wrap { overflow: visible; }
+.data-table.pl-table { min-width: 0; }
+.data-table.pl-table thead th, .data-table.pl-table tbody td { padding-left: var(--space-4); padding-right: var(--space-4); }
+.pl-th { display: inline-flex; align-items: center; gap: var(--space-3); color: inherit; text-decoration: none; }
+.pl-th i { font-size: 11px; opacity: .5; }
+.pl-table th[aria-sort="ascending"] .pl-th, .pl-table th[aria-sort="descending"] .pl-th { color: var(--text); }
+.pl-table th[aria-sort="ascending"] i, .pl-table th[aria-sort="descending"] i { opacity: 1; }
+.pl-pin-cell, .pl-menu-cell { width: 44px; }
+.pl-pin {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  background: transparent; border: 0; border-radius: var(--radius-sm);
+  color: var(--ink-3); opacity: .5; cursor: pointer;
+}
+.pl-pin i { transform: rotate(35deg); }
+.pl-pin:hover, .pl-pin.is-on { opacity: 1; color: var(--accent); }
+.pl-pin.is-on i { transform: none; }
+.pl-table td.pl-col-id { font-size: var(--fz-small); color: var(--text-muted); white-space: nowrap; }
+.pl-project { display: flex; align-items: center; gap: var(--space-4); }
+.pl-project__text { display: grid; min-width: 0; }
+.pl-name { color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.pl-name:hover { text-decoration: underline; }
+.pl-client { font-size: var(--fz-small); color: var(--text-muted); overflow-wrap: anywhere; }
+.pl-col-name { min-width: 180px; }
+/* max-width: 0 lets the one-line text take what is left instead of widening the table. */
+.pl-table td.pl-col-desc { width: 35%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: var(--fz-ui); }
+.pl-col-status, .pl-col-updated, .pl-col-created, .pl-col-tasks { white-space: nowrap; }
+.pl-table td.pl-col-updated, .pl-table td.pl-col-created { font-size: var(--fz-ui); font-variant-numeric: tabular-nums; }
+.pl-tasks__num { display: block; font-size: var(--fz-small); font-variant-numeric: tabular-nums; }
+.pl-progress { display: block; width: 88px; height: 5px; margin-top: var(--space-2); border-radius: var(--radius-full); background: var(--rule); overflow: hidden; }
+.pl-progress__bar { display: block; width: 0; height: 100%; background: var(--green); }
+.pl-table .row-menu__item { white-space: nowrap; }
+.pl-more { min-width: 36px; min-height: 36px; justify-content: center; }
+
+/* ─── Footer ─── */
+.pl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); margin-top: var(--space-8); }
+.pl-foot__count { margin: 0 auto 0 0; font-size: var(--fz-small); color: var(--text-muted); }
+.pl-foot .pager { margin: 0; flex-wrap: wrap; }
+
+@media (max-width: 1200px) {
+  .pl-table .pl-col-created { display: none; }
+}
+@media (max-width: 960px) {
+  .pl-table .pl-col-desc { display: none; }
+  .pl-table .pl-col-name { min-width: 140px; }
+  .pl-more { min-width: 44px; min-height: 44px; }
+  .pl-pin { width: 44px; height: 44px; }
+  .pl-filter .custom-select__opt { min-height: 44px; }
+}
+
+/* ─── ≤700px: rows become cards ─── */
+@media (max-width: 700px) {
+  .kanban-search .pl-kbd { display: none; }
+  .pl-bar__end { margin-left: 0; width: 100%; justify-content: space-between; }
+  /* Full-width filters, so an open list never leaves the screen. */
+  .pl-bar > .pl-filter, .pl-sort { width: 100%; }
+  .pl-sort > .pl-filter { flex: 1; min-width: 0; }
+  .pl-bar .custom-select__pop { left: 0; right: 0; width: auto; min-width: 0; max-width: none; }
+  .data-table-wrap.pl-wrap { background: transparent; border: 0; box-shadow: none; }
+  .pl-table, .pl-table tbody { display: block; width: 100%; }
+  .pl-table thead { display: none; }
+  .data-table.pl-table tbody tr {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+    grid-template-areas: "pin name name menu" "id status tasks tasks" ". updated updated updated";
+    align-items: center;
+    column-gap: var(--space-4);
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+  }
+  .data-table.pl-table tbody td { display: block; padding: var(--space-2) 0; border: 0; border-radius: 0; min-width: 0; width: auto; }
+  .data-table.pl-table tbody td.pl-col-desc,
+  .data-table.pl-table tbody td.pl-col-created { display: none; }
+  .pl-table .pl-pin-cell { grid-area: pin; }
+  .pl-table .pl-col-name { grid-area: name; }
+  .pl-table .pl-menu-cell { grid-area: menu; }
+  .pl-table .pl-col-id { grid-area: id; }
+  .pl-table .pl-col-status { grid-area: status; }
+  .pl-table .pl-col-tasks { grid-area: tasks; text-align: right; }
+  .pl-table .pl-col-updated { grid-area: updated; }
+  .pl-table .pl-col-updated::before { content: attr(data-label) ": "; color: var(--text-muted); }
+  .pl-progress { margin-left: auto; }
+  .pl-name { display: flex; align-items: center; min-height: 44px; }
+  /* admin-ux.css drops menus into the flow on phones; here the column is too narrow for that. */
+  .pl-table .row-menu__pop { position: absolute; margin-top: 0; }
+  .pl-foot { justify-content: center; }
+  .pl-foot__count { width: 100%; margin: 0; text-align: center; }
+  .pl-foot .pager__btn, .pl-foot .pager__page { min-width: 44px; height: 44px; }
+}

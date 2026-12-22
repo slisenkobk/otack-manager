@@ -17,7 +17,6 @@ use App\Repository\TaskRepository;
 use App\Repository\UserRepository;
 use App\Service\DomainEvents;
 use App\Service\EntityLifecycle;
-use App\Service\ProjectAutoArchive;
 use App\View\Renderer;
 use PDO;
 
@@ -37,7 +36,6 @@ final class ProjectController extends BaseController {
         private DomainEvents $domainEvents,
         private PDO $db,
         private TaskParticipantRepository $participants,
-        private ?ProjectAutoArchive $autoArchive = null,
     ) {
         parent::__construct($view, $user);
     }
@@ -48,43 +46,6 @@ final class ProjectController extends BaseController {
         if (!$isAdmin && !$this->members->isMember((int)$project['id'], (int)$this->user['id'])) {
             Response::forbidden('Not a project member'); exit;
         }
-    }
-
-    public function index(Request $req, array $params = []): void {
-        $this->autoArchive?->runIfStale(); // projects paused for six months; once a day, never throws
-        $isAdmin = $this->user['role'] === 'admin';
-        $allStatuses = array_keys(\project_statuses());
-        $reqStatus   = (string)($req->query['status'] ?? 'active');
-        $status  = in_array($reqStatus, $allStatuses, true) ? $reqStatus : 'active';
-        $query   = trim((string)($req->query['q'] ?? ''));
-        $page    = max(1, (int)($req->query['page'] ?? 1));
-        $perPage = 12;
-        $offset  = ($page - 1) * $perPage;
-        $list    = $this->projects->listForUserPaged((int)$this->user['id'], $isAdmin, $status, $perPage, $offset, $query);
-        $taskCounts = $this->tasks->countByProject(array_map(fn($p) => (int)$p['id'], $list));
-        $statusCounts = [];
-        foreach ($allStatuses as $s) {
-            $statusCounts[$s] = $this->projects->countAllForUser((int)$this->user['id'], $isAdmin, $s, $query);
-        }
-        $total   = $statusCounts[$status] ?? 0;
-        $pages   = max(1, (int)ceil($total / $perPage));
-        $csrf = $this->csrfToken();
-        $sidebar = $this->view->render('partials/sidebar', ['user' => $this->user, 'activeNav' => 'projects', 'csrfToken' => $csrf]);
-        $topbar  = $this->view->render('partials/topbar', ['user' => $this->user, 'crumb' => t('nav.projects')]);
-        Response::html($this->view->render('layouts/main', [
-            'title' => t('nav.projects'), 'csrfToken' => $csrf, 'sidebar' => $sidebar, 'topbar' => $topbar,
-            'content' => $this->view->render('projects/index', [
-                'projects'      => $list,
-                'status'        => $status,
-                'page'          => $page,
-                'pages'         => $pages,
-                'total'         => $total,
-                'statusCounts'  => $statusCounts,
-                'taskCounts'    => $taskCounts,
-                'query'         => $query,
-                'canCreateProject' => \App\Service\RolePolicy::canCreateProject($this->user),
-            ]),
-        ]));
     }
 
     public function create(Request $req, array $params = []): void {

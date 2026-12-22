@@ -53,6 +53,7 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-list.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-analytics.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-dashboard.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/projects-list.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-ux.css')) ?>">
 <?= app_brand_style_tag() ?>
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">

@@ -1,0 +1,61 @@
+<?php
+// Filter row: every choice is a plain GET link (works without JS). Inputs: $f, $links, $tags, $clients, $mode, $resetUrl.
+$dropdown = function (string $name, string $label, array $options, string $current, string $class = ''): void { ?>
+  <details class="custom-select pl-filter<?= $class !== '' ? ' ' . e($class) : '' ?>" data-menu data-filter="<?= e($name) ?>">
+    <summary class="custom-select__btn">
+      <span class="pl-filter__name"><?= e($label) ?>:</span>
+      <span class="custom-select__label"><?= e(isset($options[$current]) ? $options[$current][0] : '—') ?></span>
+      <i class="fa-solid fa-chevron-down custom-select__chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="custom-select__pop">
+      <?php foreach ($options as $value => [$text, $href]): $on = (string)$value === $current; ?>
+        <a class="custom-select__opt<?= $on ? ' is-selected' : '' ?>" href="<?= e($href) ?>"<?= $on ? ' aria-current="true"' : '' ?>><span class="custom-select__opt-label"><?= e($text) ?></span></a>
+      <?php endforeach; ?>
+    </div>
+  </details>
+<?php };
+
+$choices = function (string $key, string $all, array $items) use ($links): array {
+    $out = [0 => [$all, $links->url([$key => null])]];
+    foreach ($items as $item) $out[(int)$item['id']] = [(string)$item['name'], $links->url([$key => (int)$item['id']])];
+    return $out;
+};
+$days = [];
+foreach ([0 => t('projects.list.days_any'), 7 => t('projects.list.days_7'), 30 => t('projects.list.days_30'), 90 => t('projects.list.days_90')] as $n => $text) {
+    $days[$n] = [$text, $links->url(['days' => $n])];
+}
+$sorts = [];
+foreach ([
+    'last_activity' => t('projects.list.sort_activity'), 'name' => t('projects.list.sort_name'), 'id' => t('projects.list.col_id'),
+    'created' => t('projects.list.sort_created'), 'progress' => t('projects.list.sort_progress'),
+] as $key => $text) $sorts[$key] = [$text, $links->url(['sort' => $key])];
+if ($f['sort'] === 'status') $sorts['status'] = [t('projects.list.col_status'), $links->url(['sort' => 'status'])];
+$flipped = $f['dir'] === 'asc' ? 'desc' : 'asc';
+$selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 0
+    || $f['sort'] !== \App\Repository\ProjectListQuery::DEFAULT_SORT || $f['dir'] !== 'desc';
+?>
+<div class="pl-bar">
+  <?php
+  if ($clients !== null) $dropdown('client', t('projects.list.filter_client'), $choices('client', t('projects.list.any'), $clients), (string)$f['client']);
+  $dropdown('tag', t('projects.list.filter_tag'), $choices('tag', t('projects.list.any'), $tags), (string)$f['tag']);
+  $dropdown('days', t('projects.list.filter_days'), $days, (string)$f['days']);
+  ?>
+  <?php if ($selected): ?><a class="btn btn--ghost pl-reset" href="<?= e($resetUrl) ?>"><?= e(t('common.reset')) ?></a><?php endif; ?>
+  <div class="pl-bar__end">
+    <div class="pl-sort">
+      <?php $dropdown('sort', t('projects.list.sort_label'), $sorts, $f['sort'], 'pl-filter--end'); ?>
+      <a class="btn btn--secondary pl-dir" href="<?= e($links->url(['sort' => $f['sort'], 'dir' => $flipped])) ?>"
+         aria-label="<?= e($f['dir'] === 'asc' ? t('projects.list.dir_asc') : t('projects.list.dir_desc')) ?>"
+         title="<?= e($f['dir'] === 'asc' ? t('projects.list.dir_asc') : t('projects.list.dir_desc')) ?>">
+        <i class="fa-solid <?= $f['dir'] === 'asc' ? 'fa-arrow-up' : 'fa-arrow-down' ?>" aria-hidden="true"></i>
+      </a>
+    </div>
+    <div class="pl-viewsw" role="group" aria-label="<?= e(t('projects.list.view_aria')) ?>">
+      <?php foreach (['list' => ['fa-list', t('projects.list.view_list')], 'cards' => ['fa-table-cells-large', t('projects.list.view_cards')]] as $v => [$ico, $text]): ?>
+        <a class="pl-viewsw__opt<?= $mode === $v ? ' is-active' : '' ?>" href="<?= e($links->url(['view' => $v, 'page' => $page])) ?>"<?= $mode === $v ? ' aria-current="true"' : '' ?>>
+          <i class="fa-solid <?= $ico ?>" aria-hidden="true"></i> <?= e($text) ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</div>

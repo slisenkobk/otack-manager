@@ -74,7 +74,7 @@ final class Routes
         $router->post('/profile/tokens', 'Profile@tokensCreate');
         $router->post('/profile/tokens/{id}/revoke', 'Profile@tokensRevoke');
 
-        $router->get('/projects', 'Project@index');
+        $router->get('/projects', 'ProjectList@index');
         $router->post('/projects', 'Project@create');
         $router->get('/projects/{id}', 'Project@show');
         $router->get('/projects/{id}/edit', 'Project@editForm');
