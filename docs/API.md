@@ -1637,6 +1637,7 @@ created; admins see everything.
 {
   "id": 17,
   "hash": "f_abc123",
+  "kind": "form",
   "title": "Contact us",
   "description": null,
   "status": "published",
@@ -1660,13 +1661,27 @@ Full form detail with parsed field definitions.
 
 ```json
 {
-  "fields": [ /* JSON-decoded field defs */ ],
+  "fields": [ /* JSON-decoded field defs, in display order */ ],
+  "steps": null,
   "footer": { /* JSON-decoded footer block */ },
   "auto_create_task": true,
   "task_title_template": "New lead: {{name}}",
-  "success_message": "Thanks!"
+  "success_message": "Thanks!",
+  "promo_code": null,
+  "promo_label": null
 }
 ```
+
+- `kind` — `form` or `quiz`. A quiz is always staged and ends with a contact
+  step (`name`, `email`, `phone`).
+- `steps` — `null` for a one-page form, otherwise the ordered list
+  `{id, title, required, contact, note}`. `note` is plain text shown below the
+  fields.
+- A field is `{key, type, label, required, options}` plus, on a staged form,
+  `step` (id of its step) and, when it depends on an answer above,
+  `show_if: {field, option}`. An answer to a hidden field is stored empty.
+- `promo_code`, `promo_label` — shown to the visitor on the thank-you screen
+  after the submission is saved.
 
 ---
 

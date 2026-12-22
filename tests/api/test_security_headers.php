@@ -37,7 +37,7 @@ api_it('CSP header includes form-action and base-uri (and every prior directive)
 });
 
 // Public form / poll embedding: /f/{hash} and /p/{hash} (GET page + POST
-// result incl. thank-you, same path) allow neoweblab.eu framing; every other
+// result incl. thank-you, same path) allow framing by FrameEmbed::PARENT_DOMAINS; every other
 // surface keeps frame-ancestors 'none'. No X-Frame-Options anywhere (CSP
 // frame-ancestors supersedes it, and the app never sent one).
 function sec_headers(string $method, string $path): array {
@@ -62,8 +62,9 @@ function sec_frame_ancestors(?string $csp): ?string {
     return null;
 }
 
-api_it('public form + poll pages (GET, POST/thank-you) allow framing by neoweblab.eu only', function () {
-    $allow = "'self' https://neoweblab.eu https://*.neoweblab.eu";
+api_it('public form + poll pages (GET, POST/thank-you) allow framing by our own sites only', function () {
+    $allow = "'self' https://neoweblab.eu https://*.neoweblab.eu"
+        . ' https://shop.otack.com.ua https://*.shop.otack.com.ua https://shop.otack.eu https://*.shop.otack.eu';
     foreach ([['GET', '/f/hash-embed1'], ['POST', '/f/hash-embed1'], ['GET', '/p/poll-embed1'], ['POST', '/p/poll-embed1']] as [$m, $p]) {
         $h = sec_headers($m, $p);
         assert_eq($allow, sec_frame_ancestors($h['csp']), "$m $p frame-ancestors");

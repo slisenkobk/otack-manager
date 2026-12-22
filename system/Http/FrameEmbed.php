@@ -6,7 +6,7 @@ namespace App\Http;
  * Which pages may be framed by the studio sites, and by whom.
  *
  * Public brief forms (/f/{hash}) and public polls (/p/{hash}) are opened in
- * an iframe modal on neoweblab.eu. Their GET (form / contact stage) and POST
+ * an iframe modal on neoweblab.eu and the Otack Shop landings. Their GET (form / contact stage) and POST
  * (validation errors, vote stage, thank-you screen) both live on the same
  * path, so one path matcher covers the whole flow. Every other page keeps
  * `frame-ancestors 'none'`.
@@ -22,7 +22,7 @@ final class FrameEmbed
      * https://<any-subdomain>.<domain>. Also handed to embed-bridge.js
      * (postMessage target validation) via a data attribute.
      */
-    public const PARENT_DOMAINS = ['neoweblab.eu'];
+    public const PARENT_DOMAINS = ['neoweblab.eu', 'shop.otack.com.ua', 'shop.otack.eu'];
 
     /** Strict on purpose: no `..`, no extra segments — only /f/<hash>, /p/<hash>. */
     private const EMBEDDABLE_RE = '#^/[fp]/[A-Za-z0-9_-]+$#';

@@ -109,3 +109,44 @@ api_it('GET /submissions/{id} returns single submission with answers', function 
     assert_eq('hello', $r['json']['answers']['msg']);
     assert_true(is_array($r['json']['form']['fields'] ?? null));
 });
+
+api_it('GET /forms and /forms/{id} expose kind, steps and promo code', function () {
+    [$pdo, $adminTok,,] = forms_setup();
+    $id = (new \App\Repository\FormRepository($pdo))->create('Quiz', null,
+        [['key' => 'email', 'type' => 'email', 'label' => 'Email', 'required' => true, 'options' => [], 'step' => 's1']],
+        [], 1, 'en', null, false, null, null,
+        ['kind' => 'quiz', 'steps' => [['id' => 's1', 'title' => 'Contacts', 'required' => true, 'contact' => true, 'note' => 'n']],
+         'promo_code' => 'OTACK20', 'promo_label' => 'Your code']);
+    forms_seed_form($pdo, 8040, 1);
+    $auth = ['headers' => ['Authorization: Bearer ' . $adminTok]];
+
+    $list = array_column(api_request('GET', '/api/v1/forms', $auth)['json']['items'], null, 'id');
+    assert_eq('quiz', $list[$id]['kind']);
+    assert_eq('form', $list[8040]['kind']);
+    assert_true(!array_key_exists('promo_code', $list[$id]), 'list stays light');
+
+    $quiz = api_request('GET', "/api/v1/forms/$id", $auth)['json'];
+    assert_eq([['id' => 's1', 'title' => 'Contacts', 'required' => true, 'contact' => true, 'note' => 'n']], $quiz['steps']);
+    assert_eq(['OTACK20', 'Your code'], [$quiz['promo_code'], $quiz['promo_label']]);
+    assert_eq('s1', $quiz['fields'][0]['step']);
+
+    $plain = api_request('GET', '/api/v1/forms/8040', $auth)['json'];
+    assert_true(array_key_exists('steps', $plain) && $plain['steps'] === null, 'one-page form → steps null');
+    assert_eq(null, $plain['promo_code']);
+});
+
+api_it('POST /f/{hash} over the rate limit answers 429 with the form and the answers', function () {
+    [$pdo] = forms_setup();
+    forms_seed_form($pdo, 8050, 1);
+    $subs = new \App\Repository\FormSubmissionRepository($pdo);
+    foreach (['127.0.0.1', '::1'] as $ip) for ($i = 0; $i < 5; $i++) $subs->create(8050, ['name' => 'x'], [], $ip);
+    $trap = \App\Service\FormSpamGuard::tokens('hash-8050', true);
+    $body = http_build_query(['ts' => $trap['ts'], 'ts_sig' => $trap['sig'], 'name' => 'Ann Example', 'email' => 'ann@example.com']);
+    $html = (string)@file_get_contents('http://localhost:8765/f/hash-8050', false, stream_context_create(['http' => [
+        'method' => 'POST', 'ignore_errors' => true, 'timeout' => 5, 'content' => $body,
+        'header' => ['Content-Type: application/x-www-form-urlencoded'],
+    ]]));
+    assert_true(str_contains($http_response_header[0], ' 429 '), $http_response_header[0]);
+    assert_true(str_contains($html, 'value="Ann Example"'), 'answers kept');
+    assert_eq(0, (int)$pdo->query("SELECT COUNT(*) FROM form_submissions WHERE data_json LIKE '%Ann Example%'")->fetchColumn());
+});

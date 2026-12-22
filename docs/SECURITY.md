@@ -52,8 +52,9 @@ frame-ancestors 'none'
 ```
 
 Exception: public forms and polls (`/f/{hash}`, `/p/{hash}`) send
-`frame-ancestors 'self' https://neoweblab.eu https://*.neoweblab.eu` so the
-studio sites can open them in an iframe. Allowlist + path matcher:
+`frame-ancestors 'self'` plus the hosts of `FrameEmbed::PARENT_DOMAINS` and
+their subdomains (neoweblab.eu, shop.otack.com.ua, shop.otack.eu) so the studio
+sites and the Otack Shop landings can open them in an iframe. Allowlist + path matcher:
 [`App\Http\FrameEmbed`](../system/Http/FrameEmbed.php).
 
 `style-src 'unsafe-inline'` is intentional for now — Quill, drag-and-drop, and a

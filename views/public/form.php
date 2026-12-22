@@ -4,6 +4,7 @@ header('Content-Type: text/html; charset=utf-8');
 $errors = $errors ?? [];
 $values = $values ?? [];
 $contact = $contact ?? [];
+$notice = $notice ?? null;
 ?><!doctype html>
 <html lang="<?= e(user_locale()) ?>">
 <head>
@@ -44,12 +45,14 @@ $contact = $contact ?? [];
       <?php // Anti-bot honeypot — hidden from sighted users + screen readers. ?>
       <div class="pf-honeypot" aria-hidden="true">
         <label><?= e(t('public_form.honeypot')) ?>
-          <input type="text" name="<?= e($honeypot ?? 'email_address') ?>" tabindex="-1" autocomplete="off">
+          <input type="text" name="<?= e($honeypot) ?>" tabindex="-1" autocomplete="off">
         </label>
       </div>
       <?php // Anti-bot time-trap — signed timestamp, rejected if too fast. ?>
       <input type="hidden" name="ts"     value="<?= e((string)($trap['ts'] ?? '')) ?>">
       <input type="hidden" name="ts_sig" value="<?= e((string)($trap['sig'] ?? '')) ?>">
+
+      <?php if ($notice !== null): ?><div class="pf-error" role="alert"><?= e($notice) ?></div><?php endif; ?>
 
       <div class="pf-card">
         <h3 class="pf-card__title"><?= e(t('public_form.your_answers')) ?></h3>

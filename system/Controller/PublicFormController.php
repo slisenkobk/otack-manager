@@ -12,6 +12,10 @@ use App\Repository\SettingsRepository;
 use App\Repository\TaskColumnRepository;
 use App\Repository\TaskRepository;
 use App\Service\EventBus;
+use App\Service\FormContactBlock;
+use App\Service\FormDefinition;
+use App\Service\FormSpamGuard;
+use App\Service\FormSubmissionValidator;
 use App\Service\Log;
 use App\View\Renderer;
 
@@ -43,62 +47,21 @@ final class PublicFormController extends BaseController
     private const RATE_LIMIT_PER_IP = 5;
     private const RATE_LIMIT_WINDOW = 600;
 
-    /** Honeypot field name — bots fill any input named "email", humans don't see it. */
-    private const HONEYPOT_FIELD = 'email_address';
-
-    /** Anti-bot time-trap: reject submissions that arrive sooner than this. */
-    private const MIN_FILL_SECONDS = 2;
-    /** Stale-form ceiling — replays older than this are rejected too. */
-    private const MAX_FILL_SECONDS = 3600;
-
-    private function timeTrapSecret(): string
-    {
-        // Prefer APP_SECRET (dedicated HMAC key); falls back to LOGIN_HASH for
-        // backward compatibility (legacy installs that haven't split the env).
-        // Final fallback to a fixed string only in test environments that set
-        // neither; that's fine because the time trap is defence-in-depth, not
-        // the primary gate.
-        $s = app_secret();
-        return $s !== '' ? $s : 'otack-form-time-trap-fallback';
-    }
-
-    /**
-     * Generate a signed timestamp pair the form embeds as hidden fields.
-     * Signing prevents the bot from replaying or forging "ts" without also
-     * forging a matching sha256 keyed on a server-only secret.
-     *
-     * @return array{ts:int, sig:string}
-     */
-    public function timeTrapTokens(string $formHash): array
-    {
-        $ts  = time();
-        $sig = hash_hmac('sha256', $ts . '|' . $formHash, $this->timeTrapSecret());
-        return ['ts' => $ts, 'sig' => $sig];
-    }
-
     public function show(Request $req, array $params): void {
+        $form = $this->findOpenForm($params);
+        if ($form) $this->renderForm($form);
+    }
+
+    /** Published form by the hash in the URL; renders "not available" and returns null otherwise. */
+    private function findOpenForm(array $params): ?array {
         $hash = (string)($params['hash'] ?? '');
-        if (!preg_match(self::HASH_RE, $hash)) {
-            Response::html($this->view->render('public/form-not-found', [], null));
-            return;
-        }
-        $form = $this->forms->findByHash($hash);
+        $form = preg_match(self::HASH_RE, $hash) ? $this->forms->findByHash($hash) : null;
         if (!$form || $form['status'] === 'archived') {
             Response::html($this->view->render('public/form-not-found', [], null));
-            return;
+            return null;
         }
         $this->applyFormLocale($form);
-        $fields  = $this->decodeFields($form);
-        $contact = $this->resolveContactBlock($form);
-        $trap    = $this->timeTrapTokens($form['hash']);
-        Response::html($this->view->render('public/form', [
-            'honeypot'  => self::HONEYPOT_FIELD,
-            'trap'      => $trap,
-            'form'    => $form,
-            'fields'  => $fields,
-            'contact' => $contact,
-            'sent'    => false,
-        ], null));
+        return $form;
     }
 
     /**
@@ -117,40 +80,26 @@ final class PublicFormController extends BaseController
     }
 
     public function submit(Request $req, array $params): void {
-        $hash = (string)($params['hash'] ?? '');
-        if (!preg_match(self::HASH_RE, $hash)) {
-            Response::html($this->view->render('public/form-not-found', [], null));
-            return;
-        }
-        $form = $this->forms->findByHash($hash);
-        if (!$form || $form['status'] === 'archived') {
-            Response::html($this->view->render('public/form-not-found', [], null));
-            return;
-        }
-        $this->applyFormLocale($form);
-        // Anti-bot honeypot: a hidden input that real browsers leave blank.
-        // Bots that scrape forms tend to fill every field, especially ones
-        // named "email"-ish. We return 200 OK without recording anything so
-        // the bot believes it succeeded — no signal back, no retry.
-        $honeypotValue = (string)($req->post[self::HONEYPOT_FIELD] ?? '');
-        if ($honeypotValue !== '') {
-            Response::html($this->view->render('public/form-thanks', ['form' => $form, 'saved' => false], null));
+        $form = $this->findOpenForm($params);
+        if (!$form) return;
+
+        // Bots (honeypot filled, forged signature, sent within 2s of opening)
+        // get a 200 "thanks" with nothing recorded — no signal back, no retry.
+        $guard = FormSpamGuard::check($req->post, (string)$form['hash']);
+        if ($guard === FormSpamGuard::BOT) {
+            $this->renderThanks($form, false);
             return;
         }
 
-        // Anti-bot time-trap: signed timestamp embedded at render. A bot that
-        // submits within 2s of GET clearly didn't read the form. Forging the
-        // signature requires the server-side LOGIN_HASH, so simple replay is
-        // a non-starter. Stale ts (>1h) is also rejected to bound replay
-        // windows. Soft-fail: silent 200 (same logic as honeypot).
-        $ts  = (int)($req->post['ts'] ?? 0);
-        $sig = (string)($req->post['ts_sig'] ?? '');
-        $expected = hash_hmac('sha256', $ts . '|' . $form['hash'], $this->timeTrapSecret());
-        $now = time();
-        if ($ts === 0 || !hash_equals($expected, $sig)
-            || ($now - $ts) < self::MIN_FILL_SECONDS
-            || ($now - $ts) > self::MAX_FILL_SECONDS) {
-            Response::html($this->view->render('public/form-thanks', ['form' => $form, 'saved' => false], null));
+        $def = FormDefinition::decode($form);
+        $fields = $def['fields'];
+        [$data, $codes] = FormSubmissionValidator::validate($fields, $def['steps'] ?? [], $req->post);
+
+        // A real page left open for over an hour. Pretending it was saved would
+        // cost the visitor their answers (and a promo code), so hand the form
+        // back with everything filled in.
+        if ($guard === FormSpamGuard::EXPIRED) {
+            $this->renderForm($form, $data, $codes, t('public_form.notice.expired'));
             return;
         }
 
@@ -158,51 +107,12 @@ final class PublicFormController extends BaseController
         // X-Forwarded-For's first hop; otherwise REMOTE_ADDR.
         $remoteIp = $this->resolveRemoteIp();
         if ($remoteIp !== '' && $this->subs->countRecentByIp($remoteIp, self::RATE_LIMIT_WINDOW) >= self::RATE_LIMIT_PER_IP) {
-            http_response_code(429);
-            Response::html(
-                '<!doctype html><meta charset="utf-8"><title>Too many submissions</title>'
-                . '<style nonce="' . e(csp_nonce()) . '">body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F0E6;color:#1A1612;}'
-                . 'div{max-width:520px;text-align:center;padding:32px;}</style>'
-                . '<div><h1>Slow down</h1><p>You\'ve submitted this form a few times already. Please try again in 10 minutes.</p></div>'
-            );
+            $this->renderForm($form, $data, $codes, t('public_form.notice.limit'), 429);
             return;
         }
 
-        $fields = $this->decodeFields($form);
-        $data   = [];
-        $errors = [];
-        foreach ($fields as $f) {
-            $raw = $req->post[$f['key']] ?? null;
-            if ($f['type'] === 'checkbox') {
-                $raw = is_array($raw) ? array_values(array_filter(array_map('trim', $raw), fn($v) => $v !== '')) : [];
-            } else {
-                $raw = is_string($raw) ? trim($raw) : '';
-            }
-            $isEmpty = ($f['type'] === 'checkbox') ? empty($raw) : ($raw === '');
-            if (!empty($f['required']) && $isEmpty) {
-                $errors[$f['key']] = 'Required';
-            }
-            if (!$isEmpty && $f['type'] === 'email' && !filter_var((string)$raw, FILTER_VALIDATE_EMAIL)) {
-                $errors[$f['key']] = 'Invalid email';
-            }
-            $data[$f['key']] = $raw;
-        }
-
-        if ($errors) {
-            $contact = $this->resolveContactBlock($form);
-            // Re-arm honeypot + time-trap on validation error so the user can
-            // resubmit cleanly. Fresh tokens each retry keep the bounds tight.
-            $trap = $this->timeTrapTokens($form['hash']);
-            Response::html($this->view->render('public/form', [
-                'honeypot'   => self::HONEYPOT_FIELD,
-                'trap'       => $trap,
-                'form'       => $form,
-                'fields'     => $fields,
-                'contact'    => $contact,
-                'errors'     => $errors,
-                'values'     => $data,
-                'sent'       => false,
-            ], null));
+        if ($codes) {
+            $this->renderForm($form, $data, $codes, t('public_form.notice.errors'));
             return;
         }
 
@@ -255,9 +165,53 @@ final class PublicFormController extends BaseController
             'url'           => '/forms-data/' . $submissionId,
         ]);
 
+        $this->renderThanks($form, true, FormSubmissionValidator::answers($fields, $data));
+    }
+
+    /**
+     * The form page. With $values it goes back to a visitor who already sent
+     * it: answers in place, fresh spam tokens, the reason in $notice, and
+     * openStep = the first step with an error, or the last one if all is well.
+     *
+     * @param array<string, string> $codes validator error codes by field key
+     */
+    private function renderForm(array $form, ?array $values = null, array $codes = [], ?string $notice = null, int $status = 200): void {
+        $def   = FormDefinition::decode($form);
+        $steps = $def['steps'] ?? [];
+        $open  = FormSubmissionValidator::firstBadStep($def['fields'], $steps, $codes);
+        if ($open === null && $values !== null && $steps) $open = end($steps)['id'];
+        Response::html($this->view->render('public/form', [
+            'honeypot' => FormSpamGuard::HONEYPOT_FIELD,
+            'trap'     => FormSpamGuard::tokens((string)$form['hash'], $values !== null),
+            'form'     => $this->withoutPromo($form),
+            'fields'   => $def['fields'],
+            'steps'    => $steps,
+            'contact'  => FormContactBlock::resolve($form, $this->settings),
+            'errors'   => array_map(FormSubmissionValidator::message(...), $codes),
+            'values'   => $values ?? [],
+            'openStep' => $open,
+            'notice'   => $notice,
+            'hasPromo' => $def['promo_code'] !== null,
+            'sent'     => false,
+        ], null), $status);
+    }
+
+    /** $saved = false: the submission was silently dropped, so no promo code and no embed event. */
+    private function renderThanks(array $form, bool $saved, array $answers = []): void {
+        $def = FormDefinition::decode($form);
         Response::html($this->view->render('public/form-thanks', [
-            'form' => $form,
+            'form'        => $this->withoutPromo($form),
+            'saved'       => $saved,
+            'promo_code'  => $saved ? $def['promo_code'] : null,
+            'promo_label' => $saved ? $def['promo_label'] : null,
+            'answers'     => $answers,
         ], null));
+    }
+
+    /** Views get the row without the code, so a template cannot leak it before the form is sent. */
+    private function withoutPromo(array $form): array {
+        unset($form['promo_code'], $form['promo_label']);
+        return $form;
     }
 
     /**
@@ -296,7 +250,7 @@ final class PublicFormController extends BaseController
         );
         if ($title === '') $title = (string)$form['title'] . ' #' . $submissionId;
 
-        $fields = $this->decodeFields($form);
+        $fields = FormDefinition::decode($form)['fields'];
         $description = \App\Service\HtmlSanitizer::clean(
             \App\Service\FormTemplate::renderTaskBody($form, $fields, $data, $submissionId)
         );
@@ -322,56 +276,5 @@ final class PublicFormController extends BaseController
             ['form_id' => (int)$form['id'], 'submission_id' => $submissionId, 'auto' => true]
         );
         return $taskId;
-    }
-
-    private function decodeFields(array $form): array {
-        $fields = json_decode((string)$form['fields_json'], true);
-        return is_array($fields) ? $fields : [];
-    }
-
-    private function decodeFooter(array $form): array {
-        $footer = json_decode((string)$form['footer_json'], true);
-        return is_array($footer) ? $footer : [];
-    }
-
-    /**
-     * Returns a normalised list of contact lines to render on the public form
-     * footer. Per-form overrides win over the global Settings values.
-     *
-     * Shape: [ ['label' => '…', 'value' => '…', 'kind' => 'company|email|phone|address|note'], ... ]
-     */
-    private function resolveContactBlock(array $form): array {
-        $footer  = $this->decodeFooter($form);
-        $globals = $this->settings->getMany(
-            ['contact_company_name', 'contact_email', 'contact_phone', 'contact_address', 'contact_default_text'],
-            []
-        );
-        $pick = function (string $key, string $globalKey) use ($footer, $globals): string {
-            $local = trim((string)($footer[$key] ?? ''));
-            if ($local !== '') return $local;
-            return trim((string)($globals[$globalKey] ?? ''));
-        };
-        $rows = [];
-        if (!empty($footer['show_company'])) {
-            $v = $pick('company_name', 'contact_company_name');
-            if ($v !== '') $rows[] = ['label' => 'Company', 'value' => $v, 'kind' => 'company'];
-        }
-        if (!empty($footer['show_email'])) {
-            $v = $pick('email', 'contact_email');
-            if ($v !== '') $rows[] = ['label' => 'Email', 'value' => $v, 'kind' => 'email'];
-        }
-        if (!empty($footer['show_phone'])) {
-            $v = $pick('phone', 'contact_phone');
-            if ($v !== '') $rows[] = ['label' => 'Phone', 'value' => $v, 'kind' => 'phone'];
-        }
-        if (!empty($footer['show_address'])) {
-            $v = $pick('address', 'contact_address');
-            if ($v !== '') $rows[] = ['label' => 'Address', 'value' => $v, 'kind' => 'address'];
-        }
-        if (!empty($footer['show_note'])) {
-            $v = $pick('note', 'contact_default_text');
-            if ($v !== '') $rows[] = ['label' => 'Note', 'value' => $v, 'kind' => 'note'];
-        }
-        return $rows;
     }
 }

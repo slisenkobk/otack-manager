@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Api\V1\Handlers;
 
 use App\Api\V1\ApiResponse;
+use App\Service\FormDefinition;
 use App\Service\RolePolicy;
 use App\Http\Request;
 
@@ -106,6 +107,7 @@ final class FormsHandler extends BaseHandler
         return [
             'id'          => (int)$f['id'],
             'hash'        => (string)$f['hash'],
+            'kind'        => FormDefinition::decode($f)['kind'],
             'title'       => (string)$f['title'],
             'description' => $f['description'] ?? null,
             'status'      => (string)($f['status'] ?? 'published'),
@@ -117,15 +119,19 @@ final class FormsHandler extends BaseHandler
         ];
     }
 
-    /** Detail shape: list metadata + parsed fields[] + footer. */
+    /** Detail shape: list metadata + parsed fields[] and steps[] + footer. */
     private function serializeFormFull(array $f): array
     {
         $base = $this->serializeForm($f);
-        $base['fields'] = json_decode((string)($f['fields_json'] ?? '[]'), true) ?: [];
+        $def  = FormDefinition::decode($f);
+        $base['fields'] = $def['fields'];
+        $base['steps']  = $def['steps'];
         $base['footer'] = json_decode((string)($f['footer_json'] ?? '{}'), true) ?: [];
         $base['auto_create_task']    = !empty($f['auto_create_task']);
         $base['task_title_template'] = $f['task_title_template'] ?? null;
         $base['success_message']     = $f['success_message'] ?? null;
+        $base['promo_code']          = $def['promo_code'];
+        $base['promo_label']         = $def['promo_label'];
         return $base;
     }
 

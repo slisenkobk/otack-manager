@@ -239,10 +239,11 @@ components:
         created_at: { type: [string, 'null'] }
     Form:
       type: object
-      required: [id, hash, title, status, locale, created_by]
+      required: [id, hash, kind, title, status, locale, created_by]
       properties:
         id: { type: integer }
         hash: { type: string }
+        kind: { type: string, enum: [form, quiz] }
         title: { type: string }
         description: { type: [string, 'null'] }
         status: { type: string, default: published }
@@ -258,13 +259,45 @@ components:
           properties:
             fields:
               type: array
-              items: { type: object, additionalProperties: true }
+              description: In display order. A staged form adds `step` (step id); a conditional field has `show_if`.
+              items: { $ref: '#/components/schemas/FormField' }
+            steps:
+              type: [array, 'null']
+              description: null = one-page form
+              items: { $ref: '#/components/schemas/FormStep' }
             footer:
               type: object
               additionalProperties: true
             auto_create_task: { type: boolean }
             task_title_template: { type: [string, 'null'] }
             success_message: { type: [string, 'null'] }
+            promo_code: { type: [string, 'null'], description: Shown on the thank-you screen of a saved submission }
+            promo_label: { type: [string, 'null'] }
+    FormField:
+      type: object
+      required: [key, type, label, required, options]
+      properties:
+        key: { type: string }
+        type: { type: string, enum: [text, textarea, email, phone, number, select, radio, checkbox] }
+        label: { type: string }
+        required: { type: boolean }
+        options: { type: array, items: { type: string } }
+        step: { type: string, example: s1 }
+        show_if:
+          type: object
+          required: [field, option]
+          properties:
+            field: { type: string, description: Key of a choice field above on the same step }
+            option: { type: string }
+    FormStep:
+      type: object
+      required: [id, title, required, contact, note]
+      properties:
+        id: { type: string, example: s1 }
+        title: { type: string }
+        required: { type: boolean }
+        contact: { type: boolean, description: The contact step of a quiz (always last) }
+        note: { type: string, description: Plain text shown below the fields }
     SubmissionListItem:
       type: object
       required: [id, form_id, status]

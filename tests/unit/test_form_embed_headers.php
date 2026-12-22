@@ -1,13 +1,14 @@
 <?php
-// Public form / poll embedding (iframe on neoweblab.eu): only /f/{hash} and
+// Public form / poll embedding (iframe on neoweblab.eu and the Otack Shop landings): only /f/{hash} and
 // /p/{hash} — GET page and POST result (errors, vote stage, thank-you) share
 // the path — get the allowlist; everything else keeps frame-ancestors 'none'.
 // HTTP-level coverage of the real headers: tests/api/test_security_headers.php.
 use App\Http\FrameEmbed;
 
-const FE_ALLOW = "'self' https://neoweblab.eu https://*.neoweblab.eu";
+const FE_ALLOW = "'self' https://neoweblab.eu https://*.neoweblab.eu"
+    . ' https://shop.otack.com.ua https://*.shop.otack.com.ua https://shop.otack.eu https://*.shop.otack.eu';
 
-it('frame embed: public form and poll paths get the neoweblab allowlist', function () {
+it('frame embed: public form and poll paths get the parent-site allowlist', function () {
     foreach (['/f/AbCdEf12', '/f/hash-8001', '/p/Poll_hash-1', '/p/abcdefgh'] as $p) {
         assert_true(FrameEmbed::isEmbeddablePath($p), "$p must be embeddable");
         assert_eq(FE_ALLOW, FrameEmbed::frameAncestors($p), $p);
@@ -44,6 +45,8 @@ it('frame embed: public views load the bridge (thank-you screens post, forms onl
 
 it('frame embed: silent rejects (honeypot, time-trap) render thanks without the submitted event', function () {
     $c = dirname(__DIR__, 2) . '/system/Controller/';
-    assert_eq(substr_count(file_get_contents($c . 'PublicFormController.php'), "'saved' => false"), 2, 'form silent rejects');
+    $form = file_get_contents($c . 'PublicFormController.php');
+    assert_eq(substr_count($form, 'renderThanks($form, false)'), 1, 'form silent reject');
+    assert_eq(substr_count($form, 'renderThanks($form, true'), 1, 'only a saved submission reports success');
     assert_eq(substr_count(file_get_contents($c . 'PublicPollController.php'), 'renderThanks($poll, false)'), 2, 'poll silent rejects');
 });

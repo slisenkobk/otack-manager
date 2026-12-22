@@ -56,6 +56,21 @@ final class Schema
         $this->runStatements($this->driver->compileAlterTable($bp));
     }
 
+    /**
+     * Whether a column is already there. Lets an ALTER migration be re-run
+     * safely: MySQL DDL is not transactional, so a migration that died halfway
+     * finds part of its columns in place on the next run.
+     */
+    public function hasColumn(string $table, string $column): bool
+    {
+        $stmt = $this->pdo->prepare($this->driver->name() === 'mysql'
+            ? 'SELECT 1 FROM information_schema.columns
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+            : 'SELECT 1 FROM pragma_table_info(?) WHERE name = ?');
+        $stmt->execute([$table, $column]);
+        return $stmt->fetchColumn() !== false;
+    }
+
     /** Drop a table if it exists. Used very rarely (per data-preservation rule). */
     public function dropTableIfExists(string $name): void
     {

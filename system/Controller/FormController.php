@@ -12,13 +12,12 @@ use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\SettingsRepository;
 use App\Service\EventBus;
+use App\Service\FormDefinition;
 use App\Service\RolePolicy;
 use App\View\Renderer;
 
 final class FormController extends BaseController
 {
-    public const FIELD_TYPES = ['text', 'textarea', 'email', 'phone', 'number', 'select', 'radio', 'checkbox'];
-
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -80,8 +79,9 @@ final class FormController extends BaseController
             'content'   => $this->view->render('forms/builder', [
                 'form'       => $form,
                 'csrfToken'  => $csrf,
-                'fieldTypes' => self::FIELD_TYPES,
+                'fieldTypes' => FormDefinition::FIELD_TYPES,
                 'projects'   => $projects,
+                'definition' => FormDefinition::decode($form ?? []),
             ]),
         ]));
     }
@@ -103,7 +103,7 @@ final class FormController extends BaseController
             $locale = (string)$this->settings->get('default_locale', 'en');
             if (!in_array($locale, available_locales(), true)) $locale = 'en';
         }
-        $fields = $this->normaliseFields($data['fields'] ?? []);
+        $definition = FormDefinition::normalise($data, $locale);
         $rawFooter = is_array($data['footer'] ?? null) ? $data['footer'] : [];
         [$projectId, $autoCreateTask, $taskTpl] = $this->normaliseIntegration($data);
         // Plain-text override for the public "thanks" page. NULL means "fall
@@ -140,41 +140,47 @@ final class FormController extends BaseController
             $this->forms->update($id, [
                 'title'               => $title,
                 'description'         => $description,
-                'fields_json'         => json_encode($fields, JSON_UNESCAPED_UNICODE),
+                'fields_json'         => json_encode($definition['fields'], JSON_UNESCAPED_UNICODE),
                 'footer_json'         => json_encode($footer, JSON_UNESCAPED_UNICODE),
                 'locale'              => $locale,
                 'project_id'          => $projectId,
                 'auto_create_task'    => $autoCreateTask ? 1 : 0,
                 'task_title_template' => $taskTpl,
                 'success_message'     => $successMessage,
+                'kind'                => $definition['kind'],
+                'steps_json'          => $definition['steps'] === null ? null : json_encode($definition['steps'], JSON_UNESCAPED_UNICODE),
+                'promo_code'          => $definition['promo_code'],
+                'promo_label'         => $definition['promo_label'],
             ]);
             $this->activity->log('form.updated', (int)$this->user['id'], null, null,
                 "updated form '$title'", ['form_id' => $id]);
             $this->events->fire('form.updated', [
                 'form_id' => $id, 'title' => $title, 'actor_name' => $this->user['name'],
             ]);
-            Response::json(['ok' => true, 'id' => $id]);
+            // The builder takes the definition back: keys and steps may have changed.
+            Response::json(['ok' => true, 'id' => $id] + $definition);
             return;
         }
 
         $id = $this->forms->create(
             $title,
             $description !== '' ? $description : null,
-            $fields,
+            $definition['fields'],
             $footer,
             (int)$this->user['id'],
             $locale,
             $projectId,
             $autoCreateTask,
             $taskTpl,
-            $successMessage
+            $successMessage,
+            $definition
         );
         $this->activity->log('form.created', (int)$this->user['id'], null, null,
             "created form '$title'", ['form_id' => $id]);
         $this->events->fire('form.created', [
             'form_id' => $id, 'title' => $title, 'actor_name' => $this->user['name'],
         ]);
-        Response::json(['ok' => true, 'id' => $id]);
+        Response::json(['ok' => true, 'id' => $id] + $definition);
     }
 
     public function regenerateHash(Request $req, array $params): void {
@@ -211,8 +217,8 @@ final class FormController extends BaseController
 
     /**
      * Clone an existing form. Same title (with "(copy)" suffix), same fields,
-     * same footer + integration settings, but a fresh hash so the public URL
-     * is new and the original form's link stays live.
+     * steps and promo code, same footer + integration settings, but a fresh
+     * hash so the public URL is new and the original form's link stays live.
      */
     public function copy(Request $req, array $params): void {
         $id  = (int)$params['id'];
@@ -222,7 +228,7 @@ final class FormController extends BaseController
             Response::json(['error' => 'Forbidden'], 403); return;
         }
 
-        $fields   = json_decode((string)$src['fields_json'], true) ?: [];
+        $definition = FormDefinition::decode($src);
         $footer   = json_decode((string)$src['footer_json'], true) ?: [];
         $newTitle = mb_substr(trim($src['title']) . ' (copy)', 0, 200);
 
@@ -244,14 +250,15 @@ final class FormController extends BaseController
         $newId = $this->forms->create(
             $newTitle,
             $src['description'] !== '' ? (string)$src['description'] : null,
-            $fields,
+            $definition['fields'],
             $footer,
             (int)$this->user['id'],
             (string)($src['locale'] ?? 'en'),
             $projectId,
             $copyAutoTask,
             $copyTaskTpl,
-            $copySuccess
+            $copySuccess,
+            $definition
         );
 
         $this->activity->log('form.created', (int)$this->user['id'], null, null,
@@ -287,45 +294,5 @@ final class FormController extends BaseController
         if (!$project) return false;
         if (RolePolicy::isAdmin($this->user)) return true;
         return $this->members->isMember($projectId, (int)$this->user['id']);
-    }
-
-    /**
-     * Trim, validate and key-by-position the field array submitted by the builder.
-     * Each field: { key, type, label, required, options[] }
-     */
-    private function normaliseFields(array $raw): array {
-        $out = [];
-        $usedKeys = []; // dedup across the form so two fields can't share a key
-        foreach ($raw as $i => $f) {
-            $type = (string)($f['type'] ?? '');
-            if (!in_array($type, self::FIELD_TYPES, true)) continue;
-            $label = trim((string)($f['label'] ?? ''));
-            if ($label === '') continue;
-            $base = preg_replace('/[^a-z0-9_]+/', '_', strtolower(trim((string)($f['key'] ?? ''))));
-            if ($base === '' || $base === null) $base = 'field_' . ($i + 1);
-            // Resolve collisions deterministically so a submission lookup by key
-            // can't have one answer silently overwrite another.
-            $key = $base;
-            $n = 2;
-            while (isset($usedKeys[$key])) { $key = $base . '_' . $n; $n++; }
-            $usedKeys[$key] = true;
-
-            $required = !empty($f['required']);
-            $options = [];
-            if (in_array($type, ['select', 'radio', 'checkbox'], true)) {
-                foreach ((array)($f['options'] ?? []) as $opt) {
-                    $opt = trim((string)$opt);
-                    if ($opt !== '') $options[] = $opt;
-                }
-            }
-            $out[] = [
-                'key'      => $key,
-                'type'     => $type,
-                'label'    => $label,
-                'required' => $required,
-                'options'  => $options,
-            ];
-        }
-        return $out;
     }
 }

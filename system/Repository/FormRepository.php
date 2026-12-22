@@ -11,6 +11,10 @@ final class FormRepository
         return substr(rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '='), 0, $len);
     }
 
+    /**
+     * @param array{kind?:string, steps?:?array, promo_code?:?string, promo_label?:?string} $definition
+     *        the quiz / step part of FormDefinition::normalise(); omitted = plain one-page form
+     */
     public function create(
         string $title,
         ?string $description,
@@ -21,7 +25,8 @@ final class FormRepository
         ?int $projectId = null,
         bool $autoCreateTask = false,
         ?string $taskTitleTemplate = null,
-        ?string $successMessage = null
+        ?string $successMessage = null,
+        array $definition = []
     ): int {
         $now  = iso_now_utc();
         $hash = self::generateHash();
@@ -31,8 +36,8 @@ final class FormRepository
             $hash = self::generateHash();
         }
         $stmt = $this->pdo->prepare(
-            'INSERT INTO forms (hash, title, description, fields_json, footer_json, locale, status, project_id, auto_create_task, task_title_template, success_message, created_by, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, "published", ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO forms (hash, title, description, fields_json, footer_json, locale, status, project_id, auto_create_task, task_title_template, success_message, kind, steps_json, promo_code, promo_label, created_by, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, "published", ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
             $hash,
@@ -45,6 +50,10 @@ final class FormRepository
             $autoCreateTask ? 1 : 0,
             $taskTitleTemplate,
             $successMessage,
+            $definition['kind'] ?? 'form',
+            isset($definition['steps']) ? json_encode($definition['steps'], JSON_UNESCAPED_UNICODE) : null,
+            $definition['promo_code'] ?? null,
+            $definition['promo_label'] ?? null,
             $createdBy,
             $now,
             $now,
@@ -72,7 +81,8 @@ final class FormRepository
             'title' => true, 'description' => true, 'fields_json' => true,
             'footer_json' => true, 'status' => true, 'locale' => true,
             'project_id' => true, 'auto_create_task' => true, 'task_title_template' => true,
-            'success_message' => true,
+            'success_message' => true, 'kind' => true, 'steps_json' => true,
+            'promo_code' => true, 'promo_label' => true,
         ];
         $set = []; $vals = [];
         foreach ($fields as $k => $v) {

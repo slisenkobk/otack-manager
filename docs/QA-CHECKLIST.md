@@ -127,7 +127,9 @@ Manual smoke test before each release. Tick each item.
 - [ ] Public form URL (`/f/{hash}`) loads with the right locale
 - [ ] Submitting without the honeypot field set → 200 + thanks page; submission row appears in `/forms-data`
 - [ ] Submitting with the honeypot filled → silent 200 (no submission recorded)
-- [ ] Submitting within the HMAC time-trap window (too fast or expired) → rejected
+- [ ] Submitting faster than the HMAC time-trap allows → silent 200 (no submission recorded)
+- [ ] Submitting a page opened over an hour ago → the form comes back with the answers and a notice; sending again works
+- [ ] Sixth submission from one IP within 10 minutes → 429, the form comes back with the answers and a notice
 - [ ] When the form has "auto-create task" enabled and a target project, a new task is created in that project's first non-backlog column
 - [ ] Admin opens `/forms-data` → submissions visible with field values and timestamp
 - [ ] Deleting a form deletes its submissions
