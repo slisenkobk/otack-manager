@@ -23,12 +23,14 @@ final class CrmAnalyticsQuery
             'ORDER BY h.id ASC');
     }
 
-    /** @return list<array<string,mixed>> project_id, phase, amount_minor, currency */
+    /** @return list<array<string,mixed>> project_id, phase, amount_minor, currency, project_status */
     public function projects(array $viewer): array
     {
         return $this->run($viewer,
-            'SELECT pc.project_id, s.phase, pc.amount_minor, pc.currency
-             FROM project_crm pc INNER JOIN crm_stages s ON s.id = pc.stage_id',
+            'SELECT pc.project_id, s.phase, pc.amount_minor, pc.currency, p.status AS project_status
+             FROM project_crm pc
+             INNER JOIN projects p ON p.id = pc.project_id
+             INNER JOIN crm_stages s ON s.id = pc.stage_id',
             'ORDER BY pc.project_id ASC');
     }
 

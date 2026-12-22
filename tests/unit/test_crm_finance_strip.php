@@ -76,12 +76,12 @@ it('finance strip view: per-currency lines, dash when empty, overdue danger only
     try {
         $html = _fs_board($s, $s['admin'])->content();
         assert_true(str_contains($html, 'data-crm-finance'), 'strip rendered for admin even on an empty pipeline');
-        assert_eq(6, substr_count($html, 'data-fin-tile='), 'six tiles');
-        assert_eq(6, substr_count($html, 'crm-fin__val--none'), 'empty tiles show a dash');
+        assert_eq(7, substr_count($html, 'data-fin-tile='), 'seven tiles');
+        assert_eq(7, substr_count($html, 'crm-fin__val--none'), 'empty tiles show a dash');
         assert_true(!str_contains($html, '0 PLN') && !str_contains($html, '0&nbsp;PLN'), 'no zero amounts');
         assert_true(!str_contains($html, 'crm-fin__hold'), 'no hold line without held projects');
         assert_true(!str_contains($html, 'crm-fin__tile--danger'));
-        assert_eq(6, substr_count($html, 'data-tip'), 'one i hint per tile');
+        assert_eq(7, substr_count($html, 'data-tip'), 'one i hint per tile');
         _fs_seed($s);
         $html = _fs_board($s, $s['admin'])->content();
         assert_true(str_contains($html, 'crm-fin__tile--danger'), 'overdue is danger when non-zero');

@@ -116,6 +116,32 @@ test('add a reminder', async ({ page }) => {
   await expect(page.locator('[data-panel-reminders] [data-reminder-id]', { hasText: 'Call the client' })).toBeVisible();
 });
 
+test('a new payment is expected; receipt is confirmed in a dialog and can be returned to expected', async ({ page }) => {
+  await page.goto(`/crm?project=${projectId}`);
+  const form = page.locator('[data-panel-form="payment-add"]');
+  await expect(form.locator('input[name=planned_date]')).toHaveValue('');
+  await form.locator('input[name=label]').fill('Prepayment');
+  await form.locator('input[name=amount]').fill('1500');
+  await form.locator('button[type=submit]').click();
+  const row = page.locator('[data-payment-id]', { hasText: 'Prepayment' });
+  await expect(row.locator('[data-payment-state="expected"]')).toBeVisible();
+  await expect(row.locator('input[type=date]')).toHaveCount(0);
+
+  await row.locator('[data-action="pay"]').click();
+  const modal = page.locator('.modal').last();
+  for (const text of ['1,500', 'PLN', 'Panel Project', 'Prepayment']) await expect(modal).toContainText(text);
+  await expect(modal.locator('input[type=date]')).not.toHaveValue('');
+  await page.keyboard.press('Escape');
+  await expect(modal).toHaveCount(0);
+  await expect(row.locator('[data-payment-state="expected"]')).toBeVisible();
+
+  await row.locator('[data-action="pay"]').click();
+  await modal.locator('.modal-actions .btn--primary').click();
+  await expect(row.locator('[data-payment-state="received"]')).toBeVisible();
+  await row.locator('[data-action="unpay"]').click();
+  await expect(row.locator('[data-payment-state="expected"]')).toBeVisible();
+});
+
 test('manager sees no payments section and no money fields', async ({ browser, page }) => {
   await page.goto('/');
   const created = await post(page, '/users', { name: 'Mgr', email: 'mgr@panel.com', password: 'password123', role: 'manager', locale: 'en' });

@@ -1,0 +1,33 @@
+/* crm-payments.css — payment state label in the side panel (expected / received, always in words),
+   the "Confirm receipt" dialog and the analytics card of approved, not yet received money. */
+
+.crm-paystate {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  color: var(--text);
+  font-size: var(--fz-small);
+  font-weight: 600;
+}
+.crm-paystate--received { border: 1px solid var(--success); background: var(--success-bg); color: var(--success); }
+
+.crm-receipt { display: grid; gap: var(--space-6); min-width: 0; }
+.crm-receipt__facts { display: grid; gap: var(--space-4); margin: 0; }
+.crm-receipt__facts > div { display: grid; gap: var(--space-1); min-width: 0; }
+.crm-receipt__facts dt { font-size: var(--fz-small); color: var(--text-muted); }
+.crm-receipt__facts dd { margin: 0; color: var(--text); font-size: var(--fz-body); overflow-wrap: anywhere; }
+.crm-receipt__facts dd.mono { font-size: var(--fz-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.crm-receipt__field { display: grid; gap: var(--space-2); min-width: 0; }
+.crm-receipt__field .input { width: 100%; min-height: 44px; box-sizing: border-box; }
+.crm-receipt__error { margin: 0; font-size: var(--fz-small); color: var(--danger); }
+.crm-receipt__error[hidden] { display: none; }
+.crm-receipt__note { margin: 0; font-size: var(--fz-small); color: var(--text-muted); }
+
+.crm-an__stats.crm-paywait { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-12); }
+p.crm-an__big { margin: 0; }

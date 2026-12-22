@@ -168,7 +168,9 @@ smoke_json($a, 'POST', "/crm/api/projects/$p1/payments", ['label' => 'Bad', 'amo
 [$pay1, $pay2, $pay3] = $payIds($p1);
 smoke_json($a, 'POST', "/crm/api/payments/$pay1/paid", ['paid_date' => $day('first day of -2 months')]);
 smoke_json($a, 'POST', "/crm/api/payments/$pay2/paid", ['paid_date' => $day('first day of last month')]);
-smoke_json($a, 'POST', '/crm/api/payments/' . $payIds($p2)[0] . '/paid', []);
+smoke_json($a, 'POST', '/crm/api/payments/' . $payIds($p2)[0] . '/paid', [], 422);
+smoke_json($a, 'POST', '/crm/api/payments/' . $payIds($p2)[0] . '/paid', ['paid_date' => $day('+2 days')], 422);
+smoke_json($a, 'POST', '/crm/api/payments/' . $payIds($p2)[0] . '/paid', ['paid_date' => $day('today')]);
 smoke_json($a, 'POST', "/crm/api/payments/$pay1/delete", null, 409);
 smoke_json($a, 'POST', "/crm/api/payments/$pay2/paid", ['paid_date' => null]);
 smoke_json($a, 'POST', "/crm/api/payments/$pay2/paid", ['paid_date' => $day('-35 days')]);

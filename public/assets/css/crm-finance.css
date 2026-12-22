@@ -2,7 +2,8 @@
    Tiles hold one line per currency; the "i" hint is a toggletip. */
 
 .crm-fin { display: grid; gap: var(--space-3); min-width: 0; }
-.crm-fin__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
+/* seven tiles: one row on wide screens, 4 + 3 below, two columns on phones (the odd last one spans both) */
+.crm-fin__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
 .crm-fin__tile {
   display: grid;
   align-content: start;
@@ -56,7 +57,11 @@
 .crm-fin__tiptext[hidden] { display: none; }
 .crm-fin__hold { margin: 0; font-size: var(--fz-small); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
+@media (min-width: 1360px) {
+  .crm-fin__grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
   .crm-fin__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .crm-fin__tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .crm-fin__tile { padding: var(--space-3) var(--space-4); }
 }

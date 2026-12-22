@@ -70,6 +70,7 @@ trait RespondsCrmErrors {
             'invalid_currency'  => t('crm.error.invalid_currency'),
             'invalid_amount'    => t('crm.error.invalid_amount'),
             'invalid_date'      => t('crm.error.invalid_date'),
+            'paid_date_future'  => t('crm.error.paid_date_future'),
             'invalid_url'       => t('crm.error.invalid_url'),
             'invalid_user'      => t('crm.error.invalid_user'),
             'text_required'     => t('crm.error.text_required'),
