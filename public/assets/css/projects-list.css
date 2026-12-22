@@ -13,7 +13,11 @@
 .pl-filter--end .custom-select__pop { left: auto; right: 0; }
 .pl-filter--up .custom-select__pop { top: auto; bottom: calc(100% + var(--space-2)); }
 .pl-filter .custom-select__opt { min-height: 36px; font-size: var(--fz-ui); text-decoration: none; overflow-wrap: anywhere; }
-.pl-filter:not([open]) .custom-select__chevron { transform: none; }
+.custom-select.pl-filter .custom-select__chevron { margin-left: auto; transform: none; }
+.custom-select.pl-filter[open] .custom-select__chevron { transform: rotate(180deg); }
+.pl-filters { display: contents; }
+.pl-toggle { display: none; min-height: 44px; }
+.pl-toggle__n { min-width: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--accent); color: var(--text-on-dark); font-size: 12px; line-height: 20px; text-align: center; }
 .pl-reset, .pl-dir { min-height: 44px; }
 .pl-dir { min-width: 44px; justify-content: center; }
 .pl-sort { display: flex; gap: var(--space-2); }
@@ -52,7 +56,7 @@
 .pl-name { color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .pl-name:hover { text-decoration: underline; }
 .pl-client { font-size: var(--fz-small); color: var(--text-muted); overflow-wrap: anywhere; }
-.pl-col-name { min-width: 180px; }
+.pl-col-name { min-width: 240px; }
 /* max-width: 0 lets the one-line text take what is left instead of widening the table. */
 .pl-table td.pl-col-desc { width: 35%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: var(--fz-ui); }
 .pl-col-status, .pl-col-updated, .pl-col-created, .pl-col-tasks { white-space: nowrap; }
@@ -82,9 +86,18 @@
 /* ─── ≤700px: rows become cards ─── */
 @media (max-width: 700px) {
   .kanban-search .pl-kbd { display: none; }
+  .page-actions__right > [data-action="new-project"] { flex: none; white-space: nowrap; }
+  /* Filters fold behind one button (projects-list.js); without JS they stay open. */
+  .pl-bar.is-foldable { display: grid; grid-template-columns: 1fr auto; }
+  .pl-bar.is-foldable .pl-toggle { display: inline-flex; justify-content: center; order: 1; }
+  .pl-bar.is-foldable .pl-bar__end { display: contents; }
+  .pl-bar.is-foldable .pl-viewsw { order: 2; }
+  .pl-bar.is-foldable .pl-filters { order: 3; grid-column: 1 / -1; display: none; }
+  .pl-bar.is-foldable.is-open .pl-filters { display: grid; gap: var(--space-4); }
+  .pl-bar.is-foldable .pl-sort { order: 4; grid-column: 1 / -1; }
   .pl-bar__end { margin-left: 0; width: 100%; justify-content: space-between; }
   /* Full-width filters, so an open list never leaves the screen. */
-  .pl-bar > .pl-filter, .pl-sort { width: 100%; }
+  .pl-filters > .pl-filter, .pl-sort { width: 100%; }
   .pl-sort > .pl-filter { flex: 1; min-width: 0; }
   .pl-bar .custom-select__pop { left: 0; right: 0; width: auto; min-width: 0; max-width: none; }
   .data-table-wrap.pl-wrap { background: transparent; border: 0; box-shadow: none; }

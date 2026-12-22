@@ -34,13 +34,19 @@ $flipped = $f['dir'] === 'asc' ? 'desc' : 'asc';
 $selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 0
     || $f['sort'] !== \App\Repository\ProjectListQuery::DEFAULT_SORT || $f['dir'] !== 'desc';
 ?>
-<div class="pl-bar">
+<?php $active = ($f['client'] > 0) + ($f['tag'] > 0) + ($f['days'] > 0); ?>
+<div class="pl-bar" data-filter-bar>
+  <button type="button" class="btn btn--secondary pl-toggle" data-action="toggle-filters" aria-expanded="false" aria-controls="pl-filters">
+    <i class="fa-solid fa-sliders" aria-hidden="true"></i> <?= e(t('projects.list.filters')) ?><?php if ($active): ?> <span class="pl-toggle__n"><?= $active ?></span><?php endif; ?>
+  </button>
+  <div class="pl-filters" id="pl-filters">
   <?php
   if ($clients !== null) $dropdown('client', t('projects.list.filter_client'), $choices('client', t('projects.list.any'), $clients), (string)$f['client']);
   $dropdown('tag', t('projects.list.filter_tag'), $choices('tag', t('projects.list.any'), $tags), (string)$f['tag']);
   $dropdown('days', t('projects.list.filter_days'), $days, (string)$f['days']);
   ?>
   <?php if ($selected): ?><a class="btn btn--ghost pl-reset" href="<?= e($resetUrl) ?>"><?= e(t('common.reset')) ?></a><?php endif; ?>
+  </div>
   <div class="pl-bar__end">
     <div class="pl-sort">
       <?php $dropdown('sort', t('projects.list.sort_label'), $sorts, $f['sort'], 'pl-filter--end'); ?>

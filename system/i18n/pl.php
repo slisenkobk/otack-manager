@@ -125,6 +125,7 @@ return [
     'projects.tasks_total_suffix' => ' / :n łącznie',
     'projects.label.id'           => 'P-:id',
     'projects.pin_aria'           => 'Przypnij',
+    'projects.list.filters' => 'Filtry',
     'projects.list.pinned' => 'Przypięty',
     'projects.list.tabs_aria'           => 'Statusy projektów',
     'projects.list.tab.all'             => 'Wszystkie',

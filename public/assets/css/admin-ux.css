@@ -114,6 +114,7 @@
   .wysiwyg-host .ql-toolbar.ql-snow button { width: 44px; height: 44px; padding: 12px; }
   .knowledge-editor__toolbar .knowledge-editor__tool { min-width: 44px; min-height: 44px; }
   .knowledge-editor__tab { min-height: 44px; }
+  .card-pin { width: 44px; height: 44px; }
   .row-menu > summary { min-width: 44px; min-height: 44px; justify-content: center; }
   .row-menu__item { min-height: 44px; }
 }

@@ -60,3 +60,13 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   search.focus();
 });
+
+// Phones: the filters fold behind one button (CSS shows it below 700px only).
+const bar = document.querySelector('[data-filter-bar]');
+const toggle = bar?.querySelector('[data-action="toggle-filters"]');
+if (toggle) {
+  bar.classList.add('is-foldable');
+  toggle.addEventListener('click', () => {
+    toggle.setAttribute('aria-expanded', String(bar.classList.toggle('is-open')));
+  });
+}

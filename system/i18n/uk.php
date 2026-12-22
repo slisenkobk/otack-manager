@@ -126,6 +126,7 @@ return [
     'projects.tasks_total_suffix' => ' / усього :n',
     'projects.label.id'           => 'П-:id',
     'projects.pin_aria'           => 'Закріпити',
+    'projects.list.filters' => 'Фільтри',
     'projects.list.pinned' => 'Закріплено',
     'projects.list.tabs_aria'           => 'Статуси проєктів',
     'projects.list.tab.all'             => 'Усі',
