@@ -17,7 +17,7 @@ use App\View\ListMode;
 
 final class FormDataController extends BaseController
 {
-    private const PER_PAGE = 50;
+    private const PER_PAGE = 48; // whole rows of 3 cards
 
     public function __construct(
         Renderer $view,

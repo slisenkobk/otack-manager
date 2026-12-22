@@ -145,7 +145,7 @@ it('grouped counters equal the per-row ones', function () {
     assert_eq([], $s['votes']->countByPolls([]));
 });
 
-it('list pages: 25 rows in cards and list, last page clamped, filters and view kept in page links', function () {
+it('list pages: 24 rows in cards and list, last page clamped, filters and view kept in page links', function () {
     $s = _lp_setup(); _lp_seed($s);
     $admin = $s['admin'];
     foreach (['forms' => ['form', ['kind' => 'form', 'q' => 'Beta']], 'polls' => ['poll', ['status' => 'active', 'q' => 'Beta']],
@@ -153,10 +153,10 @@ it('list pages: 25 rows in cards and list, last page clamped, filters and view k
         foreach (['cards', 'list'] as $view) {
             $ctl = _lp_controller($s, $page, $admin);
             $first = _lp_get($ctl, 'index', ['view' => $view]);
-            assert_eq(25, count(array_unique(_lp_shown($first, $attr))), "$page $view first page");
+            assert_eq(24, count(array_unique(_lp_shown($first, $attr))), "$page $view first page");
             assert_true(str_contains($first, 'href="/' . $page . '?view=' . $view . '&amp;page=2"'), "$page $view pager");
             $last = _lp_shown(_lp_get($ctl, 'index', ['view' => $view, 'page' => '999']), $attr);
-            assert_eq(10, count(array_unique($last)), "$page $view clamped to the last page");
+            assert_eq(12, count(array_unique($last)), "$page $view clamped to the last page");
 
             $html = _lp_get($ctl, 'index', $filter + ['view' => $view, 'page' => 'x']);
             assert_true(count(_lp_shown($html, $attr)) > 0, "$page $view filtered");

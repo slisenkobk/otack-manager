@@ -132,16 +132,16 @@ it('project list: whitelisted sorting, pinned first, progress from one aggregate
     } finally { _de_cleanup($s); }
 });
 
-it('project list: pages of 25/50/100, total, a page past the end is clamped', function () {
+it('project list: pages of 24/48/96, total, a page past the end is clamped', function () {
     $s = _pl_setup();
     try {
         for ($i = 0; $i < 27; $i++) _pl_project($s, "P$i");
         $page = fn(array $f) => $s['q']->page($s['admin'], $f);
         $p = $page(['page' => '2', 'sort' => 'id', 'dir' => 'asc']);
-        assert_eq([2, 27, 2, 2, 25], [count($p['rows']), $p['total'], $p['page'], $p['pages'], $p['per_page']]);
-        assert_eq('P25', $p['rows'][0]['name']);
+        assert_eq([3, 27, 2, 2, 24], [count($p['rows']), $p['total'], $p['page'], $p['pages'], $p['per_page']]);
+        assert_eq('P24', $p['rows'][0]['name']);
         assert_eq([2, 1], [$page(['page' => 99])['page'], $page(['page' => -3])['page']]);
-        assert_eq([27, 25, 25], [count($page(['per_page' => 50])['rows']), $page(['per_page' => 1000])['per_page'], $page(['per_page' => ['x']])['per_page']]);
+        assert_eq([27, 24, 24], [count($page(['per_page' => 48])['rows']), $page(['per_page' => 1000])['per_page'], $page(['per_page' => ['x']])['per_page']]);
         assert_eq([[], 0, 1, 1], [($e = $page(['q' => 'zzz']))['rows'], $e['total'], $e['page'], $e['pages']]);
         assert_eq($p['filters'], ProjectListQuery::normalize($s['admin'], $p['filters']), 'normalize is idempotent');
     } finally { _de_cleanup($s); }

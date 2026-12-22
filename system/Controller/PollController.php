@@ -30,7 +30,7 @@ final class PollController extends BaseController
 {
     use AssertsPollAccess, ReadsPollChoices;
 
-    private const PER_PAGE = 25;
+    private const PER_PAGE = 24; // whole rows of 3 cards
     private const VOTERS_PAGE_SIZE = 10;
 
     public function __construct(

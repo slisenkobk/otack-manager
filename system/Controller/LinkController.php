@@ -14,7 +14,7 @@ use App\View\Pager;
 
 final class LinkController extends BaseController
 {
-    private const PER_PAGE = 25;
+    private const PER_PAGE = 24; // whole rows of 3 cards
 
     public function __construct(
         Renderer $view,

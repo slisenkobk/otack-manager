@@ -16,7 +16,8 @@ use App\Service\Updater;
 use App\View\Renderer;
 
 final class DashboardController extends BaseController {
-    private const MY_TASKS = 6;
+    /** Fills whole rows of the 1–4 column grid (.cards-row--auto). */
+    private const MY_TASKS = 12;
 
     public function __construct(
         Renderer $view,

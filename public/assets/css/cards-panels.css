@@ -223,8 +223,9 @@
 }
 /* Variant of `.cards-row` used on the dashboard "My tasks" strip — the
    regular 3-track grid is replaced with auto-fill 260px so the strip
-   wraps gracefully when the user has many in-flight tasks. */
-.cards-row--auto { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+   wraps gracefully when the user has many in-flight tasks. At most 4 columns,
+   so a portion of 12 cards always ends in a full row. */
+.cards-row--auto { grid-template-columns: repeat(auto-fill, minmax(max(260px, (100% - 3 * var(--space-6)) / 4), 1fr)); }
 /* `.card` rendered as an `<a>` — reset link defaults and tighten min
    height since the dashboard task chip is denser than a project card. */
 .card--link { text-decoration: none; color: inherit; min-height: 130px; }

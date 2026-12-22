@@ -34,19 +34,19 @@ it('manager gets own forms in the list, the counters, the filter and the badge; 
     } finally { _de_cleanup($s); }
 });
 
-it('search ignores the case of Cyrillic; pages hold 50', function () {
+it('search ignores the case of Cyrillic; pages hold 48', function () {
     $s = _crm_setup();
     try {
         $subs = $s['services']['form_submissions'];
         $f = _fd_form($s, $s['manager'], 'Замовлення ЇЖІ');
-        for ($i = 0; $i < 50; $i++) $subs->create($f, ['n' => "row $i"], []);
+        for ($i = 0; $i < 48; $i++) $subs->create($f, ['n' => "row $i"], []);
         $subs->create($f, ['name' => 'Ярослава ЄВРОПА'], []);
         assert_eq(1, $subs->countAll(null, null, 'європа'));
-        assert_eq(51, $subs->countAll(null, null, 'ЗАМОВЛЕННЯ їжі'));
+        assert_eq(49, $subs->countAll(null, null, 'ЗАМОВЛЕННЯ їжі'));
 
         $links = fn(string $html) => preg_match_all('#href="/forms-data/\d+"#', $html);
         $p1 = _web_call($s, $s['manager'], 'FormData', 'index');
-        assert_eq(50, $links($p1));
+        assert_eq(48, $links($p1));
         assert_true(str_contains($p1, 'class="pager"'));
         assert_eq(1, $links(_web_call($s, $s['manager'], 'FormData', 'index', [], [], ['page' => '2'])));
         assert_eq(1, $links(_web_call($s, $s['manager'], 'FormData', 'index', [], [], ['page' => '99'])), 'past the end = last page');

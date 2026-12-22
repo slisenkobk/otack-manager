@@ -19,7 +19,7 @@ use App\Service\RolePolicy;
 final class ProjectListQuery
 {
     public const ALL = 'all';
-    public const PER_PAGE = [25, 50, 100];
+    public const PER_PAGE = [24, 48, 96];
     public const DEFAULT_SORT = 'last_activity';
     /** Longest "changed within" period, days. */
     public const DAYS_MAX = 3650;

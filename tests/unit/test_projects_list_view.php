@@ -77,10 +77,10 @@ it('sort headers: aria-sort on the active column, a second click flips the direc
 
 it('links keep the other parameters and go back to page 1', function () {
     $f = ProjectListQuery::normalize(['role' => 'admin'], ['status' => 'planning', 'q' => 'a&b', 'tag' => '3', 'days' => '7',
-        'per_page' => '50', 'page' => '2', 'sort' => 'name']);
+        'per_page' => '48', 'page' => '2', 'sort' => 'name']);
     $links = new ProjectListView($f, 'cards');
     $parse = function (string $url): array { parse_str((string)parse_url($url, PHP_URL_QUERY), $q); return $q; };
-    $base = ['view' => 'cards', 'status' => 'planning', 'q' => 'a&b', 'tag' => '3', 'days' => '7', 'sort' => 'name', 'dir' => 'asc', 'per_page' => '50'];
+    $base = ['view' => 'cards', 'status' => 'planning', 'q' => 'a&b', 'tag' => '3', 'days' => '7', 'sort' => 'name', 'dir' => 'asc', 'per_page' => '48'];
     assert_eq($base, $parse($links->url()), 'page dropped');
     assert_true($parse($links->url(['page' => 2])) == $base + ['page' => '2']);
     assert_eq(array_diff_key($base, ['tag' => 1]), $parse($links->url(['tag' => null])));
@@ -90,12 +90,12 @@ it('links keep the other parameters and go back to page 1', function () {
 
     $s = _crm_setup();
     try {
-        $dom = _plv_dom(_plv_html($s, $s['admin'], ['q' => 'Proj', 'days' => '30', 'per_page' => '50', 'page' => '4']));
-        assert_eq(['/projects?status=all&q=Proj&days=30&per_page=50'], array_slice(_plv_attr($dom, "//a[contains(@class,'project-tab')]", 'href'), 0, 1));
-        assert_eq(['30', '50'], array_merge(_plv_attr($dom, "//form//input[@type='hidden'][@name='days']", 'value'),
+        $dom = _plv_dom(_plv_html($s, $s['admin'], ['q' => 'Proj', 'days' => '30', 'per_page' => '48', 'page' => '4']));
+        assert_eq(['/projects?status=all&q=Proj&days=30&per_page=48'], array_slice(_plv_attr($dom, "//a[contains(@class,'project-tab')]", 'href'), 0, 1));
+        assert_eq(['30', '48'], array_merge(_plv_attr($dom, "//form//input[@type='hidden'][@name='days']", 'value'),
             _plv_attr($dom, "//form//input[@type='hidden'][@name='per_page']", 'value')), 'search keeps filters');
         assert_eq(0, $dom->query("//form//input[@type='hidden'][@name='q' or @name='page']")->length);
-        assert_eq(['/projects?per_page=50'], _plv_attr($dom, "//a[contains(@class,'pl-reset')]", 'href'));
+        assert_eq(['/projects?per_page=48'], _plv_attr($dom, "//a[contains(@class,'pl-reset')]", 'href'));
         assert_eq(0, _plv_dom(_plv_html($s, $s['admin']))->query("//a[contains(@class,'pl-reset')]")->length, 'nothing chosen');
     } finally { _de_cleanup($s); }
 });
@@ -106,12 +106,12 @@ it('footer and cards view: same projects, shown range, view switch with aria-cur
         for ($i = 0; $i < 27; $i++) $s['services']['projects']->create("N$i", null, (int)$s['admin']['id']);
         $total = (int)$s['pdo']->query("SELECT COUNT(*) FROM projects WHERE status = 'active'")->fetchColumn();
         $html = _plv_html($s, $s['admin'], ['page' => '2']);
-        assert_true(str_contains($html, t('projects.list.shown', ['from' => 26, 'to' => $total, 'total' => $total])));
+        assert_true(str_contains($html, t('projects.list.shown', ['from' => 25, 'to' => $total, 'total' => $total])));
         $dom = _plv_dom($html);
-        assert_eq($total - 25, $dom->query('//tbody/tr')->length);
+        assert_eq($total - 24, $dom->query('//tbody/tr')->length);
         assert_eq(1, $dom->query("//a[contains(@class,'pl-viewsw__opt')][@aria-current='true']")->length);
         $cards = _plv_dom(_plv_html($s, $s['admin'], ['page' => '2'], 'cards'));
-        assert_eq($total - 25, $cards->query("//div[@class='cards-row']/a[@data-project-id]")->length);
+        assert_eq($total - 24, $cards->query("//div[@class='cards-row']/a[@data-project-id]")->length);
         assert_eq(0, $cards->query('//table')->length);
     } finally { _de_cleanup($s); }
 });
