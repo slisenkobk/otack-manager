@@ -119,7 +119,7 @@ it('pin: only admin and the owning manager, on the server and in the project lis
         foreach (['manager2' => false, 'employee' => false, 'manager' => true, 'admin' => true] as $who => $may) {
             $r = _web_json($s, $s[$who], 'Project', 'togglePin', ['id' => $pid]);
             assert_eq($may, !empty($r['ok']), "$who pin");
-            $html = _web_call($s, $s[$who], 'Project', 'index');
+            $html = _web_call($s, $s[$who], 'ProjectList', 'index');
             assert_true(str_contains($html, 'Mine'), "$who sees the card");
             assert_eq($may, str_contains($html, 'data-action="toggle-pin"'), "$who button");
         }
