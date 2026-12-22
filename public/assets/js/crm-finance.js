@@ -15,11 +15,14 @@ if (strip) {
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     const tip = textOf(btn);
     tip.hidden = !open;
-    tip.classList.remove('is-flip');
-    // Keep the popover inside the viewport: flip to the tile's right edge.
-    if (open && tip.getBoundingClientRect().right > window.innerWidth - 8) tip.classList.add('is-flip');
+    tip.style.removeProperty('--tip-shift');
+    // Under its "i"; near the right edge it moves left just enough to fit.
+    const over = open ? tip.getBoundingClientRect().right - (document.documentElement.clientWidth - 16) : 0;
+    if (over > 0) tip.style.setProperty('--tip-shift', -Math.ceil(over) + 'px');
   });
-  document.addEventListener('click', e => { if (!strip.contains(e.target)) closeAll(null); });
+  // Any tap that is not on an "i" closes the hint, the hint itself included: on a
+  // phone it can cover the next "i".
+  document.addEventListener('click', e => { if (!e.target.closest('[data-tip]')) closeAll(null); });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     const openBtn = tips().find(b => b.getAttribute('aria-expanded') === 'true');
