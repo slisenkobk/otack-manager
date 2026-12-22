@@ -1,11 +1,10 @@
 <?php
-$fieldsJson = $form ? (string)$form['fields_json'] : '[]';
-$footerJson = $form ? (string)$form['footer_json']
-                    : json_encode([
-                        'show_company'=>true, 'show_email'=>true, 'show_phone'=>true,
-                        'show_address'=>false, 'show_note'=>true,
-                        'company_name'=>'', 'email'=>'', 'phone'=>'', 'address'=>'', 'note'=>'',
-                      ]);
+$footer = $form ? (json_decode((string)$form['footer_json'], true) ?: [])
+                : [
+                    'show_company'=>true, 'show_email'=>true, 'show_phone'=>true,
+                    'show_address'=>false, 'show_note'=>true,
+                    'company_name'=>'', 'email'=>'', 'phone'=>'', 'address'=>'', 'note'=>'',
+                  ];
 $formLocale  = $form['locale'] ?? user_locale();
 $localeNames = locale_display_names();
 
@@ -14,12 +13,18 @@ $autoCreateTask    = $form && !empty($form['auto_create_task']);
 $taskTitleTemplate = $form ? (string)($form['task_title_template'] ?? '') : '';
 $successMessage    = $form ? (string)($form['success_message'] ?? '') : '';
 $attachedProjectName = '';
+$isQuiz = $definition['kind'] === 'quiz';
+$staged = $isQuiz || $definition['steps'] !== null;
+// Data islands: HEX_TAG keeps a `</script>` inside a label from closing the tag.
+$island = static fn($v): string => (string)json_encode($v,
+    JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 foreach (($projects ?? []) as $p) {
     if ((int)$p['id'] === $attachedProjectId) { $attachedProjectName = (string)$p['name']; break; }
 }
 ?>
 
 <link rel="stylesheet" href="/assets/vendor/quill/quill.snow.css">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/form-builder-steps.css')) ?>">
 
 <div class="form-builder" data-form-builder data-form-id="<?= $form ? (int)$form['id'] : '' ?>">
 
@@ -28,13 +33,29 @@ foreach (($projects ?? []) as $p) {
       <a href="/forms" class="builder-toolbar__back"><i class="fa-solid fa-arrow-left"></i> <?= e(t('forms.all_forms_link')) ?></a>
     </div>
     <div class="builder-toolbar__right">
-      <button type="button" class="btn btn--secondary" data-action="add-field"><i class="fa-solid fa-plus"></i> <?= e(t('forms.add_field')) ?></button>
+      <button type="button" class="btn btn--secondary" data-action="add-field" data-show="page" aria-label="<?= e(t('forms.add_field')) ?>"<?= $staged ? ' hidden' : '' ?>><i class="fa-solid fa-plus"></i> <?= e(t('forms.add_field')) ?></button>
+      <button type="button" class="btn btn--secondary" data-action="add-step" data-show="staged" aria-label="<?= e(t('forms.steps.add')) ?>"<?= $staged ? '' : ' hidden' ?>><i class="fa-solid fa-plus"></i> <?= e(t('forms.steps.add')) ?></button>
       <?php if ($form): ?>
-        <a class="btn btn--secondary" href="<?= e(\abs_url('/f/' . $form['hash'])) ?>" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> <?= e(t('forms.open_public')) ?></a>
+        <a class="btn btn--secondary" href="<?= e(\abs_url('/f/' . $form['hash'])) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('forms.open_public')) ?>"><i class="fa-solid fa-arrow-up-right-from-square"></i> <?= e(t('forms.open_public')) ?></a>
       <?php endif; ?>
-      <button type="button" class="btn btn--primary submit" data-action="save-form"><i class="fa-solid fa-check"></i> <?= e(t('forms.save_form')) ?></button>
+      <button type="button" class="btn btn--primary submit" data-action="save-form" aria-label="<?= e(t('forms.save_form')) ?>"><i class="fa-solid fa-check"></i> <?= e(t('forms.save_form')) ?></button>
     </div>
   </div>
+
+  <section class="builder-panel">
+    <h2 class="builder-panel__title"><?= e(t('forms.kind.label')) ?></h2>
+    <div class="kind-row">
+      <div class="seg" role="group" aria-label="<?= e(t('forms.kind.label')) ?>">
+        <button type="button" class="seg__opt<?= $isQuiz ? '' : ' is-active' ?>" data-kind="form" aria-pressed="<?= $isQuiz ? 'false' : 'true' ?>"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> <?= e(t('forms.kind.form')) ?></button>
+        <button type="button" class="seg__opt<?= $isQuiz ? ' is-active' : '' ?>" data-kind="quiz" aria-pressed="<?= $isQuiz ? 'true' : 'false' ?>"><i class="fa-solid fa-list-check" aria-hidden="true"></i> <?= e(t('forms.kind.quiz')) ?></button>
+      </div>
+      <span class="switch-line__hint" data-show="quiz"<?= $isQuiz ? '' : ' hidden' ?>><?= e(t('forms.kind.quiz_hint')) ?></span>
+      <label class="switch-line" data-show="form"<?= $isQuiz ? ' hidden' : '' ?>>
+        <span class="toggle"><input type="checkbox" data-staged<?= $staged ? ' checked' : '' ?>><span class="toggle__track"></span></span>
+        <span class="switch-line__text"><?= e(t('forms.steps.toggle')) ?><span class="switch-line__hint"><?= e(t('forms.steps.toggle_hint')) ?></span></span>
+      </label>
+    </div>
+  </section>
 
   <?php if ($form): ?>
     <section class="builder-panel">
@@ -84,19 +105,22 @@ foreach (($projects ?? []) as $p) {
           <div class="wysiwyg-editor"
                data-quill
                data-quill-target="#form-description-hidden"
-               data-placeholder="<?= e(t('forms.description_placeholder')) ?>"><?= $form['description'] ? \App\Service\HtmlSanitizer::clean((string)$form['description']) : '' ?></div>
+               data-placeholder="<?= e(t('forms.description_placeholder')) ?>"><?= !empty($form['description']) ? \App\Service\HtmlSanitizer::clean((string)$form['description']) : '' ?></div>
         </div>
         <?php // Sanitised for the same reason as the editor div: wysiwyg.js assigns
               // this value to Quill's `root.innerHTML`, which is a live DOM sink. ?>
-        <input type="hidden" id="form-description-hidden" value="<?= e($form['description'] ? \App\Service\HtmlSanitizer::clean((string)$form['description']) : '') ?>">
+        <input type="hidden" id="form-description-hidden" value="<?= e(!empty($form['description']) ? \App\Service\HtmlSanitizer::clean((string)$form['description']) : '') ?>">
       </div>
     </div>
   </section>
 
   <section class="builder-panel">
-    <h2 class="builder-panel__title"><?= e(t('forms.fields')) ?></h2>
-    <div data-fields-list class="fields-list"></div>
-    <p class="muted builder-hint" data-fields-hint hidden><?= t('forms.no_fields', ['button' => '<strong>' . e(t('forms.add_field_inline')) . '</strong>']) ?></p>
+    <h2 class="builder-panel__title" data-show="page"<?= $staged ? ' hidden' : '' ?>><?= e(t('forms.fields')) ?></h2>
+    <h2 class="builder-panel__title" data-show="staged"<?= $staged ? '' : ' hidden' ?>><?= e(t('forms.steps.title')) ?></h2>
+    <p class="muted field-hint" data-show="quiz"<?= $isQuiz ? '' : ' hidden' ?>><?= e(t('forms.steps.links_hint')) ?></p>
+    <div data-builder-list class="<?= $staged ? 'step-list' : 'fields-list' ?>"></div>
+    <p class="muted builder-hint" data-show="empty" hidden><?= t('forms.no_fields', ['button' => '<strong>' . e(t('forms.add_field_inline')) . '</strong>']) ?></p>
+    <button type="button" class="btn btn--secondary step-list__add" data-action="add-step" data-show="staged"<?= $staged ? '' : ' hidden' ?>><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('forms.steps.add')) ?></button>
   </section>
 
   <section class="builder-panel" data-integration>
@@ -180,18 +204,35 @@ foreach (($projects ?? []) as $p) {
   <section class="builder-panel">
     <h2 class="builder-panel__title"><?= e(t('forms.success.section_title')) ?></h2>
     <p class="muted field-hint"><?= e(t('forms.success.hint')) ?></p>
-    <div class="field">
-      <label for="f-success-message"><?= e(t('forms.success.label')) ?></label>
-      <textarea id="f-success-message" class="textarea" rows="3"
-                data-success-message
-                maxlength="2000"
-                placeholder="<?= e(t('public_form.thanks_body')) ?>"><?= e($successMessage) ?></textarea>
+    <div class="thanks-fields">
+      <div class="field">
+        <label for="f-success-message"><?= e(t('forms.success.label')) ?></label>
+        <textarea id="f-success-message" class="textarea" rows="3"
+                  data-success-message
+                  maxlength="2000"
+                  placeholder="<?= e(t('public_form.thanks_body')) ?>"><?= e($successMessage) ?></textarea>
+      </div>
+      <div class="builder-grid">
+        <div class="field">
+          <label for="f-promo-label"><?= e(t('forms.promo.label')) ?></label>
+          <input id="f-promo-label" class="input" type="text" data-promo-label maxlength="200"
+                 value="<?= e($definition['promo_label'] ?? '') ?>"
+                 placeholder="<?= e(t('forms.promo.label_placeholder')) ?>">
+        </div>
+        <div class="field">
+          <label for="f-promo-code"><?= e(t('forms.promo.code')) ?></label>
+          <input id="f-promo-code" class="input input--code" type="text" data-promo-code maxlength="64"
+                 value="<?= e($definition['promo_code'] ?? '') ?>"
+                 placeholder="<?= e(t('forms.promo.code_placeholder')) ?>">
+          <p class="muted builder-template-hint"><?= e(t('forms.promo.code_hint')) ?></p>
+        </div>
+      </div>
     </div>
   </section>
 
 </div>
 
-<script type="application/json" id="builder-state-fields"><?= $fieldsJson ?></script>
-<script type="application/json" id="builder-state-footer"><?= $footerJson ?></script>
-<?php // Sortable lazy-loaded by form-builder.js via loadSortable() — see utils.js (AS-4). ?>
+<script type="application/json" id="builder-state-definition"><?= $island($definition + ['reserved' => \App\Service\FormDefinition::RESERVED_KEYS]) ?></script>
+<script type="application/json" id="builder-state-footer"><?= $island((object)$footer) ?></script>
+<?php // Sortable lazy-loaded by form-builder-fields.js via loadSortable() — see utils.js (AS-4). ?>
 <script type="module" src="<?= e(asset_url('/assets/js/form-builder.js')) ?>"></script>

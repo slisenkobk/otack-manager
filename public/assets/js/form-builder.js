@@ -1,209 +1,250 @@
+// Form builder on /forms/new and /forms/{id}: wires the page, keeps focus over
+// re-renders, saves. State lives in form-builder-state.js; cards are drawn by
+// form-builder-fields.js and form-builder-steps.js.
+
 import { api, UI } from './ui.js';
-import { logSilent, t, withButtonBusy, loadSortable } from './utils.js';
+import { logSilent, t, withButtonBusy } from './utils.js';
+import { FormState } from './form-builder-state.js';
+import { fieldCard, fillWhen, makeSortable, showError } from './form-builder-fields.js';
+import { stepCard } from './form-builder-steps.js';
 
-const FIELD_TYPES = [
-  { value: 'text',     label: 'Text (single line)' },
-  { value: 'textarea', label: 'Text (multi-line)' },
-  { value: 'email',    label: 'Email' },
-  { value: 'phone',    label: 'Phone' },
-  { value: 'number',   label: 'Number' },
-  { value: 'select',   label: 'Select (dropdown)' },
-  { value: 'radio',    label: 'Radio buttons' },
-  { value: 'checkbox', label: 'Checkboxes (multi)' },
-];
+const json = id => {
+  try { return JSON.parse(document.getElementById(id)?.textContent || 'null'); } catch { return null; }
+};
 
-// Encapsulates the form-builder UI on /forms/{id}. The page is a single root
-// `[data-form-builder]` with named sub-nodes (title input, fields list, etc.).
-// FormBuilder owns the in-memory `fields` array and re-renders the cards list
-// on every mutation (add, delete, reorder, type change).
 class FormBuilder {
   constructor(root) {
-    this.root         = root;
-    this.formId       = root.dataset.formId ? parseInt(root.dataset.formId, 10) : null;
-    this.titleEl      = root.querySelector('[data-form-title]');
-    this.localeHidden = root.querySelector('[data-form-locale]');
-    this.descHidden   = root.querySelector('#form-description-hidden');
-    this.fieldsList   = root.querySelector('[data-fields-list]');
-    this.fieldsHint   = root.querySelector('[data-fields-hint]');
-    this.footerHost   = root.querySelector('[data-footer]');
-    this.toolbar      = root.querySelector('[data-builder-toolbar]');
+    this.root    = root;
+    this.formId  = root.dataset.formId ? parseInt(root.dataset.formId, 10) : null;
+    this.q       = sel => root.querySelector(sel);
+    this.list    = this.q('[data-builder-list]');
+    this.footerHost = this.q('[data-footer]');
 
-    this.fields   = this.parseJsonNode('builder-state-fields') || [];
-    this.footer   = this.parseJsonNode('builder-state-footer') || {};
-    this.sortable = null;
+    this.state = new FormState(json('builder-state-definition') || {}, {
+      stepTitle: n => t('js.form_builder.step_num').replace(':n', n),
+      contactTitle: t('js.form_builder.contact_title'),
+      contact: {
+        name: t('js.form_builder.contact_name'),
+        email: t('js.form_builder.contact_email'),
+        phone: t('js.form_builder.contact_phone'),
+      },
+    });
+    this.footer     = json('builder-state-footer') || {};
+    this.notes      = new Set(); // fields whose condition was just reset
+    this.sortables  = [];
+    this.generation = 0;
+    this.saving     = false;
+    this.baseline   = null;      // taken at the first interaction, after Quill has settled
+    this.leaving    = false;
   }
 
   init() {
-    this.renderAll();
     this.applyFooterState();
-    this.wireStickyToolbar();
+    this.render();
+    this.wireGuard();
+    this.wireKind();
     this.wirePublicUrlRow();
     this.wireIntegration();
-
-    this.root.querySelector('[data-action=add-field]').addEventListener('click', () => {
-      this.fields.push({ key: '', type: 'text', label: '', required: false, options: [] });
-      this.renderAll(this.fields.length - 1);
-    });
-
-    this.root.querySelector('[data-action=save-form]').addEventListener('click', (e) => this.save(e));
+    this.wireStickyToolbar();
+    this.q('[data-action=add-field]').addEventListener('click', () => this.addField());
+    this.root.querySelectorAll('[data-action=add-step]').forEach(b => b.addEventListener('click', () => this.addStep()));
+    this.q('[data-action=save-form]').addEventListener('click', e => this.save(e.currentTarget));
   }
 
-  async save(e) {
-    const btn = e.currentTarget;
-    const projectVal = this.root.querySelector('[data-form-project]')?.value || '';
-    const autoCb    = this.root.querySelector('[data-auto-create-task]');
-    const tplInput  = this.root.querySelector('[data-task-title-template]');
-    const successEl = this.root.querySelector('[data-success-message]');
-    const payload = {
-      title: this.titleEl.value.trim(),
-      locale: this.localeHidden?.value || 'en',
-      description: (this.descHidden?.value || '').trim(),
-      fields: this.fields.map(this.cleanField),
+  // ─── drawing ──────────────────────────────────────────────────────────────
+
+  render() {
+    const active = this.list.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+    const scrollY = window.scrollY;
+    const { state } = this;
+    this.list.className = state.staged ? 'step-list' : 'fields-list';
+    this.list.replaceChildren(...(state.staged
+      ? state.steps.map((s, i) => stepCard(this, s, i + 1))
+      : state.fields.map((f, i) => fieldCard(this, f, i + 1))));
+    this.syncChrome();
+    makeSortable(this);
+    window.scrollTo(0, scrollY);
+    if (active) this.focus(active);
+  }
+
+  /** Static parts of the page that follow kind and the staged switch. */
+  syncChrome() {
+    const { kind, staged, fields } = this.state;
+    this.root.querySelectorAll('[data-kind]').forEach(b => {
+      const on = b.dataset.kind === kind;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    this.q('[data-staged]').checked = staged;
+    this.root.querySelectorAll('[data-show]').forEach(el => {
+      const want = el.dataset.show;
+      el.hidden = !(want === 'quiz' ? kind === 'quiz'
+        : want === 'form' ? kind === 'form'
+        : want === 'staged' ? staged
+        : want === 'page' ? !staged
+        : !staged && !fields.length); // 'empty'
+    });
+  }
+
+  focus(key) {
+    let el = [...this.list.querySelectorAll('[data-focus]')].find(n => n.dataset.focus === key);
+    // A move button that reached the edge is disabled: stay on the same card.
+    if (el?.disabled) el = [...el.parentElement.children].find(n => !n.disabled);
+    el?.focus({ preventScroll: true });
+  }
+
+  refreshWhens() {
+    this.list.querySelectorAll('[data-when]').forEach(slot => {
+      const f = this.state.field(Number(slot.dataset.when));
+      if (f) fillWhen(this, f, slot);
+    });
+  }
+
+  /** Drops conditions that became invalid and says which. */
+  prune() {
+    for (const f of this.state.prune()) {
+      this.notes.add(f.uid);
+      UI.toast(t('js.form_builder.when_reset').replace(':name', () => f.label.trim() || f.key), 'info');
+    }
+  }
+
+  /** Scrolls to a freshly added card and focuses its first input. */
+  reveal(node) {
+    if (!node) return;
+    node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    node.querySelector('input')?.focus({ preventScroll: true });
+    if (!node.classList.contains('field-card')) return;
+    node.classList.add('field-card--flash');
+    setTimeout(() => node.classList.remove('field-card--flash'), 1200);
+  }
+
+  addField(stepId) {
+    const f = this.state.addField(stepId);
+    this.render();
+    this.reveal(this.list.querySelector('[data-uid="' + f.uid + '"]'));
+  }
+
+  addStep() {
+    const step = this.state.addStep();
+    this.render();
+    this.reveal(this.list.querySelector('[data-step-card="' + step.id + '"]'));
+  }
+
+  wireKind() {
+    this.root.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
+      this.state.setKind(b.dataset.kind);
+      this.prune();
+      this.render();
+    }));
+    const toggle = this.q('[data-staged]');
+    toggle.addEventListener('change', async () => {
+      const on = toggle.checked;
+      if (!on && this.state.losesStepTexts() && !await UI.confirm(t('js.form_builder.steps_off_confirm'),
+        { danger: true, confirmLabel: t('js.form_builder.steps_off_button') })) {
+        toggle.checked = true;
+        return;
+      }
+      this.state.setStaged(on);
+      this.prune();
+      this.render();
+    });
+  }
+
+  // ─── saving ───────────────────────────────────────────────────────────────
+
+  collect() {
+    const value = sel => (this.q(sel)?.value || '').trim();
+    const projectId = value('[data-form-project]');
+    return {
+      title: value('[data-form-title]'),
+      locale: value('[data-form-locale]') || 'en',
+      description: value('#form-description-hidden'),
+      ...this.state.payload(),
       footer: this.collectFooter(),
-      project_id: projectVal ? parseInt(projectVal, 10) : null,
-      auto_create_task: !!(autoCb && autoCb.checked && projectVal),
-      task_title_template: (tplInput?.value || '').trim(),
-      success_message: (successEl?.value || '').trim(),
+      project_id: projectId ? parseInt(projectId, 10) : null,
+      auto_create_task: !!(this.q('[data-auto-create-task]')?.checked && projectId),
+      task_title_template: value('[data-task-title-template]'),
+      success_message: value('[data-success-message]'),
+      promo_code: value('[data-promo-code]'),
+      promo_label: value('[data-promo-label]'),
     };
-    if (!payload.title) { UI.toast(t('js.toast.title_required'), 'error'); return; }
+  }
+
+  /** Marks everything the server would drop; returns true if there was anything. */
+  reportProblems() {
+    this.root.querySelectorAll('.field__error').forEach(n => n.remove());
+    this.root.querySelectorAll('.input--invalid').forEach(n => n.classList.remove('input--invalid'));
+    const found = [];
+    const title = this.q('[data-form-title]');
+    if (!title.value.trim()) found.push([title, t('js.toast.title_required')]);
+    const card = uid => this.list.querySelector('[data-uid="' + uid + '"]');
+    const step = id => this.list.querySelector('[data-step-card="' + id + '"]');
+    for (const { what, id } of this.state.problems()) {
+      if (what === 'label') found.push([card(id).querySelector('[data-focus$=":label"]'), t('js.form_builder.error_label')]);
+      if (what === 'options') found.push([card(id).querySelector('[data-focus$=":options"]'), t('js.form_builder.error_options')]);
+      if (what === 'stepTitle') found.push([step(id).querySelector('.step-card__title'), t('js.form_builder.error_step_title')]);
+      if (what === 'stepEmpty') found.push([step(id).querySelector('.step-card__add'), t('js.form_builder.error_step_empty')]);
+    }
+    if (!found.length) return false;
+    found.forEach(([el, message]) => showError(el, message));
+    found[0][0].focus();
+    found[0][0].scrollIntoView({ block: 'center' });
+    return true;
+  }
+
+  async save(btn) {
+    if (this.saving) return;
+    this.prune();
+    this.refreshWhens();
+    if (this.reportProblems()) return;
+    const payload = this.collect();
     if (!payload.fields.length) { UI.toast(t('js.toast.add_one_field'), 'error'); return; }
-    await withButtonBusy(btn, async () => {
-      try {
-        const url = this.formId ? '/forms/' + this.formId : '/forms';
-        const res = await api(url, { method: 'POST', body: JSON.stringify(payload) });
+    const sent = JSON.stringify(payload);
+    this.saving = true;
+    try {
+      await withButtonBusy(btn, async () => {
+        const res = await api(this.formId ? '/forms/' + this.formId : '/forms', { method: 'POST', body: sent });
         UI.toast(t('js.toast.form_saved'), 'success');
-        if (!this.formId && res?.id) location.href = '/forms/' + res.id;
-      } catch (e) { logSilent(e, 'form-builder.save'); }
+        if (!this.formId && res?.id) {
+          this.leaving = true;
+          location.href = '/forms/' + res.id;
+          return;
+        }
+        this.accept(res, sent);
+      });
+    } catch (e) {
+      logSilent(e, 'form-builder.save');
+    } finally {
+      this.saving = false;
+      if (document.activeElement === document.body) btn.focus({ preventScroll: true });
+    }
+  }
+
+  /** Takes the normalised definition back, unless the user kept typing meanwhile. */
+  accept(res, sent) {
+    if (JSON.stringify(this.collect()) !== sent) { this.baseline = sent; return; }
+    const before = JSON.stringify(this.state.payload());
+    this.state.load({ ...res, reserved: this.state.reserved });
+    this.q('[data-promo-code]').value = res.promo_code || '';
+    this.q('[data-promo-label]').value = res.promo_label || '';
+    const hadNotes = this.notes.size > 0;
+    this.notes.clear();
+    if (JSON.stringify(this.state.payload()) !== before) this.render();
+    else if (hadNotes) this.refreshWhens();
+    this.baseline = JSON.stringify(this.collect());
+  }
+
+  wireGuard() {
+    const take = () => { this.baseline ??= JSON.stringify(this.collect()); };
+    for (const type of ['pointerdown', 'keydown', 'focusin']) this.root.addEventListener(type, take, true);
+    window.addEventListener('beforeunload', e => {
+      if (this.leaving || this.baseline === null || JSON.stringify(this.collect()) === this.baseline) return;
+      e.preventDefault();
+      e.returnValue = '';
     });
   }
 
-  renderAll(scrollToIdx = -1) {
-    // When no explicit scroll target is requested (type change, delete,
-    // drag-drop reorder), preserve the user's scroll position — wiping
-    // fieldsList via replaceChildren() momentarily collapses page height
-    // and the browser clamps scrollY to the new max (often 0).
-    const preserveScroll = scrollToIdx < 0;
-    const savedScrollY = preserveScroll ? window.scrollY : 0;
-
-    this.fieldsList.replaceChildren();
-    this.fields.forEach((f, idx) => this.fieldsList.appendChild(this.buildFieldCard(f, idx)));
-    if (this.fieldsHint) this.fieldsHint.hidden = this.fields.length > 0;
-    // (Re)attach Sortable on every render so new cards become draggable.
-    // Sortable is lazy-loaded — kick the fetch but don't await it inside
-    // renderAll (synchronous DOM-paint stays prompt). When the library lands,
-    // the .then attaches drag handlers; until then, single-field forms
-    // render fine without drag (matches old behaviour).
-    if (this.sortable) { this.sortable.destroy(); this.sortable = null; }
-    if (this.fields.length > 1) {
-      loadSortable().then(Sortable => {
-        if (this.sortable) return; // a re-render beat us — its own load will win
-        this.sortable = Sortable.create(this.fieldsList, {
-          handle: '[data-drag-handle]',
-          animation: 150,
-          ghostClass: 'field-card--ghost',
-          chosenClass: 'field-card--dragging',
-          onEnd: (e) => {
-            if (e.oldIndex === e.newIndex) return;
-            const moved = this.fields.splice(e.oldIndex, 1)[0];
-            this.fields.splice(e.newIndex, 0, moved);
-            this.renderAll();
-          },
-        });
-      }).catch(e => logSilent(e, 'form-builder.loadSortable'));
-    }
-    if (preserveScroll) {
-      window.scrollTo(0, savedScrollY);
-    } else if (this.fieldsList.children[scrollToIdx]) {
-      const node = this.fieldsList.children[scrollToIdx];
-      requestAnimationFrame(() => {
-        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        node.classList.add('field-card--flash');
-        setTimeout(() => node.classList.remove('field-card--flash'), 1200);
-        const labelInput = node.querySelector('[data-field-label]');
-        if (labelInput) labelInput.focus();
-      });
-    }
-  }
-
-  buildFieldCard(f, idx) {
-    const card = document.createElement('div');
-    card.className = 'field-card';
-    card.dataset.fieldIndex = idx;
-
-    // Header: drag handle + index + delete
-    const head = document.createElement('div');
-    head.className = 'field-card__head';
-    const left = document.createElement('div');
-    left.style.cssText = 'display:flex;align-items:center;gap:8px;';
-    const drag = document.createElement('span');
-    drag.className = 'field-card__drag';
-    drag.setAttribute('data-drag-handle', '');
-    drag.title = 'Drag to reorder';
-    const dragIcon = document.createElement('i'); dragIcon.className = 'fa-solid fa-grip-vertical';
-    drag.appendChild(dragIcon);
-    left.appendChild(drag);
-    const tag = document.createElement('span');
-    tag.className = 'field-card__tag';
-    tag.textContent = '#' + (idx + 1);
-    left.appendChild(tag);
-    head.appendChild(left);
-
-    const ctrl = document.createElement('div');
-    ctrl.className = 'field-card__ctrl';
-    ctrl.appendChild(this.iconBtn('fa-trash', 'Delete', async () => {
-      const label = (f.label || '').trim();
-      const msg = label
-        ? 'Delete field "' + label + '"?'
-        : 'Delete this empty field?';
-      if (!await UI.confirm(msg, { danger: true, confirmLabel: 'Delete' })) return;
-      this.fields.splice(idx, 1);
-      this.renderAll();
-    }, true));
-    head.appendChild(ctrl);
-    card.appendChild(head);
-
-    // Body: 4-column grid
-    const body = document.createElement('div');
-    body.className = 'field-card__body';
-
-    body.appendChild(this.buildInput('Label', f.label, v => { f.label = v; }, 'data-field-label'));
-    body.appendChild(this.buildInput('Key (auto if empty)', f.key, v => { f.key = v; }));
-
-    // Type select
-    const typeWrap = document.createElement('div');
-    typeWrap.className = 'field-card__cell';
-    const tLabel = document.createElement('label'); tLabel.textContent = 'Type';
-    const tSel   = document.createElement('select'); tSel.className = 'input';
-    for (const ft of FIELD_TYPES) { const o = document.createElement('option'); o.value = ft.value; o.textContent = ft.label; tSel.appendChild(o); }
-    tSel.value = f.type || 'text';
-    tSel.addEventListener('change', () => { f.type = tSel.value; this.renderAll(); });
-    typeWrap.appendChild(tLabel); typeWrap.appendChild(tSel);
-    body.appendChild(typeWrap);
-
-    // Required toggle
-    const reqWrap = document.createElement('label');
-    reqWrap.className = 'field-card__required';
-    const reqCb = document.createElement('input'); reqCb.type = 'checkbox'; reqCb.checked = !!f.required;
-    reqCb.addEventListener('change', () => { f.required = reqCb.checked; });
-    reqWrap.appendChild(reqCb); reqWrap.appendChild(document.createTextNode('Required'));
-    body.appendChild(reqWrap);
-
-    card.appendChild(body);
-
-    if (['select', 'radio', 'checkbox'].includes(f.type)) {
-      const opts = document.createElement('div');
-      opts.className = 'field-card__options';
-      const oLabel = document.createElement('label'); oLabel.textContent = 'Options (one per line)';
-      const ta = document.createElement('textarea'); ta.className = 'textarea'; ta.rows = 3;
-      ta.value = (f.options || []).join('\n');
-      ta.addEventListener('input', () => {
-        f.options = ta.value.split('\n').map(s => s.trim()).filter(Boolean);
-      });
-      opts.appendChild(oLabel); opts.appendChild(ta);
-      card.appendChild(opts);
-    }
-    return card;
-  }
+  // ─── the rest of the page ─────────────────────────────────────────────────
 
   applyFooterState() {
     this.footerHost.querySelectorAll('[data-footer-show]').forEach(cb => {
@@ -223,44 +264,6 @@ class FormBuilder {
     return out;
   }
 
-  buildInput(labelText, value, onInput, dataAttr) {
-    const wrap = document.createElement('div');
-    wrap.className = 'field-card__cell';
-    const lab = document.createElement('label'); lab.textContent = labelText;
-    const inp = document.createElement('input'); inp.className = 'input'; inp.type = 'text'; inp.value = value || '';
-    if (dataAttr) inp.setAttribute(dataAttr, '');
-    inp.addEventListener('input', () => onInput(inp.value));
-    wrap.appendChild(lab); wrap.appendChild(inp);
-    return wrap;
-  }
-
-  iconBtn(iconCls, title, onClick, danger = false) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = danger ? 'field-card__btn field-card__btn--danger' : 'field-card__btn';
-    b.title = title;
-    const i = document.createElement('i'); i.className = 'fa-solid ' + iconCls;
-    b.appendChild(i);
-    b.addEventListener('click', onClick);
-    return b;
-  }
-
-  cleanField(f) {
-    return {
-      key:      (f.key || '').trim() || (f.label || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, ''),
-      type:     f.type || 'text',
-      label:    (f.label || '').trim(),
-      required: !!f.required,
-      options:  Array.isArray(f.options) ? f.options.filter(o => (o || '').trim() !== '') : [],
-    };
-  }
-
-  parseJsonNode(id) {
-    const el = document.getElementById(id);
-    if (!el) return null;
-    try { return JSON.parse(el.textContent); } catch { return null; }
-  }
-
   wirePublicUrlRow() {
     const row = document.querySelector('[data-public-url-row]');
     if (!row) return;
@@ -276,7 +279,7 @@ class FormBuilder {
     });
 
     if (rotBtn) rotBtn.addEventListener('click', async () => {
-      if (!await UI.confirm(t('js.confirm.rotate_public_link'), { danger: true, confirmLabel: 'Rotate link' })) return;
+      if (!await UI.confirm(t('js.confirm.rotate_public_link'), { danger: true, confirmLabel: t('js.form_builder.rotate_confirm') })) return;
       await withButtonBusy(rotBtn, async () => {
         try {
           const res = await api('/forms/' + id + '/rotate-hash', { method: 'POST' });
@@ -294,7 +297,7 @@ class FormBuilder {
   }
 
   wireIntegration() {
-    const section = this.root.querySelector('[data-integration]');
+    const section = this.q('[data-integration]');
     if (!section) return;
     const projectHidden = section.querySelector('[data-form-project]');
     const autoRow      = section.querySelector('[data-auto-task-row]');
@@ -316,17 +319,16 @@ class FormBuilder {
   }
 
   wireStickyToolbar() {
-    if (!this.toolbar) return;
+    const toolbar = this.q('[data-builder-toolbar]');
+    if (!toolbar) return;
     // Toolbar is position:sticky; toggle .is-stuck once its top hits the viewport edge.
     // IntersectionObserver with a sentinel above the toolbar gives reliable detection.
     const sentinel = document.createElement('div');
-    sentinel.style.cssText = 'position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;';
-    this.toolbar.style.position = this.toolbar.style.position || 'sticky';
-    this.toolbar.parentElement.insertBefore(sentinel, this.toolbar);
-    const obs = new IntersectionObserver(([entry]) => {
-      this.toolbar.classList.toggle('is-stuck', !entry.isIntersecting);
-    }, { threshold: 1 });
-    obs.observe(sentinel);
+    sentinel.className = 'builder-sentinel';
+    toolbar.parentElement.insertBefore(sentinel, toolbar);
+    new IntersectionObserver(([entry]) => {
+      toolbar.classList.toggle('is-stuck', !entry.isIntersecting);
+    }, { threshold: 1 }).observe(sentinel);
   }
 }
 

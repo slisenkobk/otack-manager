@@ -42,10 +42,10 @@ final class FormController extends BaseController
             'user' => $this->user, 'activeNav' => 'forms', 'csrfToken' => $csrf,
         ]);
         $topbar = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Forms',
+            'user' => $this->user, 'crumb' => t('nav.forms'),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => 'Forms',
+            'title'     => t('nav.forms'),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
@@ -69,10 +69,10 @@ final class FormController extends BaseController
             'user' => $this->user, 'activeNav' => 'forms', 'csrfToken' => $csrf,
         ]);
         $topbar = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => $form ? ('Edit form: ' . $form['title']) : 'New form',
+            'user' => $this->user, 'crumb' => $form ? t('forms.crumb_edit', ['title' => $form['title']]) : t('forms.new_form'),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => $form ? 'Edit form' : 'New form',
+            'title'     => $form ? t('forms.edit_title') : t('forms.new_form'),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
@@ -81,7 +81,8 @@ final class FormController extends BaseController
                 'csrfToken'  => $csrf,
                 'fieldTypes' => FormDefinition::FIELD_TYPES,
                 'projects'   => $projects,
-                'definition' => FormDefinition::decode($form ?? []),
+                // /forms/new?kind=quiz opens the builder on a quiz.
+                'definition' => FormDefinition::decode($form ?? ['kind' => $req->query['kind'] ?? null]),
             ]),
         ]));
     }

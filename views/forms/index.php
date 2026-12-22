@@ -5,6 +5,7 @@
     <button type="submit" class="search-field__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
   </form>
   <a href="/forms/new" class="btn btn--secondary no-underline">+ <?= e(t('forms.new_form')) ?></a>
+  <a href="/forms/new?kind=quiz" class="btn btn--secondary no-underline">+ <?= e(t('forms.kind.quiz')) ?></a>
 </div>
 
 <?php if (!$forms): ?>
@@ -17,14 +18,16 @@
     <?php foreach ($forms as $f):
       $publicUrl = \abs_url('/f/' . $f['hash']);
       $descPreview = trim(strip_tags((string)$f['description']));
+      $isQuiz = ($f['kind'] ?? '') === 'quiz';
     ?>
       <div class="card card--clickable" data-href="/forms/<?= (int)$f['id'] ?>" data-form-id="<?= (int)$f['id'] ?>">
         <span class="corner-tag">F-<?= (int)$f['id'] ?></span>
         <span class="corner-meta"><?= fmt_date($f['created_at']) ?></span>
         <div class="card-head">
-          <div class="ini bg-accent"><i class="fa-solid fa-clipboard-list text-paper fz-16"></i></div>
+          <div class="ini bg-accent"><i class="fa-solid <?= $isQuiz ? 'fa-list-check' : 'fa-clipboard-list' ?> text-paper fz-16"></i></div>
           <div class="flex-1-min">
             <h3 class="name"><?= e($f['title']) ?></h3>
+            <?php if ($isQuiz): ?><span class="badge--muted"><?= e(t('forms.kind.quiz')) ?></span><?php endif; ?>
           </div>
         </div>
         <?php if ($descPreview !== ''): ?>

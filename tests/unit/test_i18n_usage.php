@@ -75,13 +75,6 @@ it('no unused i18n keys (modulo documented dynamic prefixes)', function () {
         // integrations, done}. The welcome step doesn't have a label here
         // (the step list is hidden on /install itself).
         'install.step.',
-        // TEMPORARY — remove together with K4 (quiz release 1.11.0). The keys
-        // were added with the server part; the form builder (K4) that uses them
-        // comes next.
-        'forms.kind.',
-        'forms.steps.',
-        'forms.promo.',
-        'js.form_builder.',
     ];
 
     // Static exemptions — keep tiny; each entry needs documentation above.
