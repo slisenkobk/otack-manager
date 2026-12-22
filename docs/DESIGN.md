@@ -311,10 +311,8 @@ No vertical bounce or scroll chaining anywhere.
 }
 .btn:disabled { opacity: 0.5; pointer-events: none; }
 
-/* Sizes */
-.btn--sm { min-height: 30px; padding: var(--space-3) var(--space-6); font-size: var(--fz-small); }
-.btn--lg { min-height: 44px; padding: var(--space-6) var(--space-10); font-size: var(--fz-body); }
-.btn--icon-only { padding: 0; width: 36px; }
+/* Sizes: height, radius, font size and side padding of every control live only in
+   public/assets/css/controls.css (--control-h, --control-h-sm in tokens.css) */
 
 /* Variants */
 .btn--primary {  /* the editorial "submit" */

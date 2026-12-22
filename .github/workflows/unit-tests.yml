@@ -11,9 +11,10 @@ on:
   pull_request:
     branches: [main]
 
-# A newer push to a work branch replaces its running check; main always finishes.
+# A newer push to a work branch replaces its running check; on main every push has
+# its own group, because GitHub also drops runs that wait in a shared one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

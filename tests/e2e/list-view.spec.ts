@@ -20,6 +20,8 @@ async function login(page: Page) {
 }
 
 async function createForm(page: Page, title: string, kind: 'form' | 'quiz') {
+  // The URL changes before the new page is parsed.
+  await page.locator('meta[name=csrf-token]').waitFor({ state: 'attached' });
   const status = await page.evaluate(async ([t, k]) => {
     const csrf = document.querySelector<HTMLMetaElement>('meta[name=csrf-token]')!.content;
     const r = await fetch('/forms', {
@@ -61,6 +63,7 @@ test('forms: type tabs filter, the view is remembered, a row opens and deletes',
   await quiz.locator('[data-action=delete-form]').click();
   await page.locator('.modal-actions button').last().click();
   await expect(rows).toHaveCount(1);
+  await expect(page.locator('.project-tab__count')).toHaveText(['1', '1', '0']);
   await rows.first().locator('.ll-col-date').click();
   await expect(page).toHaveURL(/\/forms\/\d+$/);
 });

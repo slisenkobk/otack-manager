@@ -24,6 +24,7 @@ document.querySelectorAll('.card[data-form-id], tr[data-form-id]').forEach(card 
     try {
       await api('/forms/' + id + '/delete', { method: 'POST' });
       card.remove();
+      document.querySelectorAll('[data-count=""], [data-count="' + card.dataset.kind + '"]').forEach(n => { n.textContent = String(n.textContent - 1); });
       UI.toast(t('js.toast.form_deleted'), 'success');
     } catch (e) { logSilent(e, 'forms.delete'); }
   });

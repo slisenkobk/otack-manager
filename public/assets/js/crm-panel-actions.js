@@ -82,7 +82,8 @@ async function saveField(host, input) {
   const r = await call('/crm/api/projects/' + id + '/field', { field, value: input.value });
   input.removeAttribute('aria-busy');
   if (!r.ok) {
-    if (r.status === 422 && r.data) setError(wrap, r.data.error);
+    // A click beside the panel saves and closes at once: then only a toast can tell.
+    if (r.status === 422 && r.data && wrap.isConnected) setError(wrap, r.data.error);
     else fail(r);
     return; // the typed value stays
   }

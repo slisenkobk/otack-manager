@@ -10,7 +10,7 @@ $tabs = ['' => t('forms.kind.all'), 'form' => t('forms.kind.forms'), 'quiz' => t
   <nav class="project-tabs project-tabs--inline project-tabs--scroll" aria-label="<?= e(t('forms.kind.label')) ?>">
     <?php foreach ($tabs as $code => $label): ?>
       <a class="project-tab<?= $kind === $code ? ' is-active' : '' ?>" href="<?= e(ListMode::url('/forms', ['kind' => $code, 'q' => $query])) ?>"<?= $kind === $code ? ' aria-current="page"' : '' ?>>
-        <?= e($label) ?> <span class="project-tab__count"><?= (int)($counts[$code] ?? 0) ?></span>
+        <?= e($label) ?> <span class="project-tab__count" data-count="<?= e($code) ?>"><?= (int)($counts[$code] ?? 0) ?></span>
       </a>
     <?php endforeach; ?>
   </nav>
@@ -42,7 +42,7 @@ $tabs = ['' => t('forms.kind.all'), 'form' => t('forms.kind.forms'), 'quiz' => t
       $url = \abs_url('/f/' . $f['hash']);
       $isQuiz = ($f['kind'] ?? '') === 'quiz';
       return [
-          'data' => ['form-id' => (int)$f['id']], 'href' => '/forms/' . (int)$f['id'], 'code' => 'F-' . (int)$f['id'],
+          'data' => ['form-id' => (int)$f['id'], 'kind' => $isQuiz ? 'quiz' : 'form'], 'href' => '/forms/' . (int)$f['id'], 'code' => 'F-' . (int)$f['id'],
           'icon' => $isQuiz ? 'fa-list-check' : 'fa-clipboard-list', 'title' => (string)$f['title'],
           'sub' => ProjectListView::excerpt($f['description'] ?? null, 160),
           'cells' => [e(t($isQuiz ? 'forms.kind.quiz' : 'forms.kind.form'))],
@@ -63,7 +63,7 @@ else: ?>
       $descPreview = trim(strip_tags((string)$f['description']));
       $isQuiz = ($f['kind'] ?? '') === 'quiz';
     ?>
-      <div class="card card--clickable" data-href="/forms/<?= (int)$f['id'] ?>" data-form-id="<?= (int)$f['id'] ?>">
+      <div class="card card--clickable" data-href="/forms/<?= (int)$f['id'] ?>" data-form-id="<?= (int)$f['id'] ?>" data-kind="<?= $isQuiz ? 'quiz' : 'form' ?>">
         <span class="corner-tag">F-<?= (int)$f['id'] ?></span>
         <span class="corner-meta"><?= fmt_date($f['created_at']) ?></span>
         <div class="card-head">

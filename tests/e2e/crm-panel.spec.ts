@@ -120,6 +120,12 @@ test('blur-save shows "Saved"; invalid value shows the inline error and keeps th
   await input.blur();
   await expect(field.locator('[data-panel-error]')).toBeVisible();
   await expect(input).toHaveValue('not a url');
+
+  // Clicking beside the panel closes it before the answer comes: the error must still be seen.
+  await input.fill('still not a url');
+  await page.mouse.click(300, 30);
+  await expect(page.locator('.crm-panel-host')).toBeHidden();
+  await expect(page.locator('.toast')).toBeVisible();
 });
 
 test('stage select moves the card on the board', async ({ page }) => {
