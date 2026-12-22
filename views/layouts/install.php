@@ -39,6 +39,7 @@ $themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/modal-toast.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/dialogs.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-look.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/controls.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/install.css')) ?>">
 <?= app_brand_style_tag() ?>
 <meta name="csrf-token" content="<?= e($csrfToken ?? '') ?>">

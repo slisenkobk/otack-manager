@@ -21,7 +21,7 @@
   flex-direction: column;
   gap: var(--space-6);
   position: sticky;
-  top: var(--space-6);
+  top: 0;
   padding-right: var(--space-3);
 }
 /* Bare rail panels — Wiki-style sidebar lives on the page background
@@ -59,20 +59,7 @@
   align-self: flex-start;
   margin-top: var(--space-2);
 }
-.knowledge-rail__search { position: relative; margin: 0; width: 100%; }
-.knowledge-rail__search-icon {
-  position: absolute;
-  left: var(--space-4);
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-  font-size: 13px;
-  pointer-events: none;
-}
-.knowledge-rail__search-input {
-  width: 100%;
-  padding-left: calc(var(--space-4) + 18px + var(--space-3));
-}
+.knowledge-rail .search-field { min-width: 0; }
 .knowledge-rail__list {
   list-style: none;
   margin: 0;

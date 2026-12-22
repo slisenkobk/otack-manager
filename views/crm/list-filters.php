@@ -7,8 +7,7 @@ $sel = fn($a, $b) => (string)$a === (string)$b ? ' selected' : '';
   <?php foreach ($extra as $k => $v): ?><input type="hidden" name="<?= e((string)$k) ?>" value="<?= e((string)$v) ?>"><?php endforeach; ?>
   <?php if ($f['sort'] !== ''): ?><input type="hidden" name="sort" value="<?= e($f['sort']) ?>"><input type="hidden" name="dir" value="<?= e($f['dir']) ?>"><?php endif; ?>
   <div class="crm-lf__top">
-    <label class="crm-lf__search"><span class="sr-only"><?= e(t('crm.list.search')) ?></span>
-      <input class="input" type="search" name="q" value="<?= e($f['q']) ?>" maxlength="100" placeholder="<?= e(t('crm.list.search_ph')) ?>" autocomplete="off"></label>
+    <?php $search = ['placeholder' => t('crm.list.search_ph'), 'query' => $f['q'], 'class' => 'crm-lf__search', 'attrs' => 'type="search" maxlength="100" autocomplete="off"']; require APP_ROOT . '/views/partials/search-field.php'; ?>
     <button type="button" class="btn btn--secondary crm-lf__toggle" data-lf-toggle aria-expanded="false" aria-controls="crm-lf-panel">
       <i class="fa-solid fa-sliders" aria-hidden="true"></i> <?= e(t('crm.list.filters')) ?><?= $active > 0 ? ' <span class="crm-lf__n">' . (int)$active . '</span>' : '' ?>
     </button>

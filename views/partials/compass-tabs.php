@@ -19,7 +19,7 @@ $tabs = [
       </a>
     <?php endforeach; ?>
   </div>
-  <a href="/admin/settings" class="btn btn--secondary btn--sm page-head__btn">
+  <a href="/admin/settings" class="btn btn--secondary page-head__btn">
     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
     <?= e(t('compass.back_to_settings')) ?>
   </a>

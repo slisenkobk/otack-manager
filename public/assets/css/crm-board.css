@@ -4,10 +4,9 @@
 .crm-board-page { display: grid; gap: var(--space-6); min-width: 0; }
 .crm-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-6); }
 .crm-bar__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.crm-bar__actions .btn { min-height: 44px; }
 .crm-switcher { display: none; flex-direction: column; gap: var(--space-2); min-width: 0; flex: 1 1 100%; }
 .crm-switcher__label { font-size: var(--fz-small); color: var(--text-muted); }
-.crm-switcher__select { min-height: 44px; width: 100%; }
+.crm-switcher__select { width: 100%; }
 
 /* ─── Board ─── */
 .crm-board {
@@ -86,8 +85,7 @@
 .crm-col__empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); text-align: center; }
 .crm-col__empty[hidden] { display: none; }
 .crm-col__empty-text { margin: 0; font-size: var(--fz-small); color: var(--text-muted); }
-.crm-col__add { min-height: 44px; }
-.crm-col__more { margin: 0 var(--space-4) var(--space-4); min-height: 44px; justify-content: center; }
+.crm-col__more { margin: 0 var(--space-4) var(--space-4); justify-content: center; }
 .crm-col__more[hidden] { display: none; }
 
 /* ─── Card ─── */
@@ -225,7 +223,7 @@
 .crm-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); min-width: min(100%, 460px); }
 .crm-form__field { display: grid; gap: var(--space-2); min-width: 0; align-content: start; font-size: var(--fz-small); color: var(--text-2); }
 .crm-form__field--wide { grid-column: 1 / -1; }
-.crm-form .input { min-height: 44px; width: 100%; }
+.crm-form .input { width: 100%; }
 .crm-form__inline { display: flex; gap: var(--space-4); margin-top: var(--space-3); }
 .crm-form__inline[hidden] { display: none; }
 .crm-form__inline .input { flex: 1 1 auto; min-width: 0; }

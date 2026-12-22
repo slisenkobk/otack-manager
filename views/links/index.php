@@ -3,7 +3,7 @@
 use App\View\ListMode;
 ?>
 <div class="pl-bar ll-bar">
-  <?php $action = '/links'; $placeholder = t('links.search_placeholder'); $keep = []; require APP_ROOT . '/views/partials/list-search.php'; ?>
+  <?php $search = ['action' => '/links', 'placeholder' => t('links.search_placeholder'), 'query' => $query ?? '', 'class' => 'pl-search']; require APP_ROOT . '/views/partials/search-field.php'; ?>
   <div class="pl-bar__end">
     <?php $viewUrl = fn(string $v): string => ListMode::url('/links', ['q' => $query, 'view' => $v]); require APP_ROOT . '/views/partials/view-switch.php'; ?>
     <button type="button" class="btn btn--secondary" data-action="new-link">+ <?= e(t('links.new_link')) ?></button>

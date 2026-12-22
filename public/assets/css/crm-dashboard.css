@@ -25,7 +25,7 @@
 .crm-dash__text { color: var(--text); overflow-wrap: anywhere; }
 .crm-dash__meta { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--fz-small); }
 .crm-dash__client { color: var(--text-muted); }
-.crm-dash__done { flex: 0 0 auto; min-height: 44px; min-width: 44px; }
+.crm-dash__done { flex: 0 0 auto; min-width: var(--control-h); }
 .crm-dash__later { margin: var(--space-4) 0 0; font-size: var(--fz-small); color: var(--text-muted); }
 .crm-dash__row > .crm-urgency__when { flex: 0 0 auto; min-width: 7.5rem; }
 @media (max-width: 600px) {

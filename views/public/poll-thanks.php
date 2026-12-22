@@ -26,6 +26,7 @@ $customMessage = isset($poll['success_message']) ? trim((string)$poll['success_m
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/polish.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/controls.css')) ?>">
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
 <style nonce="<?= e(csp_nonce()) ?>">
   body { background:

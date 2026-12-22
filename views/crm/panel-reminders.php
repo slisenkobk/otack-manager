@@ -49,7 +49,7 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
       <select class="input" name="user_id">
         <?php foreach ($assignees as $a): ?><option value="<?= (int)$a['id'] ?>"<?= (int)$a['id'] === (int)$meId ? ' selected' : '' ?>><?= e($a['name']) ?></option><?php endforeach; ?>
       </select></label>
-    <button type="submit" class="btn btn--secondary btn--sm"><?= e(t('crm.panel.reminders.add')) ?></button>
+    <button type="submit" class="btn btn--secondary"><?= e(t('crm.panel.reminders.add')) ?></button>
     <span class="crm-panel__error" data-panel-error hidden></span>
   </form>
 </div>

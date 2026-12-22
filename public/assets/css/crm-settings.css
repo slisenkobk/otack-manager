@@ -2,11 +2,6 @@
 
 @media (max-width: 768px) {
   /* "Open Compass": touch-sized button. */
-  .page-head .page-head__btn--labelled {
-    font-size: var(--fz-small) !important;
-    padding: var(--space-4) var(--space-6) !important;
-    min-height: 44px;
-  }
   .page-head .page-head__btn--labelled i { margin: 0 !important; }
 }
 
@@ -46,9 +41,9 @@
   touch-action: none;
 }
 .crm-row__handle:hover { color: var(--text); background: var(--paper-2); }
-.crm-row__swatch { grid-area: swatch; width: 44px; height: 44px; align-self: center; aspect-ratio: auto; }
-.crm-row__name { grid-area: name; min-width: 0; min-height: 44px; }
-.crm-row__phase { grid-area: phase; min-width: 0; min-height: 44px; }
+.crm-row__swatch { grid-area: swatch; width: var(--control-h); height: var(--control-h); align-self: center; aspect-ratio: auto; }
+.crm-row__name { grid-area: name; min-width: 0; }
+.crm-row__phase { grid-area: phase; min-width: 0; }
 .crm-row__count {
   grid-area: count;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
@@ -59,7 +54,7 @@
 /* Twelve rows of solid red buttons drown the list: quiet icon button,
    danger fill only on hover/focus. */
 .crm-row .crm-row__delete {
-  width: 44px; min-width: 44px;
+  width: var(--control-h); min-width: var(--control-h);
   background: transparent;
   border-color: transparent;
   color: var(--text-muted);
@@ -71,18 +66,17 @@
   border-color: var(--danger);
   color: var(--danger);
 }
-.crm-row__btn { min-width: 44px; min-height: 44px; padding: 0; }
+.crm-row__btn { min-width: var(--control-h); }
 .crm-row__btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
-.crm-row__phase, .crm-add__phase { padding-right: var(--space-8); }
 
 .crm-settings__empty { display: flex; flex-direction: column; align-items: center; margin: 0 0 var(--space-6); }
 
 .crm-settings__empty[hidden] { display: none; }
 
 .crm-add { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-.crm-add__name { flex: 1 1 100%; min-width: 0; min-height: 44px; }
-.crm-add__phase { flex: 1 1 140px; min-width: 0; min-height: 44px; }
-.crm-add__btn { min-height: 44px; flex: 0 0 auto; }
+.crm-add__name { flex: 1 1 100%; min-width: 0; }
+.crm-add__phase { flex: 1 1 140px; min-width: 0; }
+.crm-add__btn { flex: 0 0 auto; }
 
 .crm-move__label { display: grid; gap: var(--space-2); margin-top: var(--space-6); font-size: var(--fz-small); color: var(--text-muted); }
 

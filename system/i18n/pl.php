@@ -1465,7 +1465,6 @@ return [
     'crm.list.col_owner' => 'Odpowiedzialny',
     'crm.list.col_created' => 'Utworzono',
     'crm.list.sort_by' => 'Sortuj według: :col',
-    'crm.list.search' => 'Szukaj projektów i klientów',
     'crm.list.search_ph' => 'Projekt lub klient',
     'crm.list.filters' => 'Filtry',
     'crm.list.filter_owner' => 'Odpowiedzialny',

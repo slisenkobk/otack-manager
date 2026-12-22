@@ -3,12 +3,7 @@
 $kindLabels = ['company' => t('crm_clients.kind.company'), 'person' => t('crm_clients.kind.person')];
 ?>
 <div class="page-actions head-with-actions" data-crm-clients>
-  <form method="get" action="/crm/clients" class="search-field search-field--with-submit m-0">
-    <i class="fa-solid fa-magnifying-glass muted fz-12" aria-hidden="true"></i>
-    <input class="input input--inline" name="q" value="<?= e($query) ?>" maxlength="120"
-           placeholder="<?= e(t('crm_clients.search_placeholder')) ?>" aria-label="<?= e(t('crm_clients.search_placeholder')) ?>">
-    <button type="submit" class="search-field__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-  </form>
+  <?php $search = ['action' => '/crm/clients', 'placeholder' => t('crm_clients.search_placeholder'), 'query' => $query, 'class' => 'm-0', 'attrs' => 'maxlength="120"']; require APP_ROOT . '/views/partials/search-field.php'; ?>
   <button type="button" class="btn btn--secondary" data-action="new-client">
     <i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm_clients.add')) ?>
   </button>

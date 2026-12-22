@@ -33,6 +33,8 @@
   margin-bottom: var(--space-6);
   flex-shrink: 0;
 }
+/* The task search does not grow: the tag bar takes the free width. */
+.kanban-toolbar > .search-field { flex: 0 1 270px; }
 .kanban-tagbar {
   display: flex;
   gap: var(--space-3);
@@ -40,45 +42,14 @@
   overflow-x: auto;
   padding-bottom: var(--space-2);
 }
-.kanban-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-5);
-  background: var(--paper);
-  border: 1px solid var(--rule-2);
-  border-radius: var(--radius);
-}
-.kanban-search input { border: 0; padding: var(--space-3) 0; min-width: 200px; background: transparent; flex: 1; }
-.kanban-search--with-submit { padding-right: var(--space-3); }
-.kanban-search__submit {
-  background: var(--ink);
-  color: var(--paper);
-  border: none;
-  width: 26px;
-  height: 26px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  flex-shrink: 0;
-  font-size: 11px;
-  transition: background var(--duration) var(--ease);
-}
-.kanban-search__submit:hover { background: var(--accent); }
-
 .kanban-sort-toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
   background: var(--paper);
   border: 1px solid var(--rule-2);
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: var(--fz-micro);
-  letter-spacing: var(--ls-mono-strong);
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
   transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease);
@@ -386,21 +357,17 @@
 .col-settings {
   margin-left: auto;
   flex: none;
-  width: 28px; height: 28px;
-  padding: 0;
   display: inline-grid; place-items: center;
   background: transparent;
   color: var(--text-muted);
   border: none;
-  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all var(--duration) var(--ease);
-  font-size: 13px;
 }
 .col-settings:hover { color: var(--text); background: var(--paper); }
 
 /* Add column button — self-stretches to full kanban height */
-.add-column {
+.btn.add-column {
   flex: 0 0 300px;
   background: transparent;
   border: 2px dashed var(--rule-2);
@@ -411,22 +378,14 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  font-size: var(--fz-small);
-  font-family: var(--font-mono);
-  letter-spacing: var(--ls-mono-strong);
-  text-transform: uppercase;
   transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease);
   align-self: stretch;
   height: 100%;
   min-height: 0;
 }
-.add-column:hover { border-color: var(--ink-3); color: var(--text); }
+.btn.add-column:hover { background: transparent; border-color: var(--ink-3); color: var(--text); }
 
-/* Kanban additions: tagbar scrollbar, search focus, card__due */
+/* Kanban additions: tagbar scrollbar, card__due */
 .kanban-tagbar::-webkit-scrollbar { height: 4px; }
 .kanban-tagbar::-webkit-scrollbar-thumb { background: var(--rule-2); border-radius: 2px; }
-.kanban-search:focus-within {
-  border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px var(--focus-ring-alpha);
-}
 .kanban-card__due { display: inline-flex; align-items: center; gap: 4px; }

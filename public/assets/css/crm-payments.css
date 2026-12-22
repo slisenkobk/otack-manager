@@ -24,7 +24,7 @@
 .crm-receipt__facts dd { margin: 0; color: var(--text); font-size: var(--fz-body); overflow-wrap: anywhere; }
 .crm-receipt__facts dd.mono { font-size: var(--fz-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
 .crm-receipt__field { display: grid; gap: var(--space-2); min-width: 0; }
-.crm-receipt__field .input { width: 100%; min-height: 44px; box-sizing: border-box; }
+.crm-receipt__field .input { width: 100%; }
 .crm-receipt__error { margin: 0; font-size: var(--fz-small); color: var(--danger); }
 .crm-receipt__error[hidden] { display: none; }
 .crm-receipt__note { margin: 0; font-size: var(--fz-small); color: var(--text-muted); }

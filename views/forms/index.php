@@ -20,7 +20,7 @@ $tabs = ['' => t('forms.kind.all'), 'form' => t('forms.kind.forms'), 'quiz' => t
   </div>
 </div>
 <div class="pl-bar ll-bar">
-  <?php $action = '/forms'; $placeholder = t('forms.search_placeholder'); $keep = ['kind' => $kind]; require APP_ROOT . '/views/partials/list-search.php'; ?>
+  <?php $search = ['action' => '/forms', 'placeholder' => t('forms.search_placeholder'), 'query' => $query ?? '', 'keep' => ['kind' => $kind], 'class' => 'pl-search']; require APP_ROOT . '/views/partials/search-field.php'; ?>
   <div class="pl-bar__end">
     <?php $viewUrl = fn(string $v): string => ListMode::url('/forms', ['kind' => $kind, 'q' => $query, 'view' => $v]); require APP_ROOT . '/views/partials/view-switch.php'; ?>
   </div>

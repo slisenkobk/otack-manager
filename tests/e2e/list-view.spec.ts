@@ -75,3 +75,19 @@ test('page entrance plays once and leaves no animation behind; off for reduced m
   await page.goto('/users', { waitUntil: 'domcontentloaded' });
   expect(await rising()).toBe(0);
 });
+
+test('toolbar controls share one height: 40 on desktop, 44 on touch widths', async ({ page }) => {
+  await login(page);
+  const odd = (h: number) => page.evaluate(want => {
+    const sel = '.pl-bar > .search-field, .pl-viewsw, .pl-filter > summary, .crm-bar .btn, .crm-viewsw, .page-actions .btn, .page-actions .search-field, .page-head__btn, .project-tabs--inline .project-tab, .custom-select--compact .custom-select__btn';
+    return [...document.querySelectorAll<HTMLElement>(sel)]
+      .filter(e => e.offsetHeight > 0 && e.offsetHeight !== want).map(e => e.className + ' ' + e.offsetHeight);
+  }, h);
+  for (const [width, height] of [[1440, 40], [768, 44]]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const url of ['/projects', '/crm', '/crm/clients', '/forms', '/forms-data', '/polls', '/links', '/users', '/admin/settings']) {
+      await page.goto(url);
+      expect(await odd(height), `${url} at ${width}`).toEqual([]);
+    }
+  }
+});

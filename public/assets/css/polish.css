@@ -43,7 +43,7 @@
     gap: var(--space-3);
   }
   .page-actions > * { width: 100%; }
-  .search-field, .kanban-search { width: 100%; }
+  .search-field { width: 100%; }
 
   /* Data table — let the table scroll horizontally instead of squashing
      columns. The wrap is already there; we just need to mark it scrollable. */
@@ -69,9 +69,6 @@
   /* "Add X" CTA buttons on list/board pages — keep them visible (no full
      hide) but compact: icon + minimal label. The narrowest pages can drop
      the text entirely via a `.btn-add` modifier. */
-  .btn--add-mobile-icon { font-size: 0; padding: 6px 10px; }
-  .btn--add-mobile-icon i { font-size: 14px; }
-  .btn--add-mobile-icon::after { content: none; }
 
   /* Forms-data filters: place the two custom-selects (Form / Status)
      side-by-side as a 2-column grid below the search input. */
@@ -100,7 +97,6 @@
     scrollbar-width: thin;
   }
   .kanban-toolbar > * { flex-shrink: 0; }
-  .kanban-search { min-width: 200px; }
 
   /* page-actions row already stacks vertically at this breakpoint — make
      the inner search-field expand to full width as a default. */
@@ -279,55 +275,9 @@
 .color-picker input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .color-picker input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--radius-xs); }
 
-/* — Unified toolbar controls — keep heights consistent across pages — */
-
-/* Alias: .search-field is the semantic name (kanban-search predates this).
-   Keeping both selectors ensures legacy markup keeps working without churn. */
-.search-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-5);
-  background: var(--bg-elevated);
-  border: 1px solid var(--rule-2);
-  border-radius: var(--radius);
-  min-width: 220px;
-  min-height: 36px;
-}
-.search-field input {
-  border: 0;
-  padding: var(--space-3) 0;
-  min-width: 0;
-  background: transparent;
-  flex: 1;
-  font: 400 var(--fz-body)/1.4 var(--font-sans);
-  color: var(--text);
-}
-.search-field input:focus { outline: none; }
-.search-field input::placeholder { color: var(--text-muted); }
-.search-field--with-submit { padding-right: var(--space-3); }
-.search-field__submit {
-  background: var(--ink);
-  color: var(--paper);
-  border: none;
-  width: 26px; height: 26px;
-  display: inline-grid; place-items: center;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  flex-shrink: 0;
-  font-size: 11px;
-  transition: background var(--duration) var(--ease);
-}
-.search-field__submit:hover { background: var(--accent); }
-.search-field:focus-within { border-color: var(--ink-3); }
-
-/* Compact custom-select for filter toolbars — matches .search-field height. */
+/* Compact custom-select for filter toolbars. */
 .custom-select--compact { margin-top: 0; }
 .custom-select--compact .custom-select__btn {
-  padding: 0 var(--space-5);
-  border-radius: var(--radius);
-  font-size: var(--fz-small);
-  min-height: 36px;
   background: var(--bg-elevated);
 }
 .custom-select--compact .custom-select__chevron { font-size: 10px; }
@@ -453,12 +403,6 @@
   transition: opacity 150ms ease;
 }
 .card[data-poll-id]:has(.poll-status--closed):hover { opacity: 1; }
-
-.btn--small {
-  padding: 4px 10px;
-  font-size: 12px;
-  line-height: 1.4;
-}
 
 .options-list {
   display: flex;

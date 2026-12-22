@@ -33,7 +33,7 @@ $entries    = array_slice($entries, 0, $displayCap);
           <?php endforeach; ?>
         </select>
       </form>
-      <button class="btn btn--danger btn--sm" type="button"
+      <button class="btn btn--danger" type="button"
               data-compass-action="clear-error-log"
               data-compass-confirm="<?= e(t('compass.logs.clear.confirm')) ?>"
               data-compass-confirm-label="<?= e(t('compass.logs.clear')) ?>"

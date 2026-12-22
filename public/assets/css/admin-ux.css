@@ -124,9 +124,7 @@
   /* Board toolbar (project page): filters and search wrap inside the card. */
   .kanban-toolbar:has([data-task-search]) { flex-wrap: wrap; overflow: visible; gap: var(--space-3); }
   .kanban-toolbar:has([data-task-search]) > .kanban-tagbar { flex: 1 1 100%; }
-  .kanban-toolbar > .kanban-search { flex: 1 1 100%; width: 100%; min-width: 0; }
-  .page-actions__right > .kanban-search { flex: 1 1 auto; width: auto; min-width: 0; }
-  .kanban-search input { min-width: 0; width: 100%; }
+  .kanban-toolbar > .search-field { flex: 1 1 100%; width: 100%; min-width: 0; }
 
   /* Back link stays on the left like everywhere else. */
   .page-actions > .knowledge-back:first-child {
@@ -144,8 +142,7 @@
 
   /* Builder toolbar: every button keeps its label. */
   .builder-toolbar__right { display: flex; flex-wrap: wrap; }
-  .builder-toolbar__right .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
-  .page-head__btn { min-height: 44px; }
+  .builder-toolbar__right .btn { flex: 1 1 auto; justify-content: center; }
 
   .row-menu__pop { position: static; margin-top: var(--space-2); }
 }

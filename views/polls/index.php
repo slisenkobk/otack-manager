@@ -21,7 +21,7 @@ $statusLabels = [
   </div>
 </div>
 <div class="pl-bar ll-bar">
-  <?php $action = '/polls'; $placeholder = t('polls.search_placeholder'); $keep = ['status' => $status]; require APP_ROOT . '/views/partials/list-search.php'; ?>
+  <?php $search = ['action' => '/polls', 'placeholder' => t('polls.search_placeholder'), 'query' => $query ?? '', 'keep' => ['status' => $status], 'class' => 'pl-search']; require APP_ROOT . '/views/partials/search-field.php'; ?>
   <div class="pl-bar__end">
     <?php $viewUrl = fn(string $v): string => ListMode::url('/polls', ['status' => $status, 'q' => $query, 'view' => $v]); require APP_ROOT . '/views/partials/view-switch.php'; ?>
   </div>

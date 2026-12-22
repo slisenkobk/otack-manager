@@ -7,12 +7,11 @@
 .pl-new > i { display: none; }
 
 /* ─── Search and filter row: always one line ─── */
-.pl-bar { --pl-h: 40px; position: relative; display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8); }
-.pl-search { flex: 1 1 260px; min-width: 150px; max-width: 360px; min-height: var(--pl-h); margin: 0; }
-.pl-search input { min-width: 0; width: 100%; }
+.pl-bar { position: relative; display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8); }
+.pl-search { flex: 1 1 260px; min-width: 150px; max-width: 360px; margin: 0; }
 .pl-bar__end { display: flex; flex: none; align-items: center; gap: var(--space-4); margin-left: auto; }
 .pl-filter { flex: 0 1 auto; width: auto; min-width: 0; max-width: 100%; margin: 0; }
-.pl-filter > summary { list-style: none; min-height: var(--pl-h, 40px); padding-top: 0; padding-bottom: 0; font-size: var(--fz-ui); white-space: nowrap; }
+.pl-filter > summary { list-style: none; white-space: nowrap; }
 .pl-filter > summary::-webkit-details-marker { display: none; }
 .pl-filter > summary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring-alpha); }
 .pl-filter__name { color: var(--text-muted); white-space: nowrap; }
@@ -25,18 +24,17 @@
 .custom-select.pl-filter.pl-filter[open] .custom-select__chevron { transform: rotate(180deg); }
 .pl-fold { display: contents; }
 .pl-filters { display: flex; flex: none; align-items: center; gap: var(--space-4); min-width: 0; }
-.pl-toggle { display: none; flex: none; gap: var(--space-4); min-height: var(--pl-h); }
+.pl-toggle { display: none; flex: none; gap: var(--space-4); }
 .pl-toggle__n { min-width: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--accent); color: var(--text-on-dark); font-size: 12px; line-height: 20px; text-align: center; }
-.pl-reset, .pl-dir { flex: none; min-width: var(--pl-h); min-height: var(--pl-h); padding: 0; justify-content: center; }
+.pl-reset, .pl-dir { flex: none; min-width: var(--control-h); justify-content: center; }
 .pl-sort { display: flex; gap: var(--space-2); min-width: 0; }
-.pl-kbd { padding: 0 var(--space-3); border: 1px solid var(--rule-2); border-radius: var(--radius-xs); font: var(--fz-xs)/1.6 var(--font-mono); color: var(--text-muted); }
 
 /* ─── List / Cards switch ─── */
-.pl-viewsw { display: inline-flex; flex: none; border: 1px solid var(--rule-2); border-radius: var(--radius-md); overflow: hidden; }
+.pl-viewsw { display: inline-flex; flex: none; border: 1px solid var(--rule-2); overflow: hidden; }
 .pl-viewsw__opt {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
-  min-width: 42px; min-height: calc(var(--pl-h, 40px) - 2px); padding: 0 var(--space-5);
-  color: var(--text-2); font-size: var(--fz-ui); text-decoration: none; white-space: nowrap;
+  min-width: 42px;
+  color: var(--text-2); text-decoration: none; white-space: nowrap;
 }
 .pl-viewsw__opt + .pl-viewsw__opt { border-left: 1px solid var(--rule-2); }
 .pl-viewsw__opt.is-active { background: var(--accent-tint); color: var(--text); font-weight: 600; }
@@ -73,7 +71,6 @@
   .pl-bar { flex-wrap: wrap; }
   .pl-filters { display: grid; gap: var(--space-4); }
 }
-@media (max-width: 960px) { .pl-bar { --pl-h: 44px; } }
 
 /* ─── Table ─── (.data-table from polish.css; no scroll box, menus must not be clipped) */
 .data-table-wrap.pl-wrap { overflow: visible; }
@@ -136,8 +133,7 @@
 
 /* ─── ≤700px: rows become cards ─── */
 @media (max-width: 700px) {
-  .kanban-search .pl-kbd { display: none; }
-  .pl-new { width: 44px; min-height: 44px; padding: 0; }
+  .pl-new { width: var(--control-h); padding: 0; }
   .pl-new > i { display: block; }
   .pl-new > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Phones: search, then one row of controls, then the open filters. */
@@ -186,5 +182,5 @@
 }
 @media (max-width: 360px) {
   .pl-toggle__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .pl-bar .pl-toggle { min-width: 44px; }
+  .pl-bar .pl-toggle { min-width: var(--control-h); }
 }

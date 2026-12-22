@@ -56,7 +56,7 @@ $localeNames = locale_display_names();
       </a>
     <?php endif; ?>
   </div>
-  <a href="/admin/compass" class="btn btn--secondary btn--sm page-head__btn page-head__btn--icon-link page-head__btn--labelled"
+  <a href="/admin/compass" class="btn btn--secondary page-head__btn page-head__btn--icon-link page-head__btn--labelled"
      title="<?= e(t('settings.compass_hint')) ?>" aria-label="<?= e(t('settings.compass_link')) ?>">
     <i class="fa-solid fa-compass" aria-hidden="true"></i>
     <?= e(t('settings.compass_link')) ?>

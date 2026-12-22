@@ -46,11 +46,7 @@ foreach ($boardColumns as $c) {
       <i class="fa-solid fa-arrow-down-wide-short"></i>
       <span data-sort-label><?= e(t('projects.kanban.sort_manual')) ?></span>
     </button>
-    <div class="kanban-search kanban-search--with-submit">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input class="input input--inline" placeholder="<?= e(t('projects.kanban.task_search')) ?>" data-task-search>
-      <button type="button" class="kanban-search__submit" data-task-search-submit aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-    </div>
+    <?php $search = ['placeholder' => t('projects.kanban.task_search'), 'attrs' => 'data-task-search', 'button' => 'data-task-search-submit']; require APP_ROOT . '/views/partials/search-field.php'; ?>
   </div>
   <?php $anyTasks = (bool)array_filter($boardColumns, fn($c) => !empty($tasksByCol[$c['id']])); // all empty → no strips ?>
   <?php $canEditColumns = \App\View\ViewerAccess::current()->canEditProject($project); ?>

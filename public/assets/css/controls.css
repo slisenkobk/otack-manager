@@ -1,0 +1,81 @@
+/* controls.css — the one place that sets height, radius, font size and side padding of
+   buttons, fields, selects, search and view switches. Selectors sit in :where() (zero
+   specificity), so a context that needs an exception states it with a plain class. */
+
+/* ─── One height ─── */
+:where(.btn, .submit, .input:not(textarea), .select, .custom-select__btn, .search-field, .kanban-sort-toggle, .pl-viewsw, .crm-viewsw, .project-tabs--inline .project-tab) {
+  box-sizing: border-box;
+  min-height: var(--control-h);
+}
+
+/* ─── Buttons ─── */
+:where(.btn, .submit) { padding: var(--space-3) var(--space-8); border-radius: var(--radius-md); font-size: 14px; }
+:where(.btn--primary, .submit) { padding-inline: var(--space-10); }
+:where(.btn--sm) { min-height: var(--control-h-sm); padding: var(--space-3) var(--space-6); border-radius: var(--radius); font-size: 13px; }
+:where(.btn-icon) { width: var(--control-h); height: var(--control-h); padding: 0; border-radius: var(--radius-md); font-size: var(--fz-small); }
+/* Icon buttons inside a chip or a column head: a full-size one would stretch its host. */
+:where(.col-settings, .member-chip__remove) { width: var(--control-h-sm); height: var(--control-h-sm); border-radius: var(--radius-sm); }
+/* Square buttons that carry only an icon. */
+:where(.crm-row__btn, .pl-reset, .pl-dir) { padding-inline: 0; }
+:where(.kanban-sort-toggle) { padding: var(--space-3) var(--space-5); border-radius: var(--radius-md); font-size: 13px; }
+
+/* ─── Fields and selects (.textarea keeps its own height, see forms.css) ─── */
+:where(.input, .select, .custom-select__btn) { padding: var(--space-4) var(--space-6); border-radius: var(--radius-md); font-size: var(--fz-body); }
+:where(.custom-select--compact .custom-select__btn) { padding-inline: var(--space-5); font-size: var(--fz-small); }
+:where(.pl-filter > summary) { font-size: var(--fz-ui); }
+:where(.input--sm) { min-height: var(--control-h-sm); padding: var(--space-3) var(--space-5); border-radius: var(--radius); font-size: var(--fz-small); }
+/* A borderless input takes the height of the row that frames it. */
+:where(.input--inline) { min-height: 0; border-radius: 0; }
+
+/* ─── View switch ─── */
+:where(.pl-viewsw, .crm-viewsw) { border-radius: var(--radius-md); }
+:where(.pl-viewsw__opt, .crm-viewsw__opt) {
+  box-sizing: border-box;
+  min-height: calc(var(--control-h) - 2px); /* the switch's own border */
+  padding: 0 var(--space-5);
+  font-size: var(--fz-ui);
+}
+
+/* ─── Search field (views/partials/search-field.php) ─── */
+:where(.search-field) {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap);
+  min-width: 220px;
+  /* 5px = the gap above and below the submit button inside the 1px border. */
+  padding: 0 5px 0 var(--space-5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-md);
+}
+.search-field:focus-within { border-color: var(--focus-ring); box-shadow: 0 0 0 3px var(--focus-ring-alpha); }
+:where(.search-field input) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3) 0;
+  font-size: var(--fz-body);
+  background: transparent;
+}
+.search-field .input--inline::placeholder { color: var(--text-muted); }
+.search-field__icon { flex: none; font-size: var(--fz-small); color: var(--text-muted); }
+.search-field__kbd { padding: 0 var(--space-3); border: 1px solid var(--rule-2); border-radius: var(--radius-xs); font: var(--fz-xs)/1.6 var(--font-mono); color: var(--text-muted); }
+.search-field__submit {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--control-h) - 12px);
+  height: calc(var(--control-h) - 12px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fz-xs);
+  cursor: pointer;
+  transition: background var(--duration) var(--ease);
+}
+.search-field__submit:hover { background: var(--accent); }
+@media (max-width: 700px) {
+  .search-field__kbd { display: none; }
+}

@@ -39,15 +39,8 @@ $selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 
 ?>
 <?php $active = ($f['client'] > 0) + ($f['tag'] > 0) + ($f['days'] > 0); ?>
 <div class="pl-bar" data-filter-bar>
-  <form method="get" action="/projects" class="kanban-search kanban-search--with-submit pl-search" role="search">
-    <?php $keep = $links->params(['q' => null]); foreach ($keep as $k => $v): ?>
-      <input type="hidden" name="<?= e((string)$k) ?>" value="<?= e((string)$v) ?>">
-    <?php endforeach; ?>
-    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-    <input class="input input--inline" name="q" maxlength="100" placeholder="<?= e(t('projects.search_placeholder')) ?>" aria-label="<?= e(t('projects.search_placeholder')) ?>" value="<?= e($f['q']) ?>" data-project-search>
-    <kbd class="pl-kbd" aria-hidden="true">/</kbd>
-    <button type="submit" class="kanban-search__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-  </form>
+  <?php $search = ['action' => '/projects', 'keep' => $links->params(['q' => null]), 'placeholder' => t('projects.search_placeholder'), 'query' => $f['q'], 'class' => 'pl-search', 'attrs' => 'maxlength="100" data-project-search', 'kbd' => '/'];
+  require APP_ROOT . '/views/partials/search-field.php'; ?>
   <div class="pl-fold">
   <button type="button" class="btn btn--secondary pl-toggle" data-action="toggle-filters" aria-expanded="false" aria-controls="pl-filters">
     <i class="fa-solid fa-sliders" aria-hidden="true"></i> <span class="pl-toggle__text"><?= e(t('projects.list.filters')) ?></span><?php if ($active): ?> <span class="pl-toggle__n"><?= $active ?></span><?php endif; ?>

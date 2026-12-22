@@ -6,6 +6,12 @@
 .ll-top > .page-actions__right { flex: none; width: auto; }
 .ll-top .btn, .ll-bar .btn { white-space: nowrap; }
 .ll-bar .forms-data-filters { flex: 1 1 auto; min-width: 0; margin: 0; }
+@media (min-width: 700.02px) {
+  .ll-bar .forms-data-filters { flex-wrap: nowrap; }
+  .ll-bar .forms-data-filters > .search-field { flex: 0 1 360px; min-width: 236px; }
+  .ll-bar .forms-data-filters__selects { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ll-bar .forms-data-filters__selects > .custom-select { flex: 0 1 200px; min-width: 0; }
+}
 
 .data-table.ll-table { min-width: 0; }
 .data-table.ll-table thead th, .data-table.ll-table tbody td { padding-left: var(--space-5); padding-right: var(--space-5); }

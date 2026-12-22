@@ -36,7 +36,7 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
             <input class="input knowledge-cats__rename-input" type="text" name="name"
                    value="<?= e($c['name']) ?>" required minlength="2">
-            <button type="submit" class="btn btn--secondary btn--sm" title="<?= e(t('common.save')) ?>">
+            <button type="submit" class="btn btn--secondary" title="<?= e(t('common.save')) ?>">
               <i class="fa-solid fa-check"></i>
             </button>
           </form>
@@ -46,7 +46,7 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
                 data-confirm="<?= e(t('knowledge.categories.delete_confirm')) ?>"
                 data-confirm-label="<?= e(t('common.delete')) ?>">
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
-            <button type="submit" class="btn btn--danger btn--sm" title="<?= e(t('common.delete')) ?>">
+            <button type="submit" class="btn btn--danger" title="<?= e(t('common.delete')) ?>">
               <i class="fa-solid fa-trash"></i>
             </button>
           </form>

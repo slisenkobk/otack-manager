@@ -29,12 +29,12 @@
 .select {
   display: block;
   width: 100%;
-  padding: var(--space-5) var(--space-6);
   background: var(--paper);
   border: 1px solid var(--rule-2);
-  border-radius: var(--radius-md);
   color: var(--text);
-  font: 400 var(--fz-body)/1.4 var(--font-sans);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.4;
   transition: border-color var(--duration) var(--ease),
               box-shadow var(--duration) var(--ease);
   outline: none;
@@ -54,10 +54,18 @@
 }
 .input--invalid, .textarea--invalid { border-color: var(--danger); }
 
-.textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+.textarea {
+  min-height: 96px;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--fz-body);
+  line-height: 1.5;
+  resize: vertical;
+}
 
 /* Select arrow */
-.select {
+.select,
+select.input {
   cursor: pointer;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%238B7C68' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
   background-repeat: no-repeat;
@@ -68,14 +76,10 @@
 /* Inline search input variant */
 .input--inline {
   border: none;
-  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 .input--inline:focus { box-shadow: none; border-color: transparent; }
-
-/* Small input */
-.input--sm { padding: var(--space-3) var(--space-5); font-size: var(--fz-small); border-radius: var(--radius); }
 
 /* ─── §6 WYSIWYG host ────────────────────────────────────────── */
 .wysiwyg-host {
@@ -240,9 +244,6 @@
   position: relative;
   width: 100%;
 }
-/* Tag-picker search input is intentionally smaller than the default
-   form .input — it sits inline next to attached chips. */
-.tag-picker__input { font-size: 13px; }
 /* Tag-picker dropdown — visibility toggled inline by JS
    (display:block / 'none'), so we own the cosmetic bits only and start
    hidden in CSS. */

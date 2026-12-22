@@ -60,7 +60,7 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
         <input class="input" type="text" name="amount" inputmode="decimal" autocomplete="off"></label>
       <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.planned_date')) ?></span>
         <input class="input" type="date" name="planned_date"></label>
-      <button type="submit" class="btn btn--secondary btn--sm"><?= e(t('crm.panel.payments.add')) ?></button>
+      <button type="submit" class="btn btn--secondary"><?= e(t('crm.panel.payments.add')) ?></button>
       <span class="crm-panel__error" data-panel-error hidden></span>
     </form>
   </div>

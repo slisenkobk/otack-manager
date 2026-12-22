@@ -71,7 +71,6 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 }
 @keyframes crm-panel-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .crm-panel-state__spinner { animation-duration: 2s; } }
-.crm-panel-state .btn { min-height: 44px; }
 
 /* Header: sticky so Close stays visible while the content scrolls */
 .crm-panel__head {
@@ -153,7 +152,7 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 .crm-panel__fields { display: grid; gap: var(--space-6); }
 .crm-panel__field { position: relative; display: grid; gap: var(--space-2); min-width: 0; }
 .crm-panel__label { display: block; }
-.crm-panel .input { min-height: 44px; width: 100%; box-sizing: border-box; }
+.crm-panel .input { width: 100%; }
 .crm-panel__saved {
   position: absolute;
   top: 0;
@@ -186,7 +185,6 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 .crm-panel__totals > div { display: flex; justify-content: space-between; gap: var(--space-4); }
 .crm-panel__totals dt { color: var(--text-muted); }
 .crm-panel__totals dd { margin: 0; }
-.crm-panel .btn--sm { min-height: 44px; }
 .crm-panel__form { display: grid; gap: var(--space-4); }
 .crm-panel__form .btn { justify-self: start; }
 .crm-panel__done > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--text-muted); }
@@ -207,7 +205,6 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
   .crm-panel__form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
   .crm-panel__fl--wide, .crm-panel__form > .btn, .crm-panel__form > .crm-panel__error { grid-column: 1 / -1; }
 }
-.crm-panel__field--url .input { min-height: 44px; }
 .crm-panel__field--url { gap: var(--space-2); }
 
 /* Money summary sits first in Overview; the payments partial is flattened into the pane grid */
@@ -279,7 +276,6 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 /* Files: hint on its own line under the button; empty state only while there are no items */
 .crm-panel .attach-upload { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-6); }
 .crm-panel .attach-upload__hint { margin-left: 0; display: block; font-size: var(--fz-small); color: var(--text-muted); }
-.crm-panel .attach-upload__label { min-height: 44px; }
 .crm-panel__files-empty { display: none; }
 .crm-panel__pane:not(:has(.attach-item)) .crm-panel__files-empty { display: block; }
 .crm-panel__open-link { font-size: 13px; color: var(--text-muted); text-decoration: none; }

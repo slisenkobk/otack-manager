@@ -1,9 +1,5 @@
 <div class="page-actions head-with-actions">
-  <form method="get" action="/users" class="search-field search-field--with-submit m-0">
-    <i class="fa-solid fa-magnifying-glass muted fz-12"></i>
-    <input class="input input--inline" name="q" placeholder="<?= e(t('users.search_placeholder')) ?>" value="<?= e($query ?? '') ?>" data-user-search>
-    <button type="submit" class="search-field__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-  </form>
+  <?php $search = ['action' => '/users', 'placeholder' => t('users.search_placeholder'), 'query' => $query ?? '', 'class' => 'm-0', 'attrs' => 'data-user-search']; require APP_ROOT . '/views/partials/search-field.php'; ?>
   <button type="button" class="btn btn--secondary" data-action="new-user">
     <i class="fa-solid fa-user-plus"></i> <?= e(t('users.new_user')) ?>
   </button>

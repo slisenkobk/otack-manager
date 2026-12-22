@@ -28,11 +28,7 @@ $previewOf = function (array $r): string {
 ?>
 <div class="pl-bar ll-bar ll-bar--filters">
   <form method="get" action="/forms-data" class="forms-data-filters">
-    <div class="search-field search-field--with-submit m-0">
-      <i class="fa-solid fa-magnifying-glass muted fz-12"></i>
-      <input class="input input--inline" name="q" placeholder="<?= e(t('forms_data.search_placeholder')) ?>" value="<?= e($query ?? '') ?>">
-      <button type="submit" class="search-field__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-    </div>
+    <?php $search = ['placeholder' => t('forms_data.search_placeholder'), 'query' => $query ?? '', 'class' => 'm-0']; require APP_ROOT . '/views/partials/search-field.php'; ?>
     <div class="forms-data-filters__selects">
     <div class="custom-select custom-select--compact w-200" data-custom-select<?= count($forms) > 6 ? ' data-custom-select-search' : '' ?>>
       <button type="button" class="custom-select__btn">

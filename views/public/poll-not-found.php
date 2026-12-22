@@ -26,6 +26,7 @@ $reason = $reason ?? null; // 'draft' | 'closed' | null (not found)
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/polish.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/controls.css')) ?>">
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
 <style nonce="<?= e(csp_nonce()) ?>">
   body { background: var(--paper); min-height: 100vh; display: grid; place-items: center; padding: 40px; }

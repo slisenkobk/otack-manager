@@ -1466,7 +1466,6 @@ return [
     'crm.list.col_owner' => 'Відповідальний',
     'crm.list.col_created' => 'Створено',
     'crm.list.sort_by' => 'Сортувати за: :col',
-    'crm.list.search' => 'Пошук проєктів і клієнтів',
     'crm.list.search_ph' => 'Проєкт або клієнт',
     'crm.list.filters' => 'Фільтри',
     'crm.list.filter_owner' => 'Відповідальний',

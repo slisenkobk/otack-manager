@@ -12,7 +12,7 @@
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.crm-client .input, .crm-modal .input { min-height: 44px; width: 100%; }
+.crm-client .input, .crm-modal .input { width: 100%; }
 .crm-money {
   display: block;
   font-variant-numeric: tabular-nums;
@@ -157,12 +157,12 @@
 .crm-contact.is-primary { border-left-color: var(--accent); }
 .crm-contact__field { display: block; min-width: 0; }
 .crm-contact__actions { display: flex; gap: var(--space-4); align-items: center; justify-content: flex-end; }
-.crm-contact__primary, .crm-contact__delete { min-width: 44px; width: auto; min-height: 44px; }
+.crm-contact__primary, .crm-contact__delete { min-width: var(--control-h); width: auto; }
 .crm-contact__primary { gap: var(--space-3); }
 .crm-contact.is-primary .crm-contact__primary { color: var(--accent); }
 .crm-contact:not(.is-primary) .crm-contact__primary-text { display: none; }
 .crm-contact .crm-contact__delete {
-  width: 44px;
+  width: var(--control-h);
   padding: 0;
   background: transparent;
   border-color: transparent;

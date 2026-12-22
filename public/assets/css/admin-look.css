@@ -7,9 +7,10 @@
 /* ─── Buttons and links that act as buttons ─── */
 .btn, .btn--primary, .submit, .btn--block-cta, .add-column, .kanban-col__add.kanban-col__add,
 .share-link, .meta--action, a.meta, .attach-item__action, .task-breadcrumb__back {
-  font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: normal; text-transform: none;
+  font-family: var(--font-sans); font-weight: 600; line-height: 1.3; letter-spacing: normal; text-transform: none;
 }
-.btn--sm, .share-link, a.meta, .section-head .meta--action, .attach-item__action, .task-breadcrumb__back, .kanban-col__add.kanban-col__add { font-size: 13px; }
+.share-link, .meta--action, a.meta, .attach-item__action, .task-breadcrumb__back, .kanban-col__add.kanban-col__add { font-size: 14px; }
+.share-link, a.meta, .section-head .meta--action, .attach-item__action, .task-breadcrumb__back, .kanban-col__add.kanban-col__add { font-size: 13px; }
 
 /* Deleting is quiet until asked for; the button that confirms it is red. */
 .btn--danger:not(.modal--ask *) { background: transparent; color: var(--danger); border-color: var(--rule-2); }
@@ -18,7 +19,7 @@
 /* ─── Labels and small captions ─── */
 .field label, .section-label, .crm-label, .field-card__cell label, .field-card__options label, .overview-panel__attach-label,
 .stat-card__label, .stat-card__sub, .card__tasks-caption, .card__tasks-label, .link-stats__label, .link-stats__heading,
-.dashboard-summary-line, .contact-row__toggle, .radio-pill, div.meta, .section-head .meta, .crm-dash .meta, .kanban-sort-toggle, .kanban-sort-toggle span,
+.dashboard-summary-line, .contact-row__toggle, .radio-pill, div.meta, .section-head .meta, .crm-dash .meta,
 .data-table.data-table thead th, .crm-ltable th, .crm-table th, .knowledge-rail__heading, .nav-group__label, .field-group__legend,
 .pl-col-id.mono, .corner-meta, .task-breadcrumb-line__project {
   font-family: var(--font-sans); font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none;
@@ -53,11 +54,9 @@
   .crm-list__wrap .crm-ltable tbody tr, .crm-table-wrap .crm-table tbody tr, .data-table.pl-table tbody tr { border-radius: var(--radius-lg); }
 }
 /* ─── Corners: controls that share a row with buttons and inputs ─── */
-.kanban-search, .search-field, .kanban-sort-toggle, .btn-icon, .input--sm, .project-tabs--inline .project-tab, .nav-item,
-.custom-select--compact .custom-select__btn, .linked-task, .form-card__url, .public-url-row {
+.project-tabs--inline .project-tab, .nav-item, .linked-task, .form-card__url, .public-url-row {
   border-radius: var(--radius-md);
 }
-.input--inline.input--inline { border-radius: 0; }
 .task-sidebar, .project-sidebar { border-radius: var(--radius-lg); }
 /* Corner marks follow the corner of the card they sit in. */
 .card .corner-tag { border-radius: calc(var(--radius-lg) - 1px) 0 var(--radius) 0; }
@@ -121,13 +120,13 @@ input[type="file"]::file-selector-button {
 @media (max-width: 700px) {
   .builder-toolbar__right { flex-wrap: nowrap; }
   .builder-toolbar__right .btn { white-space: nowrap; padding-inline: var(--space-5); }
-  .builder-toolbar__right a.btn[aria-label] { flex: 0 0 44px; padding: 0; font-size: 0; justify-content: center; }
+  .builder-toolbar__right a.btn[aria-label] { flex: 0 0 var(--control-h); padding: 0; font-size: 0; justify-content: center; }
   .builder-toolbar__right a.btn[aria-label] > i { font-size: 15px; }
   .overview-panel__head--linked { gap: var(--space-4); }
   .overview-panel__head--linked .btn { white-space: nowrap; padding-inline: 0; }
   .overview-panel__head--linked .overview-panel__title { font-size: 15px; white-space: nowrap; }
   .comment-composer__row .submit { white-space: nowrap; }
-  .comment-composer__attach { flex: 0 0 44px; min-height: 44px; padding: 0; font-size: 0; justify-content: center; }
+  .comment-composer__attach { flex: 0 0 var(--control-h); padding: 0; font-size: 0; justify-content: center; }
   .comment-composer__attach > i { font-size: 16px; }
 
   /* Users: a row becomes a card. */

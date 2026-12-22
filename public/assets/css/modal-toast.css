@@ -123,7 +123,7 @@
   margin-top: var(--space-4);
 }
 .comment-composer__row { display: flex; justify-content: space-between; align-items: center; }
-.comment-composer__attach { cursor: pointer; font-size: 12px; }
+.comment-composer__attach { cursor: pointer; }
 .comment-pending-attachments { display: flex; flex-wrap: wrap; gap: 6px; }
 .comment-composer--reply {
   margin: 6px 0 4px;

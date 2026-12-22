@@ -632,10 +632,8 @@ Server-side: store rendered HTML for descriptions. Sanitise via DOMDocument allo
     <button class="chip" data-tag="design">design</button>
     <button class="chip" data-tag="backend">backend</button>
   </div>
-  <div class="kanban-search">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <input class="input input--inline" placeholder="Search tasks…" data-task-search>
-  </div>
+  <!-- views/partials/search-field.php, the one search field -->
+  <div class="search-field">…</div>
 </div>
 ```
 
@@ -644,9 +642,6 @@ Server-side: store rendered HTML for descriptions. Sanitise via DOMDocument allo
   display: flex; justify-content: space-between; align-items: center; gap: var(--space-8);
   padding: var(--space-6) 0; background: var(--bg); border-bottom: 1px solid var(--rule); }
 .kanban-tagbar { display: flex; gap: var(--space-3); flex: 1; overflow-x: auto; padding-bottom: var(--space-2); }
-.kanban-search { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-5);
-  background: var(--paper); border: 1px solid var(--rule-2); border-radius: var(--radius); }
-.kanban-search input { border: 0; padding: var(--space-3) 0; min-width: 220px; }
 ```
 
 ### 10.3 Column

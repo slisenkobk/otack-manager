@@ -60,6 +60,7 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/list-table.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-ux.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-look.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/controls.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/motion.css')) ?>">
 <?= app_brand_style_tag() ?>
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">

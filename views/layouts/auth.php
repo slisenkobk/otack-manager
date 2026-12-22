@@ -32,6 +32,7 @@ $themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/polish.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/controls.css')) ?>">
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
 <?= app_brand_style_tag() ?>
 <meta name="csrf-token" content="<?= e($csrfToken ?? '') ?>">

@@ -72,17 +72,11 @@
 
 /* ─── Conditional field ─── */
 .field-when__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-6); }
-.field-when .field-when__row .input { padding: 7px 10px; font-size: var(--fz-ui); min-height: 34px; }
 .field-when__note { margin: var(--space-3) 0 0; font-size: var(--fz-small); color: var(--accent); }
 
 /* ─── Narrow screens ─── */
 @media (max-width: 720px) {
   .form-builder .public-url-row__url { flex-basis: 100%; }
-  .form-builder .public-url-row .btn,
-  .form-builder .step-card__add,
-  .form-builder .step-list__add,
-  .form-builder .custom-select__btn,
-  .form-builder .input,
   .form-builder .contact-row__toggle,
   .form-builder .field-card__required,
   .form-builder label.switch-line { min-height: 44px; }
@@ -99,7 +93,6 @@
 /* polish.css turns the toolbar into icon-only thirds; «Save» keeps its label. */
 @media (max-width: 600px) {
   .form-builder .builder-toolbar__right { display: flex; }
-  .form-builder .builder-toolbar__right .btn { min-height: 44px; }
   .form-builder .builder-toolbar__right .btn--secondary { flex: 0 0 56px; }
-  .form-builder .builder-toolbar__right .btn--primary { flex: 1; font-size: var(--fz-ui); gap: var(--space-3); }
+  .form-builder .builder-toolbar__right .btn--primary { flex: 1; gap: var(--space-3); }
 }

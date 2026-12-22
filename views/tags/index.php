@@ -1,9 +1,4 @@
-<form method="get" action="/admin/settings" class="kanban-search kanban-search--with-submit tags-search">
-  <input type="hidden" name="tab" value="tags">
-  <i class="fa-solid fa-magnifying-glass"></i>
-  <input class="input input--inline" name="q" placeholder="<?= e(t('tags.search_placeholder')) ?>" value="<?= e($query ?? '') ?>" data-tag-search>
-  <button type="submit" class="kanban-search__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-</form>
+<?php $search = ['action' => '/admin/settings', 'keep' => ['tab' => 'tags'], 'placeholder' => t('tags.search_placeholder'), 'query' => $query ?? '', 'class' => 'tags-search', 'attrs' => 'data-tag-search']; require APP_ROOT . '/views/partials/search-field.php'; ?>
 
 <?php
 $byScope = [];

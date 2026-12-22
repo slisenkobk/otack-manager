@@ -1484,7 +1484,6 @@ return [
     'crm.list.col_owner' => 'Responsible',
     'crm.list.col_created' => 'Created',
     'crm.list.sort_by' => 'Sort by :col',
-    'crm.list.search' => 'Search projects and clients',
     'crm.list.search_ph' => 'Project or client',
     'crm.list.filters' => 'Filters',
     'crm.list.filter_owner' => 'Responsible',

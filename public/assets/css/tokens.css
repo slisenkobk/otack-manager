@@ -196,6 +196,11 @@
   --space-24: 56px;
   --space-32: 80px;
 
+  /* Controls: one height for buttons, fields, selects and search in a row */
+  --control-h:    40px;
+  --control-h-sm: 32px;
+  --control-gap:  var(--space-4);
+
   /* Z-index scale */
   --z-base:     1;
   --z-sticky:   10;
@@ -203,6 +208,10 @@
   --z-modal:    100;
   --z-toast:    150;
   --z-lightbox: 200;
+}
+/* Touch widths */
+@media (max-width: 960px) {
+  :root { --control-h: 44px; --control-h-sm: 44px; }
 }
 
 /* ─── §3 Typography tokens ───────────────────────────────────── */

@@ -23,18 +23,8 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
 <div class="knowledge-layout">
   <aside class="knowledge-rail">
     <div class="knowledge-rail__panel">
-      <form method="get" action="/knowledge" class="knowledge-rail__search">
-        <i class="fa-solid fa-magnifying-glass knowledge-rail__search-icon" aria-hidden="true"></i>
-        <input class="input knowledge-rail__search-input" name="q" value="<?= e($q ?? '') ?>"
-               placeholder="<?= e(t('knowledge.search_placeholder')) ?>"
-               aria-label="<?= e(t('common.search')) ?>">
-        <?php if (($categorySlug ?? '') !== ''): ?>
-          <input type="hidden" name="category" value="<?= e($categorySlug) ?>">
-        <?php endif; ?>
-        <?php if (!empty($tagId)): ?>
-          <input type="hidden" name="tag" value="<?= (int)$tagId ?>">
-        <?php endif; ?>
-      </form>
+      <?php $search = ['action' => '/knowledge', 'keep' => ['category' => $categorySlug ?? '', 'tag' => !empty($tagId) ? (int)$tagId : ''], 'placeholder' => t('knowledge.search_placeholder'), 'query' => $q ?? ''];
+      require APP_ROOT . '/views/partials/search-field.php'; ?>
     </div>
 
     <div class="knowledge-rail__panel">
@@ -86,7 +76,7 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
       </h2>
       <div class="knowledge-main__actions">
         <?php if (!empty($canEdit)): ?>
-          <a class="btn btn--primary btn--sm" href="/knowledge/new">
+          <a class="btn btn--primary" href="/knowledge/new">
             <i class="fa-solid fa-plus"></i> <?= e(t('knowledge.new')) ?>
           </a>
         <?php endif; ?>
