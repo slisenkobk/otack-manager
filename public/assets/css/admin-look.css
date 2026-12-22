@@ -42,7 +42,7 @@
 
 /* ─── Corners: containers ─── */
 .card, .panel, .brief, .overview-panel, .builder-panel, .compass-card, .updates-card, .callout-card, .attachments-section,
-.stat-card, .empty-state, .data-table-wrap, .crm-list__wrap, .kanban-toolbar, .kanban-col, .crm-col, .board-strip,
+.stat-card, .empty-state, .data-table-wrap, .crm-list__wrap, .crm-list__wrap .crm-ltable tbody tr, .crm-table-wrap .crm-table tbody tr, .data-table.pl-table tbody tr, .kanban-toolbar, .kanban-col, .crm-col, .board-strip,
 .crm-an__card, .crm-fin__tile, .crm-lf__panel, .crm-panel__summary, .step-card, .field-card, .knowledge-tagstrip, .knowledge-list__item,
 .knowledge-article, .knowledge-editor, .knowledge-comments, .knowledge-cats, .wysiwyg-host, .link-stats__cell, .link-stats__bars {
   border-radius: var(--radius-lg);
@@ -54,10 +54,8 @@
 }
 .input--inline.input--inline { border-radius: 0; }
 .task-sidebar, .project-sidebar { border-radius: var(--radius-lg); }
-/* Corner marks and table heads follow the corner of the card they sit in. */
+/* Corner marks follow the corner of the card they sit in. */
 .card .corner-tag { border-radius: calc(var(--radius-lg) - 1px) 0 var(--radius) 0; }
-.data-table-wrap .data-table thead th:first-child { border-top-left-radius: calc(var(--radius-lg) - 1px); }
-.data-table-wrap .data-table thead th:last-child { border-top-right-radius: calc(var(--radius-lg) - 1px); }
 input[type="file"]::file-selector-button {
   margin-right: var(--space-5); padding: var(--space-4) var(--space-6);
   background: var(--paper); border: 1px solid var(--rule-2); border-radius: var(--radius-md);

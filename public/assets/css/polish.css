@@ -369,11 +369,11 @@
   border-bottom: 1px solid var(--rule);
   white-space: nowrap;
 }
-/* Round only the outermost cells so the wrap's radius is preserved. */
-.data-table thead tr:first-child th:first-child { border-top-left-radius: var(--radius-md); }
-.data-table thead tr:first-child th:last-child  { border-top-right-radius: var(--radius-md); }
-.data-table tbody tr:last-child td:first-child { border-bottom-left-radius: var(--radius-md); }
-.data-table tbody tr:last-child td:last-child  { border-bottom-right-radius: var(--radius-md); }
+/* Round only the outermost cells: the wrap's radius minus its 1px border, or the fill covers the border. */
+.data-table thead tr:first-child th:first-child { border-top-left-radius: calc(var(--radius-lg) - 1px); }
+.data-table thead tr:first-child th:last-child  { border-top-right-radius: calc(var(--radius-lg) - 1px); }
+.data-table tbody tr:last-child td:first-child { border-bottom-left-radius: calc(var(--radius-lg) - 1px); }
+.data-table tbody tr:last-child td:last-child  { border-bottom-right-radius: calc(var(--radius-lg) - 1px); }
 .data-table tbody td {
   padding: 12px 16px;
   border-bottom: 1px solid var(--rule);
