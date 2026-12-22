@@ -1,4 +1,6 @@
-/* admin-look.css — one voice for the admin UI. Loaded last.
+/* admin-look.css — one voice for the admin UI. Loaded last in main.php
+   and install.php (before install.css); auth.php keeps utilities, polish,
+   widgets and sweep after it.
    Text in the interface font and normal case; red only where it warns;
    corners by size: controls 12, cards 16; every menu is the same surface. */
 

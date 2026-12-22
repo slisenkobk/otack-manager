@@ -2203,6 +2203,22 @@ published before any v2 endpoint goes live. We will keep v1 running for a
 documented sunset window (TBD, expected ≥ 6 months) so consumers have a
 migration runway.
 
+### 9.5 Behaviour changes in 1.11.0
+
+Release 1.11.0 changes how these v1 calls behave. No field was removed.
+
+- `POST /tasks/{id}/promote-to-project` moves the source task to the first done
+  column of its project, and a repeated call returns the project created the
+  first time. Before, the task stayed where it was and every call created
+  another project.
+- `POST /projects` creates the default board columns with the project.
+- `PATCH /projects/{id}` and the create and update calls for tasks, columns and
+  tags answer `422` to an unknown project status, a value longer than its limit
+  or a `due_date` that is not a date. Before, such values were stored or failed
+  with a database error. Removing the last owner of a project is also a `422`.
+- `DELETE /columns/{id}` answers `409` for the last done or the last backlog
+  column of a project, even with `force=true`.
+
 ---
 
 ## 10. Troubleshooting
