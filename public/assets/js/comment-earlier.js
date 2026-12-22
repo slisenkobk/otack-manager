@@ -2,6 +2,7 @@
 // keeps what the reader is looking at in place. Also opens #comment-N links to
 // comments that are older than the first portion.
 import { api } from './ui.js';
+import { skeleton, whileLoading } from './skeleton.js';
 import { logSilent, withButtonBusy } from './utils.js';
 
 function scroller(el) {
@@ -31,7 +32,7 @@ export function initEarlier({ root, list, url, item, onInsert }) {
       query.set('before', first.dataset.commentId);
     }
     if (until) query.set('until', until);
-    const res = await api(url + (url.includes('?') ? '&' : '?') + query);
+    const res = await whileLoading(api(url + (url.includes('?') ? '&' : '?') + query), skeleton('comment', 2), n => box.after(n));
 
     // Server partial (DOMParser); user text is never concatenated here.
     const doc = new DOMParser().parseFromString(res.html, 'text/html');

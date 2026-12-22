@@ -128,9 +128,41 @@ test('blur-save shows "Saved"; invalid value shows the inline error and keeps th
   await expect(page.locator('.toast')).toBeVisible();
 });
 
+test('the bottom bar shows the saving state; Done keeps the panel open on a refused value', async ({ page }) => {
+  await page.goto(`/crm?project=${projectId}`);
+  const status = page.locator('[data-panel-status]');
+  const input = page.locator('[data-panel-field="url_brief"] [data-panel-input]');
+  await expect(status).toHaveAttribute('data-panel-status', 'auto');
+  await input.fill('nope');
+  await expect(status).toHaveAttribute('data-panel-status', 'dirty');
+  await page.click('[data-panel-done]');
+  await expect(status).toHaveAttribute('data-panel-status', 'error');
+  await expect(input).toBeFocused();
+  await input.fill('https://example.com/done');
+  await page.click('[data-panel-done]');
+  await expect(page.locator('.crm-panel-host')).toBeHidden();
+  await page.goto(`/crm?project=${projectId}`);
+  await expect(input).toHaveValue('https://example.com/done');
+
+  // A half-filled add form is not lost silently either.
+  await page.locator('[data-panel-reminders] .crm-panel__add > summary').click();
+  await page.fill('[data-panel-form="reminder-add"] [name=text]', 'unsent');
+  await page.click('[data-panel-done]');
+  await expect(page.locator('[data-panel-form="reminder-add"] [type=submit]')).toBeFocused();
+});
+
+test('a skeleton stands in while the panel loads', async ({ page }) => {
+  await page.route('**/crm/api/projects/*/panel', async r => { await new Promise(s => setTimeout(s, 700)); await r.continue(); });
+  await page.goto(`/crm?project=${projectId}`);
+  await expect(page.locator('.crm-panel-host .skel').first()).toBeVisible();
+  await expect(page.locator('[data-crm-panel]')).toBeVisible();
+  await expect(page.locator('.skel')).toHaveCount(0);
+});
+
 test('stage select moves the card on the board', async ({ page }) => {
   await page.goto(`/crm?project=${projectId}`);
   const sel = page.locator('[data-panel-input][data-action="move"]');
+  await expect(sel).toBeVisible(); // evaluateAll does not wait for the panel
   const options = await sel.locator('option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value));
   const current = await sel.inputValue();
   const target = options.find(v => v !== current)!;

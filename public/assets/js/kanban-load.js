@@ -5,6 +5,7 @@
 
 import { t, logSilent } from './utils.js';
 import { syncStrips } from './board-strips.js';
+import { skeleton, whileLoading } from './skeleton.js';
 import { applySort, applyVisibility, isFilterActive, sortMode } from './kanban-toolbar.js';
 
 export function renderCounts(root) {
@@ -35,12 +36,13 @@ export function loadPage(root, list) {
 async function fetchPage(root, list, sentinel) {
   sentinel.dataset.label ||= sentinel.textContent.trim();
   sentinel.textContent = sentinel.dataset.label;
+  sentinel.hidden = true; // the placeholders stand for it
   const offset = +(list.dataset.loaded || 0);
   try {
-    const res = await fetch('/api/projects/' + root.dataset.projectId + '/columns/' + list.dataset.columnId + '/tasks?offset=' + offset + '&limit=50', {
+    const request = fetch('/api/projects/' + root.dataset.projectId + '/columns/' + list.dataset.columnId + '/tasks?offset=' + offset + '&limit=50', {
       headers: { 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' },
-    });
-    const data = await res.json();
+    }).then(async res => ({ res, data: await res.json() }));
+    const { res, data } = await whileLoading(request, skeleton('card', 2), n => sentinel.before(n));
     if (!res.ok || !data.ok) throw new Error('HTTP ' + res.status);
     // server-rendered HTML; parsed via DOMParser to avoid direct innerHTML assignment
     const doc = new DOMParser().parseFromString('<div>' + data.html + '</div>', 'text/html');
@@ -61,6 +63,8 @@ async function fetchPage(root, list, sentinel) {
     logSilent(e, 'kanban.lazyLoad');
     showRetry(root, list, sentinel);
     return false;
+  } finally {
+    sentinel.hidden = false;
   }
 }
 

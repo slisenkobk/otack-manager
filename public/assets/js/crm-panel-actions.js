@@ -2,6 +2,7 @@
 // stage move, payment / reminder forms and row actions, attachments init and
 // board sync via the `crm:project-updated` event (handled in crm-board.js).
 // Server partials are the only HTML inserted (DOMParser); user text never is.
+import { trackSave } from './panel-foot.js';
 import { UI } from './ui.js';
 import { t, withButtonBusy } from './utils.js';
 import { initAttachments } from './attachments.js';
@@ -74,10 +75,11 @@ const remember = input => { input.dataset.saved = input.value; };
 
 async function saveField(host, input) {
   const wrap = input.closest('[data-panel-field]');
-  if (!wrap || input.value === input.dataset.saved) return;
+  if (!wrap) return true;
+  setError(wrap, '');
+  if (input.value === input.dataset.saved) return true;
   const field = wrap.dataset.panelField;
   const id = idOf(host);
-  setError(wrap, '');
   input.setAttribute('aria-busy', 'true');
   const r = await call('/crm/api/projects/' + id + '/field', { field, value: input.value });
   input.removeAttribute('aria-busy');
@@ -85,7 +87,7 @@ async function saveField(host, input) {
     // A click beside the panel saves and closes at once (it may still be sliding out): then only a toast can tell.
     if (r.status === 422 && r.data && wrap.isConnected && !host.hidden) setError(wrap, r.data.error);
     else fail(r);
-    return; // the typed value stays
+    return false; // the typed value stays
   }
   remember(input);
   flashSaved(wrap);
@@ -93,6 +95,7 @@ async function saveField(host, input) {
   if (/^url_/.test(field)) syncLink(wrap, input.value);
   if (field === 'amount' || field === 'currency') refreshPart(host, '[data-panel-section="payments"]');
   if (r.data.board) boardSync({ board: r.data.board });
+  return true;
 }
 
 function applyClient(host, data) {
@@ -137,14 +140,14 @@ function syncLink(wrap, value) {
 async function moveStage(host, select) {
   const wrap = select.closest('[data-panel-field]');
   const stageId = Number(select.value);
-  if (select.value === select.dataset.saved) return;
+  if (select.value === select.dataset.saved) return true;
   setError(wrap, '');
   const id = idOf(host);
   const r = await call('/crm/api/projects/' + id + '/move', { stage_id: stageId });
   if (!r.ok) {
     select.value = select.dataset.saved;
     if (r.status === 422 && r.data) setError(wrap, r.data.error); else fail(r);
-    return;
+    return false;
   }
   remember(select);
   flashSaved(wrap);
@@ -159,6 +162,7 @@ async function moveStage(host, select) {
   rootOf(host).dataset.stageId = String(stageId);
   boardSync({ moved: { project_id: id, stage_id: stageId, columns: r.data.columns } });
   refreshPart(host, '[data-panel-pane="history"]');
+  return true;
 }
 
 // ── payment / reminder sections ─────────────────────────────────────────────
@@ -237,7 +241,7 @@ export function bindPanel(host) {
   host.addEventListener('change', e => {
     const input = e.target.closest('[data-panel-input]');
     if (!input) return;
-    if (input.dataset.action === 'move') moveStage(host, input); else saveField(host, input);
+    trackSave(host, input, input.dataset.action === 'move' ? moveStage(host, input) : saveField(host, input));
   });
   host.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.matches('input[data-panel-input]')) { e.preventDefault(); e.target.blur(); }

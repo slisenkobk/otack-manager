@@ -3,6 +3,7 @@
 // The only HTML inserted is the server partial (DOMParser); user text never is.
 import { UI } from './ui.js';
 import { api } from './ui-fetch.js';
+import { skeleton, whileLoading } from './skeleton.js';
 import { logSilent, withButtonBusy } from './utils.js';
 
 const root = document.querySelector('[data-crm-dashboard]');
@@ -59,7 +60,7 @@ async function showMore(box) {
   await withButtonBusy(btn, async () => {
     try {
       // Done reminders leave the open list, so the rows on screen are the offset.
-      const res = await api('/api/crm-reminders?offset=' + root.querySelectorAll('[data-reminder-id]').length);
+      const res = await whileLoading(api('/api/crm-reminders?offset=' + root.querySelectorAll('[data-reminder-id]').length), skeleton('line', 2), n => box.before(n));
       addGroups(res.html);
       if (res.remaining > 0) btn.textContent = res.label;
       else box.remove();

@@ -6,6 +6,7 @@
 // listens); without a listener it opens the regular project page. A
 // `?project=ID` deep link scrolls to and highlights the card and fires the
 // same event with detail.deepLink = true (no navigation).
+import { skeleton, whileLoading } from './skeleton.js';
 import { api, UI } from './ui.js';
 import { t, loadSortable, logSilent, withButtonBusy } from './utils.js';
 import { dispatchOpenProject } from './crm-open.js';
@@ -258,7 +259,7 @@ function init() {
   async function showMore(btn) {
     const col = btn.closest('[data-col]');
     await withButtonBusy(btn, async () => {
-      const res = await api('/crm/api/stages/' + col.dataset.stageId + '/cards?offset=' + encodeURIComponent(btn.dataset.offset));
+      const res = await whileLoading(api('/crm/api/stages/' + col.dataset.stageId + '/cards?offset=' + encodeURIComponent(btn.dataset.offset)), skeleton('card', 2), n => listOf(col).append(n));
       const list = listOf(col);
       const anchor = list.querySelector(':scope > [data-empty]');
       parseCards(res.html).forEach(c => list.insertBefore(c, anchor));
@@ -349,7 +350,7 @@ function init() {
     let timer = null, seq = 0;
     async function load() {
       const my = ++seq;
-      const res = await api('/crm/api/board/candidates?q=' + encodeURIComponent(search.value.trim())).catch(() => null);
+      const res = await whileLoading(api('/crm/api/board/candidates?q=' + encodeURIComponent(search.value.trim())), skeleton('row', 3), n => { empty.hidden = true; list.replaceChildren(n); }).catch(() => null);
       if (!res || my !== seq) return;
       list.replaceChildren(...res.projects.map(p => {
         const label = document.createElement('label');

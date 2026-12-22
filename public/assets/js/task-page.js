@@ -1,3 +1,4 @@
+import { skeleton, whileLoading } from './skeleton.js';
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
 import { initParticipants } from './task-participants.js';
@@ -290,7 +291,7 @@ const taskLabel = id => t('js.task.id').replace(':id', id);
       searchTimer = setTimeout(async () => {
         try {
           const url = '/api/tasks/' + taskId + '/links/search' + (q ? '?q=' + encodeURIComponent(q) : '');
-          const res = await api(url);
+          const res = await whileLoading(api(url), skeleton('row', 3), n => { results.replaceChildren(n); results.classList.add('is-open'); });
           renderResults(res.tasks || []);
         } catch (e) { logSilent(e, 'task-page.linkSearch'); }
       }, 150);

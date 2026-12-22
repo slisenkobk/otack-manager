@@ -383,9 +383,6 @@
 /* Side by side, not stacked: drop the "card under a card" margin, the grid gap
    is enough. The actions stay in view while the answers scroll. */
 .submission-detail > .submission-aside { margin-top: 0; }
-@media (min-width: 601px) {
-  .submission-aside { position: sticky; top: 0; }
-}
 
 .submission-answers { margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-5); }
 .submission-answers__row { display: flex; flex-direction: column; gap: var(--space-1); }

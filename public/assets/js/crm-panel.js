@@ -2,8 +2,10 @@
 // event from crm-board.js / crm-list.js. The drawer itself: drawer.js. Saving,
 // payments, reminders, stage move and board sync: crm-panel-actions.js.
 import { api } from './ui.js';
+import { skeleton, whileLoading } from './skeleton.js';
 import { createDrawer } from './drawer.js';
 import { bindPanel, initPanel } from './crm-panel-actions.js';
+import { bindFoot, resetFoot } from './panel-foot.js';
 import './crm-client-drawer.js'; // the client card opens over the panel
 
 let lastTab = 'overview'; // this session only, no storage
@@ -12,7 +14,7 @@ const drawer = createDrawer({
   param: 'project',
   url: id => '/crm/api/projects/' + id + '/panel',
   root: '[data-crm-panel]',
-  bind(host) {
+  bind(host, close) {
     host.addEventListener('click', e => {
       const b = e.target.closest('[data-panel-tab]');
       if (b) showTab(host, b.dataset.panelTab);
@@ -21,9 +23,11 @@ const drawer = createDrawer({
     });
     host.addEventListener('keydown', e => onTabKey(host, e));
     bindPanel(host);
+    bindFoot(host, close);
   },
   init(host) {
     initPanel(host);
+    resetFoot(host);
     showTab(host, lastTab);
   },
   returnTo(id) {
@@ -53,7 +57,7 @@ async function moreHistory(host, btn) {
   const id = host.querySelector('[data-crm-panel]').dataset.projectId;
   btn.disabled = true;
   try {
-    const data = await api('/crm/api/projects/' + id + '/panel?history=' + btn.dataset.historyMore);
+    const data = await whileLoading(api('/crm/api/projects/' + id + '/panel?history=' + btn.dataset.historyMore), skeleton('row', 3), n => btn.before(n));
     const pane = new DOMParser().parseFromString(data.html, 'text/html').querySelector('[data-panel-pane="history"]');
     if (btn.isConnected) btn.closest('[data-panel-pane]').replaceChildren(...document.importNode(pane, true).childNodes);
   } catch { btn.disabled = false; } // api() showed the reason

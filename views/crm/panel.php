@@ -50,4 +50,6 @@ $tabs = [
   <section class="crm-panel__pane" role="tabpanel" id="crm-panel-pane-history" aria-labelledby="crm-panel-tab-history" data-panel-pane="history" hidden>
     <?php require __DIR__ . '/panel-history.php'; ?>
   </section>
+
+  <?php require __DIR__ . '/panel-foot.php'; ?>
 </div>

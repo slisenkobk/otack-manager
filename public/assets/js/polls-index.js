@@ -1,3 +1,4 @@
+import { skeletonRows, whileLoading } from './skeleton.js';
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
 
@@ -95,7 +96,7 @@ if (votersTable && loadMoreBtn) {
     const offset = parseInt(loadMoreBtn.dataset.offset, 10) || 0;
     loadMoreBtn.disabled = true;
     try {
-      const res = await api('/api/polls/' + pollId + '/voters?offset=' + offset);
+      const res = await whileLoading(api('/api/polls/' + pollId + '/voters?offset=' + offset), skeletonRows(votersTable), (...rows) => tbody.append(...rows));
       if (res.items?.length) {
         for (const v of res.items) tbody.appendChild(renderVoterRow(v));
       }

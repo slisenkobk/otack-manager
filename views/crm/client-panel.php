@@ -103,4 +103,6 @@ $saved = '<span class="crm-saved" data-saved role="status" aria-live="polite"></
       </div>
     </section>
   </div>
+
+  <?php require __DIR__ . '/panel-foot.php'; ?>
 </div>

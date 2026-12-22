@@ -1,0 +1,7 @@
+/* sticky-aside.css — a side panel stays in view while the main column scrolls.
+   A panel taller than the window first scrolls to its end and stops there:
+   sticky-aside.js gives --aside-top, how far above the edge it may go. */
+@media (min-width: 721px) { .task-sidebar, .project-sidebar { position: sticky; top: var(--aside-top, 0px); } }
+@media (min-width: 601px) { .submission-aside { position: sticky; top: var(--aside-top, 0px); } }
+@media (min-width: 961px) { .knowledge-rail { top: var(--aside-top, 0px); } }
+@media (max-width: 960px) { .knowledge-rail { position: static; } }

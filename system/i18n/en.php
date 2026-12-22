@@ -1210,7 +1210,6 @@ return [
     'knowledge.flash.category_deleted' => 'Category deleted.',
 
     // JS i18n for knowledge.js
-    'js.knowledge.preview_loading'     => 'Rendering preview…',
     'js.knowledge.preview_empty'       => 'Preview is empty — start writing in the Edit tab.',
     'js.knowledge.preview_failed'      => 'Preview failed. Switch back to Edit and retry.',
     'js.knowledge.comment_added'       => 'Comment posted',
@@ -1391,6 +1390,11 @@ return [
     'js.crm_board.added' => 'Project added to the pipeline',
     'js.crm_board.pick_required' => 'Pick a project.',
     'js.crm_panel.saved' => 'Saved',
+    'js.panel_foot.auto' => 'Changes are saved automatically',
+    'js.panel_foot.dirty' => 'Not saved yet',
+    'js.panel_foot.saving' => 'Saving…',
+    'js.panel_foot.saved' => 'All changes saved',
+    'js.panel_foot.error' => 'Some changes are not saved',
     'js.crm_panel.loading' => 'Loading…',
     'js.crm_panel.load_failed' => 'Couldn\'t load the project.',
     'js.crm_panel.retry' => 'Retry',
@@ -1410,6 +1414,7 @@ return [
     'js.crm_panel.receipt_date_invalid' => 'Enter the date the money arrived.',
     'js.crm_panel.receipt_date_future' => 'The date received can\'t be in the future.',
     'crm.panel.close' => 'Close panel',
+    'crm.panel.done' => 'Done',
     'crm.panel.tabs_aria' => 'Project sections',
     'crm.panel.tab.overview' => 'Overview',
     'crm.panel.tab.tasks' => 'Tasks',

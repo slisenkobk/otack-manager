@@ -13,16 +13,18 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
       <div><dt><?= e(t('crm.panel.payments.paid')) ?></dt><dd class="mono" data-total="paid"><?= e(CrmMoney::format($paid, $cur, $locale)) ?></dd></div>
       <div><dt><?= e(t('crm.panel.payments.remaining')) ?></dt><dd class="mono" data-total="remaining"><?= e(CrmMoney::format($remaining, $cur, $locale)) ?></dd></div>
     </dl>
-    <?php if ($payStatus): ?>
-      <span class="crm-pay crm-pay--<?= e($payStatus) ?>" data-pay-status="<?= e($payStatus) ?>"><?= e(match ($payStatus) {
-          'paid'    => t('crm_board.pay.paid'),
-          'partial' => t('crm_board.pay.partial'),
-          default   => t('crm_board.pay.expected'),
-      }) ?></span>
-    <?php endif; ?>
   </div>
   <div class="crm-panel__paybody">
-    <h4 class="crm-panel__h crm-panel__h--sub"><?= e(t('crm.panel.payments.title')) ?></h4>
+    <div class="crm-panel__group-head">
+      <h4 class="crm-panel__h crm-panel__h--sub"><?= e(t('crm.panel.payments.title')) ?></h4>
+      <?php if ($payStatus): ?>
+        <span class="crm-pay crm-pay--<?= e($payStatus) ?>" data-pay-status="<?= e($payStatus) ?>"><?= e(match ($payStatus) {
+            'paid'    => t('crm_board.pay.paid'),
+            'partial' => t('crm_board.pay.partial'),
+            default   => t('crm_board.pay.expected'),
+        }) ?></span>
+      <?php endif; ?>
+    </div>
     <ul class="crm-panel__list" data-payment-list>
       <?php foreach ($payments as $p): $isPaid = (string)($p['paid_date'] ?? '') !== '';
         $meta = array_filter([

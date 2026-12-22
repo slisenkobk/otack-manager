@@ -18,6 +18,7 @@
 // two sites are isolated in `injectSanitizedHtml()` and `setProse()` so
 // the trust boundary is auditable.
 
+import { skeleton, whileLoading } from './skeleton.js';
 import { UI } from './ui.js';
 import { api } from './ui-fetch.js';
 import { t } from './utils.js';
@@ -55,12 +56,12 @@ function initEditor() {
     if (mode === 'preview') {
       source.hidden  = true;
       preview.hidden = false;
-      setMutedText(preview, t('js.knowledge.preview_loading'));
       try {
-        const data = await api('/knowledge/preview', {
+        const request = api('/knowledge/preview', {
           method: 'POST',
           body: JSON.stringify({ body_md: source.value || '' }),
         });
+        const data = await whileLoading(request, skeleton('text', 2), n => preview.replaceChildren(n));
         const html = (data && data.body_html) || '';
         if (html.trim() === '') {
           setMutedText(preview, t('js.knowledge.preview_empty'));

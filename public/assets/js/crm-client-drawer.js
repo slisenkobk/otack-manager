@@ -7,6 +7,7 @@ import { UI } from './ui.js';
 import { t } from './utils.js';
 import { post, crmField, crmInput } from './crm-clients.js';
 import { createDrawer } from './drawer.js';
+import { bindFoot, resetFoot, trackSave } from './panel-foot.js';
 
 let root = null;
 let clientId = '';
@@ -30,6 +31,10 @@ function bindInlineSave(input, url) {
     const value = input.value;
     if (busy || value.trim() === input.dataset.original.trim()) return;
     busy = true;
+    await trackSave(drawer.host, input, send(value));
+    busy = false;
+  }
+  async function send(value) {
     try {
       const res = await post(url(), { [input.dataset.field]: value });
       const stored = (res.client || res.contact || {})[input.dataset.field];
@@ -37,11 +42,13 @@ function bindInlineSave(input, url) {
       input.dataset.original = input.value;
       flashSaved(input);
       syncShown(input);
+      return true;
     } catch {
       // api() already toasted the reason. Typed text stays (Esc reverts);
       // a select has nothing typed, so it shows the saved choice again.
       if (input.tagName === 'SELECT') input.value = input.dataset.original;
-    } finally { busy = false; }
+      return false;
+    }
   }
   input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'blur', save);
   input.addEventListener('keydown', e => {
@@ -228,12 +235,13 @@ const drawer = createDrawer({
   param: 'client',
   url: id => '/crm/api/clients/' + id + '/panel',
   root: '[data-crm-client]',
-  bind() {},
+  bind: bindFoot,
   init(host) {
     root = host.querySelector('[data-crm-client]');
     clientId = root.dataset.id;
     initDetails();
     initContacts();
+    resetFoot(host);
   },
   returnTo: id => document.querySelector('.crm-table [data-open-client="' + id + '"]'),
   onClose(id) {

@@ -4,22 +4,45 @@
 // (full-screen sheet below 1024) with a focus trap; Esc, the cross and a click
 // on the dimmed page close it. Drawers can lie on each other: keys go to the top one.
 import { t } from './utils.js';
+import { skeleton } from './skeleton.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 const stack = []; // open drawers, the top one last
 
-function stateNode(kind, message) {
+// The shape of a card while it loads: title bar, groups of fields, a way out.
+function loadingNode(message) {
+  const box = document.createElement('div');
+  box.setAttribute('role', 'status');
+  const said = document.createElement('span');
+  said.className = 'sr-only';
+  said.textContent = message;
+  const head = document.createElement('div');
+  head.className = 'skel-drawer__head';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'crm-panel__close';
+  close.setAttribute('data-panel-close', '');
+  close.setAttribute('aria-label', t('js.crm_panel.close'));
+  const x = document.createElement('i');
+  x.className = 'fa-solid fa-xmark';
+  x.setAttribute('aria-hidden', 'true');
+  close.append(x);
+  const title = skeleton('title', 1);
+  title.classList.add('skel-drawer__title');
+  head.append(title, close);
+  const body = document.createElement('div');
+  body.className = 'skel-drawer__body';
+  body.append(skeleton('field', 4), skeleton('field', 4), skeleton('row', 2));
+  box.append(said, head, body);
+  return box;
+}
+
+function errorNode(message) {
   const box = document.createElement('div');
   box.className = 'crm-panel-state';
-  box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  box.setAttribute('role', 'alert');
   const row = () => { const r = document.createElement('div'); r.className = 'crm-panel-state__row'; box.appendChild(r); return r; };
   const line = row();
-  if (kind === 'loading') {
-    const sp = document.createElement('span');
-    sp.className = 'crm-panel-state__spinner';
-    sp.setAttribute('aria-hidden', 'true');
-    line.appendChild(sp);
-  }
   const text = document.createElement('span');
   text.textContent = message;
   line.appendChild(text);
@@ -32,7 +55,7 @@ function stateNode(kind, message) {
     b.textContent = label;
     actions.appendChild(b);
   };
-  if (kind === 'error') mk('data-panel-retry', t('js.crm_panel.retry'), 'btn--secondary');
+  mk('data-panel-retry', t('js.crm_panel.retry'), 'btn--secondary');
   mk('data-panel-close', t('js.crm_panel.close'), 'btn--ghost');
   return box;
 }
@@ -56,7 +79,7 @@ document.addEventListener('keydown', e => {
  * @param {string} o.param    query parameter that keeps the open id (?project=ID)
  * @param {(id:number)=>string} o.url   endpoint answering {html}
  * @param {string} o.root     selector of the partial's root element
- * @param {(host:HTMLElement)=>void} o.bind    once, when the host is created
+ * @param {(host:HTMLElement, close:()=>void)=>void} o.bind    once, when the host is created
  * @param {(host:HTMLElement)=>void} o.init    after every insert
  * @param {(id:number)=>?HTMLElement} [o.returnTo]   where the focus goes after closing
  * @param {(id:number)=>void} [o.onClose]
@@ -89,11 +112,11 @@ export function createDrawer(o) {
       if (e.target.closest('[data-panel-close]')) close();
       else if (e.target.closest('[data-panel-retry]')) load();
     });
-    o.bind(host);
+    o.bind(host, close);
   }
 
   function showState(kind, message) {
-    host.replaceChildren(stateNode(kind, message));
+    host.replaceChildren(kind === 'loading' ? loadingNode(message) : errorNode(message));
     host.setAttribute('aria-label', message);
   }
 

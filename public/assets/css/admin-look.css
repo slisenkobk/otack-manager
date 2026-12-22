@@ -73,7 +73,7 @@ input[type="file"]::file-selector-button {
   box-shadow: 0 20px 44px -18px rgba(26, 22, 18, 0.34), 0 4px 12px rgba(26, 22, 18, 0.06);
 }
 .custom-select__opt, .row-menu__item, .crm-menu__item, .user-menu__item, .user-menu__item--form > button,
-.member-dropdown__row, .tag-picker .dropdown .tag-opt, .linked-tasks__results .linked-result {
+.member-dropdown__row, .assignee-dropdown__row, .participants-picker__row, .tag-dropdown__row, .tag-picker .dropdown .tag-opt, .linked-tasks__results .linked-result {
   border-bottom: 0;
   border-radius: var(--radius);
 }

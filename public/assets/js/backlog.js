@@ -1,3 +1,4 @@
+import { skeleton, whileLoading } from './skeleton.js';
 import { api, UI } from './ui.js';
 import { logSilent, t } from './utils.js';
 
@@ -41,10 +42,10 @@ if (root) {
         io.unobserve(sentinel);
         const offset = +(list.dataset.loaded || 0);
         try {
-          const res = await fetch('/api/projects/' + projId + '/columns/' + colId + '/tasks?offset=' + offset + '&limit=50&format=backlog', {
+          const request = fetch('/api/projects/' + projId + '/columns/' + colId + '/tasks?offset=' + offset + '&limit=50&format=backlog', {
             headers: { 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' },
-          });
-          const data = await res.json();
+          }).then(res => res.json());
+          const data = await whileLoading(request, skeleton('row', 3, 'li'), n => sentinel.before(n));
           if (!data.ok) continue;
           const doc = new DOMParser().parseFromString('<ul>' + data.html + '</ul>', 'text/html');
           const newRows = doc.querySelector('ul') ? Array.from(doc.querySelector('ul').children) : [];

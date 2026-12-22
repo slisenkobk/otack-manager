@@ -64,6 +64,8 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-ux.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-look.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/controls.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/skeleton.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/sticky-aside.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/motion.css')) ?>">
 <?= app_brand_style_tag() ?>
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -94,6 +96,7 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <?php require APP_ROOT . '/views/partials/lightbox-root.php'; ?>
 <script type="module" src="<?= e(asset_url('/assets/js/theme.js')) ?>"></script>
 <script type="module" src="<?= e(asset_url('/assets/js/page-enter.js')) ?>"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/sticky-aside.js')) ?>"></script>
 <?php // Dynamic style bridge — copies `data-bg` / `data-tag-color` / `data-width-pct`
       // / `data-height-pct` / `data-color` onto inline CSS properties via
       // `el.style.setProperty(...)`. CSP `style-src` does not govern these JS
