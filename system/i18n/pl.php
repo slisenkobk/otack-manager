@@ -258,6 +258,7 @@ return [
     'tasks.unknown_user'    => 'nieznany',
     'tasks.promote_to_project' => 'Promuj do projektu',
     'tasks.promoted.project' => 'Projekt utworzony z tego zadania',
+    'tasks.promoted.no_access' => 'Nie masz do niego dostępu',
     'tasks.promoted.no_done_column' => 'Projekt utworzony. Zadanie zostało na miejscu: jego tablica nie ma kolumny na ukończone.',
     'tasks.error.title_too_long' => 'Tytuł zadania jest za długi: maksymalnie :max znaków',
     'tasks.delete_btn'      => 'Usuń zadanie',

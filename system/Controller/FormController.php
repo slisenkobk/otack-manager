@@ -36,7 +36,8 @@ final class FormController extends BaseController
 
     public function index(Request $req, array $params = []): void {
         $query = trim((string)($req->query['q'] ?? ''));
-        $list  = $this->forms->listAll($query);
+        // Managers see only what they can open (canEdit).
+        $list  = array_values(array_filter($this->forms->listAll($query), fn($f) => $this->canEdit($f)));
         $csrf = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', [
             'user' => $this->user, 'activeNav' => 'forms', 'csrfToken' => $csrf,
@@ -60,6 +61,7 @@ final class FormController extends BaseController
         $id = isset($params['id']) ? (int)$params['id'] : 0;
         $form = $id ? $this->forms->findById($id) : null;
         if ($id && !$form) { Response::notFound(); return; }
+        if ($form && !$this->canEdit($form)) { Response::forbidden('You do not own this form'); return; }
 
         $isAdmin   = RolePolicy::isAdmin($this->user);
         $projects  = $this->projects->listForUser((int)$this->user['id'], $isAdmin);
@@ -134,8 +136,7 @@ final class FormController extends BaseController
             $id = (int)$params['id'];
             $existing = $this->forms->findById($id);
             if (!$existing) { Response::json(['error' => 'Not found'], 404); return; }
-            // managers can only edit forms they created (admin: any)
-            if (!RolePolicy::isAdmin($this->user) && (int)$existing['created_by'] !== (int)$this->user['id']) {
+            if (!$this->canEdit($existing)) {
                 Response::json(['error' => 'Forbidden'], 403); return;
             }
             $this->forms->update($id, [
@@ -188,7 +189,7 @@ final class FormController extends BaseController
         $id = (int)$params['id'];
         $form = $this->forms->findById($id);
         if (!$form) { Response::json(['error' => 'Not found'], 404); return; }
-        if (!RolePolicy::isAdmin($this->user) && (int)$form['created_by'] !== (int)$this->user['id']) {
+        if (!$this->canEdit($form)) {
             Response::json(['error' => 'Forbidden'], 403); return;
         }
         $hash = $this->forms->rotateHash($id);
@@ -203,7 +204,7 @@ final class FormController extends BaseController
         $id = (int)$params['id'];
         $form = $this->forms->findById($id);
         if (!$form) { Response::json(['error' => 'Not found'], 404); return; }
-        if (!RolePolicy::isAdmin($this->user) && (int)$form['created_by'] !== (int)$this->user['id']) {
+        if (!$this->canEdit($form)) {
             Response::json(['error' => 'Forbidden'], 403); return;
         }
         $title = $form['title'];
@@ -225,7 +226,7 @@ final class FormController extends BaseController
         $id  = (int)$params['id'];
         $src = $this->forms->findById($id);
         if (!$src) { Response::json(['error' => 'Not found'], 404); return; }
-        if (!RolePolicy::isAdmin($this->user) && (int)$src['created_by'] !== (int)$this->user['id']) {
+        if (!$this->canEdit($src)) {
             Response::json(['error' => 'Forbidden'], 403); return;
         }
 
@@ -269,6 +270,11 @@ final class FormController extends BaseController
             'form_id' => $newId, 'title' => $newTitle, 'actor_name' => $this->user['name'],
         ]);
         Response::json(['ok' => true, 'id' => $newId, 'url' => '/forms/' . $newId]);
+    }
+
+    /** Admin: any form. Manager: only forms they created. */
+    private function canEdit(array $form): bool {
+        return RolePolicy::isAdmin($this->user) || (int)$form['created_by'] === (int)$this->user['id'];
     }
 
     /**

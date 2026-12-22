@@ -51,7 +51,7 @@ final class ProjectsHandler extends BaseHandler
         catch (\InvalidArgumentException $e) {
             return ApiResponse::error(422, 'validation_failed', 'name is required', ['name' => 'required']);
         }
-        if (mb_strlen($name) > ProjectRepository::NAME_MAX) return self::nameTooLong();
+        if ($err = $this->tooLong('name', $name, ProjectRepository::NAME_MAX)) return $err;
         // ProjectRepository::create signature: (name, description, createdBy, color)
         $id = $this->svc('projects')->create(
             $name,
@@ -86,7 +86,9 @@ final class ProjectsHandler extends BaseHandler
             if ($v === null) continue;
             $patch[$f] = $f === 'description' ? self::sanitizeDescription($v) : $v;
         }
-        if (mb_strlen($patch['name'] ?? '') > ProjectRepository::NAME_MAX) return self::nameTooLong();
+        foreach (ProjectRepository::FIELD_MAX as $f => $max) {
+            if ($err = $this->tooLong($f, $patch[$f] ?? '', $max)) return $err;
+        }
         if ($patch) $this->svc('projects')->update($id, $patch);
         $fresh = $this->svc('projects')->findById($id);
         // Mirrors ProjectController::update, which notifies on every save.
@@ -215,12 +217,6 @@ final class ProjectsHandler extends BaseHandler
     private static function sanitizeDescription(?string $html): ?string
     {
         return $html === null ? null : \App\Service\HtmlSanitizer::clean($html);
-    }
-
-    private static function nameTooLong(): array
-    {
-        return ApiResponse::error(422, 'validation_failed',
-            'name must be at most ' . ProjectRepository::NAME_MAX . ' characters', ['name' => 'too_long']);
     }
 
     private function serializeMany(array $rows): array

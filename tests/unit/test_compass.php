@@ -204,6 +204,7 @@ it('clearOrphanUploads keeps avatars, attachments and images embedded in text', 
     $wikiImg  = _old_upload($uploads, 'wiki.gif');
     $wikiOld  = _old_upload($uploads, 'wiki-v1.gif');
     $formImg  = _old_upload($uploads, 'form.jpg');
+    $stepImg  = _old_upload($uploads, 'step.jpg');
     $absImg   = _old_upload($uploads, 'abs.jpg');
     $ghost    = _old_upload($uploads, 'ghost.jpg');
 
@@ -219,18 +220,19 @@ it('clearOrphanUploads keeps avatars, attachments and images embedded in text', 
                    VALUES ('p', 'P', ?, 1, ?, ?)")->execute(["Intro\n\n![](https://otack.example.com/$wikiImg)", $now, $now]);
     $pdo->prepare("INSERT INTO knowledge_page_versions (page_id, title, body_md, snapshot_by, snapshot_at)
                    VALUES (1, 'P', ?, 1, ?)")->execute(["old: /$wikiOld", $now]);
-    $pdo->prepare("INSERT INTO forms (hash, title, fields_json, created_by, created_at, updated_at)
-                   VALUES ('h1', 'F', ?, 1, ?, ?)")->execute([json_encode([['image' => '/' . $formImg]]), $now, $now]);
+    $pdo->prepare("INSERT INTO forms (hash, title, fields_json, steps_json, created_by, created_at, updated_at)
+                   VALUES ('h1', 'F', ?, ?, 1, ?, ?)")
+        ->execute([json_encode([['image' => '/' . $formImg]]), json_encode([['note' => "https://h.example/$stepImg"]]), $now, $now]);
     $pdo->prepare("INSERT INTO settings (key, value) VALUES ('x_logo', ?)")->execute(["https://h.example/$absImg"]);
 
     $stats = $svc->uploadsStats();
-    assert_eq(9, $stats['total']);
+    assert_eq(10, $stats['total']);
     assert_eq(1, $stats['orphan'], 'only the ghost is an orphan');
 
     $res = $svc->clearOrphanUploads();
     assert_eq(1, $res['deleted']);
     assert_eq([$ghost], $res['files']);
-    foreach ([$avatar, $attach, $taskImg, $cmtImg, $wikiImg, $wikiOld, $formImg, $absImg] as $rel) {
+    foreach ([$avatar, $attach, $taskImg, $cmtImg, $wikiImg, $wikiOld, $formImg, $stepImg, $absImg] as $rel) {
         assert_true(is_file(dirname($uploads) . '/' . $rel), "$rel must survive");
     }
     assert_true(!is_file(dirname($uploads) . '/' . $ghost), 'ghost moved out');

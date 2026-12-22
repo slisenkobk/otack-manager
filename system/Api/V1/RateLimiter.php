@@ -95,10 +95,8 @@ final class RateLimiter
      * Positional parameters (in order):
      *   1: token_id (INSERT value)
      *   2: window_start (INSERT value = now)
-     *   3: windowSeconds (predicate for stale window)
-     *   4: now (predicate compare)
-     *   5: windowSeconds (predicate for stale window — count branch)
-     *   6: now (predicate compare — count branch)
+     *   3, 5: windowSeconds (predicate for stale window, one per column)
+     *   4, 6: now (predicate compare, one per column)
      *
      * On INSERT: count=1, window_start=now.
      * On CONFLICT: if the existing row's window_start is stale (i.e.
@@ -113,11 +111,13 @@ final class RateLimiter
             // In MySQL ON DUPLICATE KEY, bare column references mean the
             // EXISTING row's column; VALUES(col) is the proposed INSERT
             // value. We pass `now` and `windowSeconds` as additional
-            // positional params for the CASE predicate.
+            // positional params for the CASE predicate. `count` goes first:
+            // MySQL applies the assignments left to right, so after
+            // window_start is reset the predicate would never be true again.
             return 'INSERT INTO api_rate_limits (token_id, window_start, count) VALUES (?, ?, 1)
                     ON DUPLICATE KEY UPDATE
-                      window_start = CASE WHEN window_start + ? <= ? THEN VALUES(window_start) ELSE window_start END,
-                      count        = CASE WHEN window_start + ? <= ? THEN 1                     ELSE count + 1   END';
+                      count        = CASE WHEN window_start + ? <= ? THEN 1                     ELSE count + 1   END,
+                      window_start = CASE WHEN window_start + ? <= ? THEN VALUES(window_start) ELSE window_start END';
         }
         // SQLite: bare column references in DO UPDATE refer to the existing
         // row; `excluded.col` is the INSERT-candidate value.

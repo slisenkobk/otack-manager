@@ -35,21 +35,34 @@ final class AttachmentRepository
      * uploader and date, pointing at the same `filename`. The file on disk is
      * shared, so it may only be removed through AttachmentRemover.
      *
+     * Call it inside a transaction. Every source row is locked and read again,
+     * so a row deleted meanwhile is skipped, and AttachmentRemover waits until
+     * the copy is visible. SQLite needs no row lock: it has one writer at a time.
+     *
      * @param list<array<string,mixed>> $rows attachment rows
+     * @return int number of rows copied
      */
-    public function copyRows(array $rows, string $toType, int $toId): void
+    public function copyRows(array $rows, string $toType, int $toId): int
     {
+        $forUpdate = \App\Database\Connection::driverFor($this->pdo)?->name() === 'mysql' ? ' FOR UPDATE' : '';
+        $source = $this->pdo->prepare('SELECT * FROM attachments WHERE id = ?' . $forUpdate);
         $stmt = $this->pdo->prepare(
             'INSERT INTO attachments
                 (entity_type, entity_id, filename, original_name, mime, size, is_image, uploaded_by, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        foreach ($rows as $a) {
+        $copied = 0;
+        foreach ($rows as $row) {
+            $source->execute([(int)$row['id']]);
+            $a = $source->fetchAll()[0] ?? null;
+            if (!$a) continue;
             $stmt->execute([
                 $toType, $toId, $a['filename'], $a['original_name'], $a['mime'], (int)$a['size'],
                 (int)$a['is_image'], (int)$a['uploaded_by'], $a['created_at'],
             ]);
+            $copied++;
         }
+        return $copied;
     }
 
     /** Is the stored file still referenced by any attachment row? */
@@ -99,30 +112,6 @@ final class AttachmentRepository
             $out[(int)$a['entity_id']][] = $a;
         }
         return $out;
-    }
-
-    /**
-     * Returns attachments belonging to the task itself plus any files attached to comments
-     * on that task — single chronological list for the task's "Attachments" panel.
-     *
-     * @return list<array<string,mixed>>
-     */
-    public function listForTaskAggregate(int $taskId): array
-    {
-        $stmt = $this->pdo->prepare(
-            "SELECT * FROM (
-                SELECT a.*, NULL AS comment_id
-                FROM attachments a
-                WHERE a.entity_type = 'task' AND a.entity_id = ?
-                UNION ALL
-                SELECT a.*, c.id AS comment_id
-                FROM attachments a
-                INNER JOIN comments c ON c.id = a.entity_id
-                WHERE a.entity_type = 'comment' AND c.entity_type = 'task' AND c.entity_id = ?
-             ) ORDER BY created_at ASC"
-        );
-        $stmt->execute([$taskId, $taskId]);
-        return $stmt->fetchAll();
     }
 
     /** Row only. Use App\Service\AttachmentRemover to drop the file with it. */

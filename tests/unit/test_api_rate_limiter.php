@@ -66,3 +66,13 @@ it('enforces exact count-equals-max boundary in a tight loop', function () {
     assert_eq(60, $allowed);
     assert_eq(5,  $blocked);
 });
+
+it('MySQL statement resets count before window_start (assignments run left to right there)', function () {
+    // The live check is in test_mysql_live.php; this one guards the order everywhere.
+    $pdo = _rlPdo();
+    $drivers = new ReflectionProperty(\App\Database\Connection::class, 'driverFor');
+    $drivers->getValue()[$pdo] = new \App\Database\Driver\MysqlDriver('mysql:host=x', null, null);
+    $sql = (new ReflectionMethod(RateLimiter::class, 'upsertSql'))->invoke(new RateLimiter($pdo));
+    $update = substr($sql, (int)strpos($sql, 'ON DUPLICATE KEY UPDATE'));
+    assert_true(preg_match('/\bcount\s*=.*\bwindow_start\s*=/s', $update) === 1, $sql);
+});

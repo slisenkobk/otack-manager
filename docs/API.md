@@ -638,8 +638,9 @@ stores a literal empty string, not `null`.
 
 - `403 forbidden` — caller cannot edit.
 - `404 not_found` — no such project.
-- `422 validation_failed` — unknown `status`, or `name` longer than 255
-  characters.
+- `422 validation_failed` — unknown `status`, or a value longer than its
+  limit: `name` 255 characters, `repo_url` and `dev_url` 500,
+  `default_branch` and `dev_branch` 100, `color` 8.
 
 ---
 

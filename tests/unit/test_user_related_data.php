@@ -18,7 +18,7 @@ it('every foreign key to users without ON DELETE counts as related data', functi
         }
         assert_true(count($keys) >= 6, 'schema read');
         // Content that would vanish or lose its author without an error.
-        array_push($keys, ['knowledge_pages', 'author_id'], ['forms', 'created_by'], ['polls', 'created_by'], ['short_links', 'created_by']);
+        array_push($keys, ['knowledge_pages', 'author_id'], ['knowledge_page_versions', 'snapshot_by'], ['forms', 'created_by'], ['polls', 'created_by'], ['short_links', 'created_by']);
         $pdo->exec('PRAGMA foreign_keys = OFF');
         $users = $s['services']['users'];
         foreach ($keys as [$table, $column]) {

@@ -137,14 +137,11 @@ final class TaskPromotion
     /** Comments with their files, the task's files, tags. @return int number of files */
     private function copyContent(int $taskId, int $projectId): int
     {
-        $taskFiles = $this->attachments->listFor('task', $taskId);
-        $this->attachments->copyRows($taskFiles, 'project', $projectId);
-        $count = count($taskFiles);
+        $count = $this->attachments->copyRows($this->attachments->listFor('task', $taskId), 'project', $projectId);
 
         $map = $this->comments->copyThread('task', $taskId, 'project', $projectId);
         foreach ($this->attachments->listForComments(array_keys($map)) as $commentId => $files) {
-            $this->attachments->copyRows($files, 'comment', $map[$commentId]);
-            $count += count($files);
+            $count += $this->attachments->copyRows($files, 'comment', $map[$commentId]);
         }
 
         // Task tags live in the 'task' scope: find or create the sibling with

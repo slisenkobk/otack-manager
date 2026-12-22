@@ -24,6 +24,7 @@ use App\Repository\TaskRepository;
 final class EntityLifecycle
 {
     public function __construct(
+        private \PDO $db,
         private TaskRepository $tasks,
         private ProjectRepository $projects,
         private TaskColumnRepository $columns,
@@ -77,7 +78,8 @@ final class EntityLifecycle
     /**
      * Delete a kanban column. Its tasks go to $moveTo, or — with $deleteTasks
      * (the API's force flag) — through deleteTask() one by one, so submissions,
-     * poll summaries and links don't keep pointing at them.
+     * poll summaries and links don't keep pointing at them; all of it or
+     * nothing. Files stay on disk, as with any task delete.
      *
      * A project always keeps one done and one backlog column: counters, the
      * dashboard and the backlog tab have nothing to work with otherwise.
@@ -100,11 +102,23 @@ final class EntityLifecycle
         if ($moveTo !== null && !in_array($moveTo, array_map('intval', array_column($rest, 'id')), true)) {
             throw new ColumnRuleViolation('move_to_foreign');
         }
-        if ($moveTo === null && $this->tasks->countForColumn($id) > 0) {
-            if (!$deleteTasks) throw new ColumnRuleViolation('has_tasks');
-            foreach ($this->tasks->listForColumnPaged($id, PHP_INT_MAX, 0) as $t) $this->deleteTask((int)$t['id']);
+        if ($moveTo !== null || $this->tasks->countForColumn($id) === 0) {
+            $this->columns->delete($id, $moveTo);
+            return;
         }
-        $this->columns->delete($id, $moveTo);
+        if (!$deleteTasks) throw new ColumnRuleViolation('has_tasks');
+        $this->db->beginTransaction();
+        try {
+            // A no-op write takes the lock before the tasks are read (see
+            // TaskPromotion::promote), so no task slips into the column meanwhile.
+            $this->db->prepare('UPDATE task_columns SET position = position WHERE id = ?')->execute([$id]);
+            foreach ($this->tasks->listForColumnPaged($id, PHP_INT_MAX, 0) as $t) $this->deleteTask((int)$t['id']);
+            $this->columns->delete($id);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     /**

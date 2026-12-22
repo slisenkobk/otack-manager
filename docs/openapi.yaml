@@ -612,15 +612,15 @@ paths:
               type: object
               properties:
                 name: { type: string, maxLength: 255 }
-                color: { type: string }
+                color: { type: string, maxLength: 8 }
                 description: { type: string, description: 'Sanitised HTML, authored in the WYSIWYG editor. Sanitised on write - disallowed tags and attributes are stripped, so the stored value may differ from what was sent.' }
                 status:
                   type: string
                   enum: [active, planning, under_review, on_hold, archived]
-                repo_url: { type: string, example: 'git@github.com:org/repo.git' }
-                default_branch: { type: string, example: main }
-                dev_branch: { type: string, example: develop }
-                dev_url: { type: string, example: 'https://dev.example.com' }
+                repo_url: { type: string, maxLength: 500, example: 'git@github.com:org/repo.git' }
+                default_branch: { type: string, maxLength: 100, example: main }
+                dev_branch: { type: string, maxLength: 100, example: develop }
+                dev_url: { type: string, maxLength: 500, example: 'https://dev.example.com' }
                 agent_instructions: { type: string, description: 'Plain text, read by automated workers.' }
             example: { status: archived }
       responses:

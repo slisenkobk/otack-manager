@@ -132,8 +132,8 @@ final class TaskController extends BaseController {
             $this->participants->listForTask($id), fn($p) => $p['user_id'] !== $assigneeId
         ));
         $createdBy = $this->users->findById((int)$task['created_by']);
-        // The project made from this task. Its name is the task's own title, so
-        // it is shown to everyone here, as a link only to those who can open it.
+        // The project made from this task: name and link only for those who can
+        // open it (it may have been renamed since), a neutral line for the rest.
         $promotedProject = $this->projects->findBySourceTask($id);
         $canOpenPromoted = $promotedProject
             && ($isAdmin || $this->members->isMember((int)$promotedProject['id'], (int)$this->user['id']));

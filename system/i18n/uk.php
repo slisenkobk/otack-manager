@@ -259,6 +259,7 @@ return [
     'tasks.unknown_user'    => 'невідомий',
     'tasks.promote_to_project' => 'Перетворити на проєкт',
     'tasks.promoted.project' => 'Проєкт створено з цього завдання',
+    'tasks.promoted.no_access' => 'У вас немає до нього доступу',
     'tasks.promoted.no_done_column' => 'Проєкт створено. Завдання залишилося на місці: на його дошці немає колонки для завершених.',
     'tasks.error.title_too_long' => 'Назва завдання задовга: не більше :max символів',
     'tasks.delete_btn'      => 'Видалити завдання',
