@@ -74,7 +74,9 @@ test('admin creates poll, voter votes, dedup works, summary task spawns', async 
       await page.click('.modal .modal-actions button.submit');
     })(),
   ]);
-  await page.waitForLoadState('networkidle');
+  // The page reloads itself after the answer. Wait for what only the reloaded
+  // page has: a goto() started before that reload collides with it.
+  await expect(page.locator('button[data-action=close-poll]')).toBeVisible();
 
   // Public vote flow. Stage 1: contact.
   await page.goto('/p/' + hash);
@@ -112,6 +114,9 @@ test('admin creates poll, voter votes, dedup works, summary task spawns', async 
   await expect(page.locator('[data-voters-table] tbody tr')).toHaveCount(1);
   await expect(page.locator('[data-voters-table] tbody tr')).toContainText(VOTER_EMAIL);
 
+  // The button answers only once the page's scripts have run.
+  await page.waitForLoadState('load');
+
   // Close the poll. UI.confirm with {danger:true} renders the confirm button
   // as .btn--danger (not .submit), so target the trailing button.
   await Promise.all([
@@ -121,7 +126,7 @@ test('admin creates poll, voter votes, dedup works, summary task spawns', async 
       await page.click('.modal .modal-actions button:last-of-type');
     })(),
   ]);
-  await page.waitForLoadState('networkidle');
+  await expect(page.locator('button[data-action=create-summary-task]')).toBeVisible();
 
   // After close the public page should refuse new votes.
   await page.goto('/p/' + hash);
