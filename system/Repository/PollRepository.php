@@ -218,7 +218,7 @@ final class PollRepository
         if (!$isAdmin) { $where[] = 'created_by = ?'; $args[] = $userId; }
         if ($status !== null && $status !== '') { $where[] = 'status = ?'; $args[] = $status; }
         if ($query !== '') {
-            $where[] = '(LOWER(title) LIKE ? OR LOWER(description) LIKE ?)';
+            $where[] = \App\Database\TextSearch::anyLike($this->pdo, ['title', 'description']);
             $needle = '%' . mb_strtolower($query) . '%';
             $args[] = $needle; $args[] = $needle;
         }

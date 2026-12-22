@@ -4,8 +4,10 @@
     <input class="input input--inline" name="q" placeholder="<?= e(t('forms.search_placeholder')) ?>" value="<?= e($query ?? '') ?>">
     <button type="submit" class="search-field__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
   </form>
-  <a href="/forms/new" class="btn btn--secondary no-underline">+ <?= e(t('forms.new_form')) ?></a>
-  <a href="/forms/new?kind=quiz" class="btn btn--secondary no-underline">+ <?= e(t('forms.kind.quiz')) ?></a>
+  <div class="page-actions__right">
+    <a href="/forms/new" class="btn btn--secondary no-underline">+ <?= e(t('forms.new_form')) ?></a>
+    <a href="/forms/new?kind=quiz" class="btn btn--secondary no-underline">+ <?= e(t('forms.kind.quiz')) ?></a>
+  </div>
 </div>
 
 <?php if (!$forms): ?>

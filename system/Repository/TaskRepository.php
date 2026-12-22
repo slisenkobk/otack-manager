@@ -2,9 +2,19 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Database\TextSearch;
+
 final class TaskRepository {
-    /** Task `t` is "mine": binds the user id twice (assignee, participant). */
-    private const MINE_SQL = '(t.assignee_id = ? OR EXISTS (SELECT 1 FROM task_participants tp WHERE tp.task_id = t.id AND tp.user_id = ?))';
+    use Concerns\TaskDashboardQueries;
+
+    /**
+     * SET fragment that keeps `done_at` in step with the task's column: set on
+     * entering a done column, kept while moving inside done columns, cleared on
+     * leaving. Binds the timestamp to use on entry. Append a WHERE on `tasks`.
+     */
+    public const DONE_AT_SQL = 'UPDATE tasks SET done_at = CASE
+        WHEN (SELECT c.is_done FROM task_columns c WHERE c.id = tasks.column_id) = 1
+        THEN COALESCE(done_at, ?) ELSE NULL END';
 
     /** Longest title the column takes (VARCHAR(255) on MySQL); callers answer 422 above it. */
     public const TITLE_MAX = 255;
@@ -12,6 +22,10 @@ final class TaskRepository {
     private ProjectActivity $activity;
 
     public function __construct(private \PDO $pdo) { $this->activity = new ProjectActivity($pdo); }
+
+    private function syncDoneAt(int $id): void {
+        $this->pdo->prepare(self::DONE_AT_SQL . ' WHERE id = ?')->execute([iso_now_utc(), $id]);
+    }
 
     public static function computePosition(?float $prev, ?float $next): float {
         if ($prev === null && $next === null) return 1024.0;
@@ -36,6 +50,7 @@ final class TaskRepository {
         $ins->execute([$projectId, $columnId, $title, $description, $position, $assigneeId, $dueDate, $createdBy, $now, $now]);
         $id = (int)$this->pdo->lastInsertId(); // before the touch: an UPDATE resets it on MySQL
         $this->activity->touchProject($projectId);
+        $this->syncDoneAt($id);
         return $id;
     }
 
@@ -249,8 +264,8 @@ final class TaskRepository {
             $args[] = (string)$filters['agent_state'];
         }
         if (isset($filters['search']) && $filters['search'] !== '') {
-            $where[] = 'LOWER(t.title) LIKE ?';
-            $args[] = '%' . mb_strtolower((string)$filters['search']) . '%';
+            $where[] = TextSearch::anyLike($this->pdo, ['t.title']);
+            $args[] = TextSearch::needle((string)$filters['search']);
         }
 
         $sql .= ' WHERE ' . implode(' AND ', $where);
@@ -316,6 +331,7 @@ final class TaskRepository {
         $vals[] = $id;
         $this->pdo->prepare('UPDATE tasks SET ' . implode(', ', $set) . ' WHERE id = ?')->execute($vals);
         $this->activity->touchTask($id);
+        if (array_key_exists('column_id', $fields)) $this->syncDoneAt($id);
     }
 
     public function move(int $id, int $newColumnId, float $newPosition, ?string $subStatus = null, bool $clearSubStatus = false): void {
@@ -331,126 +347,11 @@ final class TaskRepository {
                 ->execute([$newColumnId, $newPosition, $now, $id]);
         }
         $this->activity->touchTask($id);
+        $this->syncDoneAt($id);
     }
 
     public function delete(int $id): void {
         $this->activity->touchTask($id);
         $this->pdo->prepare('DELETE FROM tasks WHERE id = ?')->execute([$id]);
-    }
-
-    /**
-     * Returns dashboard counters for the visible scope.
-     * Admin sees all projects; others see only projects they're members of.
-     * Keys: open, backlog, closed, opened_week, closed_week.
-     *
-     * @return array{open:int,backlog:int,closed:int,opened_week:int,closed_week:int}
-     */
-    public function dashboardCounters(int $userId, bool $isAdmin): array {
-        $weekStart = (new \DateTimeImmutable('monday this week'))->format('Y-m-d\T00:00:00\Z');
-        $scopeJoin = '';
-        $scopeWhere = '';
-        $args = [];
-        if (!$isAdmin) {
-            $scopeJoin  = ' INNER JOIN project_members pm ON pm.project_id = t.project_id';
-            $scopeWhere = ' AND pm.user_id = ?';
-            $args[] = $userId;
-        }
-        $get = function (string $extra) use ($scopeJoin, $scopeWhere, $args) {
-            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM tasks t INNER JOIN task_columns c ON c.id = t.column_id" . $scopeJoin . " WHERE 1=1 " . $extra . $scopeWhere);
-            $stmt->execute(array_merge([], $args));
-            return (int)$stmt->fetchColumn();
-        };
-        $getArgs = function (string $extra, array $extraArgs) use ($scopeJoin, $scopeWhere, $args) {
-            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM tasks t INNER JOIN task_columns c ON c.id = t.column_id" . $scopeJoin . " WHERE 1=1 " . $extra . $scopeWhere);
-            $stmt->execute(array_merge($extraArgs, $args));
-            return (int)$stmt->fetchColumn();
-        };
-        return [
-            'open'         => $get('AND c.is_done = 0 AND c.is_backlog = 0'),
-            'backlog'      => $get('AND c.is_backlog = 1'),
-            'closed'       => $get('AND c.is_done = 1'),
-            'opened_week'  => $getArgs('AND t.created_at >= ?', [$weekStart]),
-            'closed_week'  => $getArgs('AND c.is_done = 1 AND t.updated_at >= ?', [$weekStart]),
-        ];
-    }
-
-    /**
-     * 7-day daily counts for opened/closed tasks (used by the dashboard
-     * sparkline bars). Returns ['opened' => [int x 7], 'closed' => [int x 7]],
-     * oldest day first. Scope mirrors dashboardCounters().
-     *
-     * @return array{opened:list<int>,closed:list<int>}
-     */
-    public function dashboardWeekTrend(int $userId, bool $isAdmin): array {
-        $days = [];
-        $opened = array_fill(0, 7, 0);
-        $closed = array_fill(0, 7, 0);
-        $now = new \DateTimeImmutable('now');
-        for ($i = 6; $i >= 0; $i--) {
-            $d = $now->modify("-$i days")->format('Y-m-d');
-            $days[$d] = 6 - $i;
-        }
-        $rangeStart = (new \DateTimeImmutable('-6 days'))->format('Y-m-d\T00:00:00\Z');
-
-        $scopeJoin = '';
-        $scopeWhere = '';
-        $scopeArgs = [];
-        if (!$isAdmin) {
-            $scopeJoin  = ' INNER JOIN project_members pm ON pm.project_id = t.project_id';
-            $scopeWhere = ' AND pm.user_id = ?';
-            $scopeArgs[] = $userId;
-        }
-
-        // Opened: tasks created in the range.
-        $stmt = $this->pdo->prepare(
-            "SELECT substr(t.created_at, 1, 10) AS d, COUNT(*) AS c
-             FROM tasks t" . $scopeJoin . "
-             WHERE t.created_at >= ?" . $scopeWhere . "
-             GROUP BY d"
-        );
-        $stmt->execute(array_merge([$rangeStart], $scopeArgs));
-        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            if (isset($days[$row['d']])) $opened[$days[$row['d']]] = (int)$row['c'];
-        }
-
-        // Closed: tasks whose last update landed in a done column inside the range.
-        $stmt = $this->pdo->prepare(
-            "SELECT substr(t.updated_at, 1, 10) AS d, COUNT(*) AS c
-             FROM tasks t
-             INNER JOIN task_columns c ON c.id = t.column_id" . $scopeJoin . "
-             WHERE c.is_done = 1 AND t.updated_at >= ?" . $scopeWhere . "
-             GROUP BY d"
-        );
-        $stmt->execute(array_merge([$rangeStart], $scopeArgs));
-        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            if (isset($days[$row['d']])) $closed[$days[$row['d']]] = (int)$row['c'];
-        }
-
-        return ['opened' => $opened, 'closed' => $closed];
-    }
-
-    /** "My tasks": open tasks I am responsible for or participate in. */
-    public function countOpenForAssignee(int $userId): int {
-        $stmt = $this->pdo->prepare(
-            'SELECT COUNT(*) AS c FROM tasks t
-             INNER JOIN task_columns c ON c.id = t.column_id
-             WHERE ' . self::MINE_SQL . ' AND c.is_done = 0'
-        );
-        $stmt->execute([$userId, $userId]);
-        return (int)$stmt->fetch()['c'];
-    }
-
-    /** @return list<array<string,mixed>> */
-    public function listForAssignee(int $userId, int $limit = 6): array {
-        $stmt = $this->pdo->prepare(
-            'SELECT t.*, p.name AS project_name, c.name AS column_name
-             FROM tasks t
-             INNER JOIN projects p ON p.id = t.project_id
-             INNER JOIN task_columns c ON c.id = t.column_id
-             WHERE ' . self::MINE_SQL . ' AND c.is_done = 0
-             ORDER BY t.updated_at DESC LIMIT ?'
-        );
-        $stmt->execute([$userId, $userId, $limit]);
-        return $stmt->fetchAll();
     }
 }

@@ -159,7 +159,7 @@ final class ProfileController extends BaseController {
     public function updateLocale(Request $req, array $params = []): void {
         $locale = (string)($req->post['locale'] ?? '');
         if (!in_array($locale, available_locales(), true)) {
-            $this->flash('flash_error', t('errors.csrf_mismatch'));
+            $this->flash('flash_error', t('errors.invalid_choice'));
             Response::redirect('/profile'); return;
         }
         $this->users->updateLocale((int)$this->user['id'], $locale);

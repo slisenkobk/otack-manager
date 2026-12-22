@@ -112,7 +112,9 @@ class FormBuilder {
   reveal(node) {
     if (!node) return;
     node.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    node.querySelector('input')?.focus({ preventScroll: true });
+    const first = node.querySelector('input');
+    first?.focus({ preventScroll: true });
+    first?.select(); // a new step carries a default title: typing replaces it
     if (!node.classList.contains('field-card')) return;
     node.classList.add('field-card--flash');
     setTimeout(() => node.classList.remove('field-card--flash'), 1200);

@@ -840,7 +840,7 @@ paths:
         '429': { $ref: '#/components/responses/RateLimited' }
     delete:
       tags: [Columns]
-      summary: Delete a column (409 if not empty unless force=true)
+      summary: Delete a column (409 if not empty unless force=true; always 409 for the only done or backlog column)
       parameters:
         - name: force
           in: query
@@ -993,6 +993,7 @@ paths:
                 description: { type: string }
                 column_id: { type: integer, description: Defaults to first non-backlog column }
                 assignee_id: { type: integer }
+                due_date: { type: [string, 'null'], example: '2026-06-15' }
                 priority:
                   type: string
                   enum: [none, low, medium, high, urgent]

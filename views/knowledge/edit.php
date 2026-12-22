@@ -1,8 +1,9 @@
 <?php
-// Inputs: page (nullable), categories, allTags, pageTags, csrfToken, error
+// Inputs: page (nullable), categories, allTags, pageTagIds, csrfToken, error,
+//         conflict — the stored page when someone saved it first; `page` then
+//         holds the user's own unsaved text.
 $isNew    = $page === null;
 $action   = $isNew ? '/knowledge' : '/knowledge/' . rawurlencode((string)$page['slug']);
-$pageTagIds = array_map(fn($t) => (int)$t['id'], $pageTags ?? []);
 echo !empty($error) ? flash_meta($error, 'error') : '';
 ?>
 
@@ -12,8 +13,20 @@ echo !empty($error) ? flash_meta($error, 'error') : '';
   </a>
 </div>
 
+<?php if (!empty($conflict)): ?>
+  <div class="callout-card" role="alert" data-knowledge-conflict>
+    <h2 class="page-section-title"><?= e(t('knowledge.conflict.title')) ?></h2>
+    <p><?= e(t('knowledge.conflict.body')) ?></p>
+    <div class="field">
+      <label for="f-current"><?= e(t('knowledge.conflict.current', ['title' => (string)$conflict['title'], 'time' => fmt_datetime($conflict['updated_at'])])) ?></label>
+      <textarea id="f-current" class="input" rows="12" readonly><?= e((string)($conflict['body_md'] ?? '')) ?></textarea>
+    </div>
+  </div>
+<?php endif; ?>
+
 <form method="post" action="<?= e($action) ?>" class="knowledge-editor" data-knowledge-editor>
   <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+  <?php if (!$isNew): ?><input type="hidden" name="base_version" value="<?= e((string)$page['updated_at']) ?>"><?php endif; ?>
 
   <div class="field">
     <label for="f-title"><?= e(t('knowledge.form.title')) ?></label>
@@ -42,7 +55,7 @@ echo !empty($error) ? flash_meta($error, 'error') : '';
         <?php foreach ($allTags as $tag): ?>
           <label class="knowledge-tag-picker__item">
             <input type="checkbox" name="tag_ids[]" value="<?= (int)$tag['id'] ?>"
-                   <?= in_array((int)$tag['id'], $pageTagIds, true) ? 'checked' : '' ?>>
+                   <?= in_array((int)$tag['id'], $pageTagIds ?? [], true) ? 'checked' : '' ?>>
             <span class="knowledge-tag" data-bg="<?= e($tag['color'] ?? '#8B7C68') ?>">
               <?= e($tag['name']) ?>
             </span>

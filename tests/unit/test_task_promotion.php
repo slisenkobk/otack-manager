@@ -210,7 +210,7 @@ it('promote: deleting the task (or its column) unlinks the project instead of le
         $p2  = $x['projects']->create('Two', null, (int)$s['admin']['id']);
         $x['projects']->setSourceTask($p2, $t2);
         $x['entity_lifecycle']->deleteTask($s['taskId']);
-        $x['columns']->deleteWithTasks((int)$s['next']['id']);
+        $x['entity_lifecycle']->deleteColumn($s['next'], null, true);
         assert_eq([null, null], [$x['projects']->findById($pid)['source_task_id'], $x['projects']->findById($p2)['source_task_id']]);
     } finally { _de_cleanup($s); }
 });

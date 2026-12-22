@@ -3,6 +3,10 @@ declare(strict_types=1);
 namespace App\Repository;
 
 final class TaskColumnRepository {
+    /** Column limits (20260522_030_task_columns): longer values are a 422, not a DB error. */
+    public const NAME_MAX = 255;
+    public const COLOR_MAX = 8;
+
     public function __construct(private \PDO $pdo) {}
 
     public function seedDefaults(int $projectId): void {
@@ -77,23 +81,8 @@ final class TaskColumnRepository {
                 if ($moveTasksTo === null) throw new \RuntimeException('Column has tasks; provide moveTasksTo');
                 $this->pdo->prepare('UPDATE tasks SET column_id = ? WHERE column_id = ?')->execute([$moveTasksTo, $id]);
                 $this->touchProjectOf($id);
+                $this->pdo->prepare(TaskRepository::DONE_AT_SQL . ' WHERE column_id = ?')->execute([iso_now_utc(), $moveTasksTo]);
             }
-            $this->pdo->prepare('DELETE FROM task_columns WHERE id = ?')->execute([$id]);
-            $this->pdo->commit();
-        } catch (\Throwable $e) {
-            $this->pdo->rollBack(); throw $e;
-        }
-    }
-
-    /** Hard-delete a column and any tasks it owns. Used by the REST API force flag. */
-    public function deleteWithTasks(int $id): void {
-        $this->pdo->beginTransaction();
-        try {
-            // Projects made from these tasks must not keep a dead link (EntityLifecycle::deleteTask).
-            $this->pdo->prepare('UPDATE projects SET source_task_id = NULL WHERE source_task_id IN (SELECT id FROM tasks WHERE column_id = ?)')->execute([$id]);
-            $del = $this->pdo->prepare('DELETE FROM tasks WHERE column_id = ?');
-            $del->execute([$id]);
-            if ($del->rowCount() > 0) $this->touchProjectOf($id);
             $this->pdo->prepare('DELETE FROM task_columns WHERE id = ?')->execute([$id]);
             $this->pdo->commit();
         } catch (\Throwable $e) {

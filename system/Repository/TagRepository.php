@@ -2,8 +2,24 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Database\TextSearch;
+
 final class TagRepository {
     public function __construct(private \PDO $pdo) {}
+
+    /** Column limits (20260522_050_tags): longer values are a 422, not a DB error. */
+    public const NAME_MAX = 64;
+    public const COLOR_MAX = 8;
+
+    /**
+     * Another tag of the same scope with this name (the UNIQUE pair). The
+     * comparison uses the column collation, exactly like the index does.
+     */
+    public function nameTaken(string $scope, string $name, int $exceptId): bool {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM tags WHERE scope = ? AND name = ? AND id <> ?');
+        $stmt->execute([$scope, $name, $exceptId]);
+        return (bool)$stmt->fetchColumn();
+    }
 
     public function create(string $scope, string $name, string $color = '#8B7C68'): int {
         $stmt = $this->pdo->prepare('SELECT id FROM tags WHERE scope = ? AND name = ?');
@@ -128,8 +144,8 @@ final class TagRepository {
     /** @return list<array<string,mixed>> */
     public function listPaged(int $limit, int $offset, string $query = ''): array {
         if ($query !== '') {
-            $like = '%' . mb_strtolower($query) . '%';
-            $stmt = $this->pdo->prepare('SELECT * FROM tags WHERE LOWER(name) LIKE ? ORDER BY scope ASC, name ASC LIMIT ? OFFSET ?');
+            $like = TextSearch::needle($query);
+            $stmt = $this->pdo->prepare('SELECT * FROM tags WHERE ' . TextSearch::anyLike($this->pdo, ['name']) . ' ORDER BY scope ASC, name ASC LIMIT ? OFFSET ?');
             $stmt->execute([$like, $limit, $offset]);
         } else {
             $stmt = $this->pdo->prepare('SELECT * FROM tags ORDER BY scope ASC, name ASC LIMIT ? OFFSET ?');
@@ -140,8 +156,8 @@ final class TagRepository {
 
     public function countAll(string $query = ''): int {
         if ($query !== '') {
-            $like = '%' . mb_strtolower($query) . '%';
-            $stmt = $this->pdo->prepare('SELECT COUNT(*) AS c FROM tags WHERE LOWER(name) LIKE ?');
+            $like = TextSearch::needle($query);
+            $stmt = $this->pdo->prepare('SELECT COUNT(*) AS c FROM tags WHERE ' . TextSearch::anyLike($this->pdo, ['name']));
             $stmt->execute([$like]);
             return (int)$stmt->fetch()['c'];
         }

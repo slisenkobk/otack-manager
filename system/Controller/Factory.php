@@ -42,6 +42,16 @@ final class Factory
                 App::make('csrf'),
                 App::make('session'),
             ),
+            'KnowledgeComment' => new KnowledgeCommentController(
+                $view, $user,
+                App::make('knowledge_pages'),
+                App::make('comments'),
+            ),
+            'KnowledgeCategory' => new KnowledgeCategoryController(
+                $view, $user,
+                App::make('knowledge_categories'),
+                App::make('session'),
+            ),
             'Updates'    => new UpdatesController(
                 $view, $user,
                 App::make('updater'),
@@ -72,7 +82,7 @@ final class Factory
                 App::make('columns'),
                 App::make('projects'),
                 App::make('members'),
-                App::make('db'),
+                App::make('entity_lifecycle'),
             ),
             'Dashboard'  => new DashboardController(
                 $view, $user,

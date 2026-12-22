@@ -62,8 +62,13 @@ trait TaskWrites
         $description = self::sanitizeDescription(JsonRequest::optionalString($body, 'description'));
         $priority = JsonRequest::optionalString($body, 'priority');
         $subStatus = JsonRequest::optionalString($body, 'sub_status');
+        $dueDate = $body['due_date'] ?? null;
+        if ($dueDate === '') $dueDate = null;
+        if ($dueDate !== null && !(is_string($dueDate) && self::isDueDate($dueDate))) {
+            return ApiResponse::error(422, 'validation_failed', 'due_date must be a YYYY-MM-DD date', ['due_date' => 'invalid']);
+        }
 
-        $id = $this->svc('tasks')->create($projectId, $columnId, $title, $this->userId(), $description, $assigneeId);
+        $id = $this->svc('tasks')->create($projectId, $columnId, $title, $this->userId(), $description, $assigneeId, $dueDate);
 
         $patch = [];
         if ($priority !== null && $priority !== '') {
@@ -93,6 +98,14 @@ trait TaskWrites
     {
         return ApiResponse::error(422, 'validation_failed',
             'title must be at most ' . TaskRepository::TITLE_MAX . ' characters', ['title' => 'too_long']);
+    }
+
+    /** A real calendar date, optionally with a time part (`2026-06-15T10:00:00Z`). */
+    private static function isDueDate(string $v): bool
+    {
+        return strlen($v) <= 32
+            && preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[T ][\d:.+Z-]+)?$/', $v, $m) === 1
+            && checkdate((int)$m[2], (int)$m[3], (int)$m[1]);
     }
 
     /** PATCH /api/v1/tasks/{id} */
@@ -151,7 +164,11 @@ trait TaskWrites
                 ? null : (int)$body['assignee_id'];
         }
         if (array_key_exists('due_date', $body)) {
-            $fields['due_date'] = $body['due_date'] === '' ? null : $body['due_date'];
+            $dueDate = $body['due_date'] === '' ? null : $body['due_date'];
+            if ($dueDate !== null && !(is_string($dueDate) && self::isDueDate($dueDate))) {
+                return ApiResponse::error(422, 'validation_failed', 'due_date must be a YYYY-MM-DD date', ['due_date' => 'invalid']);
+            }
+            $fields['due_date'] = $dueDate;
         }
         if (array_key_exists('priority', $body)) {
             $p = (string)$body['priority'];

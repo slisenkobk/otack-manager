@@ -271,7 +271,7 @@ $isPublic = ($req->method === 'GET'  && (in_array($req->path, $publicGets, true)
 
 if ($req->method === 'POST' && !$isFormPath && !$isPollPath) {
     $token = $req->post['_csrf'] ?? $req->header('x-csrf-token');
-    if (!$csrf->verify($token)) { Response::json(['error' => 'CSRF mismatch'], 419); exit; }
+    if (!$csrf->verify($token)) { \App\Http\CsrfFailure::respond($req); exit; }
 }
 
 $currentUser = null;

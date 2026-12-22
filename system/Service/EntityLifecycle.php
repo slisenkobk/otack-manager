@@ -12,8 +12,8 @@ use App\Repository\TaskRepository;
 
 /**
  * Single source of the data writes a task/project mutation implies beyond
- * its own row: detaching sibling entities on delete and the kanban
- * `sub_status` badge on a column change.
+ * its own row: detaching sibling entities on delete, the column delete rules
+ * and the kanban `sub_status` badge on a column change.
  *
  * Shared by the web controllers and the REST API handlers so an API token
  * leaves the database in exactly the state the browser would. Counterpart
@@ -72,6 +72,39 @@ final class EntityLifecycle
         }
         $this->projects->delete($id);
         $this->formSubmissions->detachConverted('project', $id);
+    }
+
+    /**
+     * Delete a kanban column. Its tasks go to $moveTo, or — with $deleteTasks
+     * (the API's force flag) — through deleteTask() one by one, so submissions,
+     * poll summaries and links don't keep pointing at them.
+     *
+     * A project always keeps one done and one backlog column: counters, the
+     * dashboard and the backlog tab have nothing to work with otherwise.
+     *
+     * @param array $column the task_columns row
+     * @throws ColumnRuleViolation nothing is written
+     */
+    public function deleteColumn(array $column, ?int $moveTo = null, bool $deleteTasks = false): void
+    {
+        $id   = (int)$column['id'];
+        $rest = array_filter(
+            $this->columns->listForProject((int)$column['project_id']),
+            fn($c) => (int)$c['id'] !== $id
+        );
+        foreach (['is_done' => 'last_done', 'is_backlog' => 'last_backlog'] as $flag => $reason) {
+            if (!empty($column[$flag]) && !array_filter($rest, fn($c) => !empty($c[$flag]))) {
+                throw new ColumnRuleViolation($reason);
+            }
+        }
+        if ($moveTo !== null && !in_array($moveTo, array_map('intval', array_column($rest, 'id')), true)) {
+            throw new ColumnRuleViolation('move_to_foreign');
+        }
+        if ($moveTo === null && $this->tasks->countForColumn($id) > 0) {
+            if (!$deleteTasks) throw new ColumnRuleViolation('has_tasks');
+            foreach ($this->tasks->listForColumnPaged($id, PHP_INT_MAX, 0) as $t) $this->deleteTask((int)$t['id']);
+        }
+        $this->columns->delete($id, $moveTo);
     }
 
     /**

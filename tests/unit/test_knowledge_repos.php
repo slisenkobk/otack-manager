@@ -116,7 +116,7 @@ it('KnowledgePageVersionRepository::append is strictly additive', function () {
     assert_eq($v3, (int)$list[0]['id']);
     assert_eq($v1, (int)$list[2]['id']);
     // Snapshot keeps original body, doesn't follow live page edits
-    $pages->update($pid, 'Foo (renamed)', 'v4', null);
+    assert_true($pages->updateIfUnchanged($pid, $pages->findById($pid)['updated_at'], 'Foo (renamed)', 'v4', null));
     $rehydrated = $versions->findById($v1);
     assert_eq('v1', $rehydrated['body_md']);
     assert_eq('Foo', $rehydrated['title']);

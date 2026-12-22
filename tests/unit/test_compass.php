@@ -103,21 +103,22 @@ it('clearOrphanUploads quarantines an old file nothing references', function () 
     @unlink($db);
 });
 
-it('clearStaleSessions deletes only sessions older than SESSION_LIFETIME', function () {
+it('clearStaleSessions keeps remember-me sessions and deletes only what no sign-in can use', function () {
     [$svc, $pdo, $db, $uploads, $sessions] = _new_compass();
 
-    // Two old sessions + one fresh session.
+    // Two dead sessions, a fresh one and a "Remember me" one idle for 29 days.
     $oldA = $sessions . '/sess_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     $oldB = $sessions . '/sess_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
     $new  = $sessions . '/sess_ccccccccccccccccccccccccccccccccc';
-    foreach ([$oldA, $oldB, $new] as $p) file_put_contents($p, 'x');
-    // Default SESSION_LIFETIME is 43200 (12h). Make the two old files
-    // older than that, leave the new one fresh.
-    touch($oldA, time() - 86400);
-    touch($oldB, time() - 86400);
+    $remembered = $sessions . '/sess_dddddddddddddddddddddddddddddddd';
+    foreach ([$oldA, $oldB, $new, $remembered] as $p) file_put_contents($p, 'x');
+    // SESSION_LIFETIME is 12h, but the cookie of a remembered user lives 30 days.
+    touch($oldA, time() - 31 * 86400);
+    touch($oldB, time() - 31 * 86400);
+    touch($remembered, time() - 29 * 86400);
 
     $stats = $svc->sessionsStats();
-    assert_eq(3, $stats['total']);
+    assert_eq(4, $stats['total']);
     assert_eq(2, $stats['stale']);
 
     $res = $svc->clearStaleSessions();
@@ -125,6 +126,7 @@ it('clearStaleSessions deletes only sessions older than SESSION_LIFETIME', funct
     assert_true(!file_exists($oldA), 'old A gone');
     assert_true(!file_exists($oldB), 'old B gone');
     assert_true(is_file($new), 'fresh session kept');
+    assert_true(is_file($remembered), 'remember-me session kept');
 
     _rrmdir($sessions);
     _rrmdir($uploads);
@@ -275,7 +277,7 @@ it('clearOrphanUploads deletes nothing when a reference query fails', function (
 
 it('clearOrphanUploads purges quarantine batches past retention only', function () {
     [$svc, $pdo, $db, $uploads, , , $trash] = _new_compass();
-    $old   = $trash . '/' . date('Ymd-His', time() - (CompassService::TRASH_RETENTION_DAYS + 1) * 86400);
+    $old   = $trash . '/' . date('Ymd-His', time() - (\App\Service\OrphanUploads::TRASH_RETENTION_DAYS + 1) * 86400);
     $young = $trash . '/' . date('Ymd-His', time() - 86400);
     $other = $trash . '/keep-me';
     foreach ([$old, $young, $other] as $d) {

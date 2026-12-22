@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controller;
 
+use App\Database\TextSearch;
 use App\Controller\Concerns\AssertsProjectMember;
 use App\Http\Request;
 use App\Http\Response;
@@ -47,15 +48,15 @@ final class TaskLinkController extends BaseController {
                 $sql = "SELECT DISTINCT t.id FROM tasks t
                         INNER JOIN task_tag_map m ON m.task_id = t.id
                         INNER JOIN tags g ON g.id = m.tag_id
-                        WHERE t.project_id = ? AND LOWER(g.name) = LOWER(?)"
-                      . ($q !== '' ? " AND LOWER(t.title) LIKE ?" : "");
-                $p = [$projectId, $tag];
+                        WHERE t.project_id = ? AND " . TextSearch::lower($db, 'g.name') . " = ?"
+                      . ($q !== '' ? " AND " . TextSearch::anyLike($db, ['t.title']) : "");
+                $p = [$projectId, mb_strtolower($tag)];
                 if ($q !== '') $p[] = '%' . $qLower . '%';
                 $stmt = $db->prepare($sql);
                 $stmt->execute($p);
             } else {
                 $stmt = $db->prepare(
-                    "SELECT id FROM tasks WHERE project_id = ? AND LOWER(title) LIKE ?"
+                    "SELECT id FROM tasks WHERE project_id = ? AND " . TextSearch::anyLike($db, ['title'])
                 );
                 $stmt->execute([$projectId, '%' . $qLower . '%']);
             }
@@ -88,7 +89,7 @@ final class TaskLinkController extends BaseController {
             // A number also finds the task by id. Compared as an integer:
             // CAST(... AS TEXT) is not valid on MySQL.
             $byId = ctype_digit($q);
-            $sql .= ' AND (LOWER(t.title) LIKE ?' . ($byId ? ' OR t.id = ?' : '') . ')';
+            $sql .= ' AND (' . TextSearch::anyLike($this->db, ['t.title']) . ($byId ? ' OR t.id = ?' : '') . ')';
             $args[] = '%' . mb_strtolower($q) . '%';
             if ($byId) $args[] = (int)$q;
         }

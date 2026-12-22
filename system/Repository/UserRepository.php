@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Database\TextSearch;
+
 final class UserRepository {
     public function __construct(private \PDO $pdo) {}
 
@@ -69,9 +71,9 @@ final class UserRepository {
     /** @return list<array<string,mixed>> */
     public function listPaged(int $limit, int $offset, string $query = ''): array {
         if ($query !== '') {
-            $like = '%' . mb_strtolower($query) . '%';
+            $like = TextSearch::needle($query);
             $stmt = $this->pdo->prepare(
-                'SELECT * FROM users WHERE LOWER(name) LIKE ? OR LOWER(email) LIKE ?
+                'SELECT * FROM users WHERE ' . TextSearch::anyLike($this->pdo, ['name', 'email']) . '
                  ORDER BY created_at DESC LIMIT ? OFFSET ?'
             );
             $stmt->execute([$like, $like, $limit, $offset]);
@@ -132,8 +134,8 @@ final class UserRepository {
 
     public function countAll(string $query = ''): int {
         if ($query !== '') {
-            $like = '%' . mb_strtolower($query) . '%';
-            $stmt = $this->pdo->prepare('SELECT COUNT(*) AS c FROM users WHERE LOWER(name) LIKE ? OR LOWER(email) LIKE ?');
+            $like = TextSearch::needle($query);
+            $stmt = $this->pdo->prepare('SELECT COUNT(*) AS c FROM users WHERE ' . TextSearch::anyLike($this->pdo, ['name', 'email']));
             $stmt->execute([$like, $like]);
             return (int)$stmt->fetch()['c'];
         }
@@ -144,14 +146,27 @@ final class UserRepository {
         $this->pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$id]);
     }
 
+    /**
+     * True when a foreign key without ON DELETE still points at the user, so
+     * the DELETE would fail, or when the user's own content would be lost or
+     * orphaned: wiki pages cascade, forms, polls and links have no key. test_user_related_data.php compares this list
+     * with the live schema.
+     */
     public function hasRelatedData(int $id): bool {
         $stmt = $this->pdo->prepare(
             'SELECT 1 FROM projects WHERE created_by = ? '
            .'UNION ALL SELECT 1 FROM comments WHERE user_id = ? '
            .'UNION ALL SELECT 1 FROM attachments WHERE uploaded_by = ? '
+           .'UNION ALL SELECT 1 FROM tasks WHERE created_by = ? '
+           .'UNION ALL SELECT 1 FROM tasks WHERE assignee_id = ? '
+           .'UNION ALL SELECT 1 FROM activity_log WHERE actor_id = ? '
+           .'UNION ALL SELECT 1 FROM knowledge_pages WHERE author_id = ? '
+           .'UNION ALL SELECT 1 FROM forms WHERE created_by = ? '
+           .'UNION ALL SELECT 1 FROM polls WHERE created_by = ? '
+           .'UNION ALL SELECT 1 FROM short_links WHERE created_by = ? '
            .'LIMIT 1'
         );
-        $stmt->execute([$id, $id, $id]);
+        $stmt->execute(array_fill(0, 10, $id));
         return (bool)$stmt->fetch();
     }
 

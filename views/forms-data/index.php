@@ -113,6 +113,12 @@ $currentStatusLabel = $statusLabels[$currentStatus] ?? '';
       </a>
     <?php endforeach; ?>
   </div>
+  <?php
+    $hrefBuilder = fn(int $p) => '/forms-data?' . http_build_query(array_filter([
+        'form_id' => $currentForm, 'status' => $currentStatus, 'q' => $query ?? '', 'page' => $p,
+    ], fn($v) => $v !== null && $v !== ''));
+    require APP_ROOT . '/views/partials/pagination.php';
+  ?>
 <?php endif; ?>
 
 <script type="module" src="<?= e(asset_url('/assets/js/forms-data-index.js')) ?>"></script>

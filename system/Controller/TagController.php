@@ -36,6 +36,9 @@ final class TagController extends BaseController {
         if (!in_array($scope, ['project', 'task'], true) || $name === '') {
             Response::json(['error' => 'scope and name required'], 422); return;
         }
+        if (mb_strlen($name) > TagRepository::NAME_MAX) {
+            Response::json(['error' => t('tags.error.name_too_long', ['max' => TagRepository::NAME_MAX])], 422); return;
+        }
         $id  = $this->tags->create($scope, $name);
         $tag = $this->tags->findById($id);
         Response::json(['ok' => true, 'tag' => $tag]);

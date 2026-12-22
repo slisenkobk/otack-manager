@@ -10,7 +10,8 @@ import { buildField, buildColorPickerField } from './ui-fields.js';
 
 export async function initColumnSortable(root) {
   const projectId = +root.dataset.projectId;
-  if (!projectId) return;
+  // No handles = the viewer may not reorder columns.
+  if (!projectId || !root.querySelector('.kanban-col__drag')) return;
   const Sortable = await loadSortable();
   Sortable.create(root, {
     animation: 150,
