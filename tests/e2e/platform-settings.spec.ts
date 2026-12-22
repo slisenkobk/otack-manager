@@ -71,11 +71,10 @@ test('Platform tab toggles LOGIN_HASH on and surfaces a value', async () => {
 });
 
 test('Platform tab rotates APP_SECRET', async () => {
-  // The button posts a section=rotate-app-secret form — confirm dialog is
-  // shown via onclick="return confirm(...)" so we auto-accept it.
-  page.once('dialog', d => d.accept());
+  // The button asks through UI.confirm, then posts section=rotate-app-secret.
   await page.goto('/admin/compass/platform');
   await page.click('button[data-action=rotate-app-secret]');
+  await page.locator('#modal-root .btn--danger').click();
   await expect(page).toHaveURL(/saved=rotate-app-secret/);
   await expect(page.locator('.alert--success')).toBeVisible();
 });
