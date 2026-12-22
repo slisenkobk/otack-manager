@@ -133,20 +133,21 @@ function applyMd(textarea, kind) {
   const sel   = value.slice(start, end);
 
   const INLINE_WRAP = {
-    bold:   { l: '**', r: '**', placeholder: 'bold text' },
-    italic: { l: '*',  r: '*',  placeholder: 'italic text' },
-    strike: { l: '~~', r: '~~', placeholder: 'strikethrough' },
-    code:   { l: '`',  r: '`',  placeholder: 'code' },
+    bold:   { l: '**', r: '**', placeholder: t('js.knowledge.bold_text') },
+    italic: { l: '*',  r: '*',  placeholder: t('js.knowledge.italic_text') },
+    strike: { l: '~~', r: '~~', placeholder: t('js.knowledge.strike_text') },
+    code:   { l: '`',  r: '`',  placeholder: t('js.knowledge.code_text') },
   };
   const LINE_PREFIX = {
     h1: '# ', h2: '## ', h3: '### ',
     ul: '- ', ol: '1. ', quote: '> ',
   };
+  const column = n => t('js.knowledge.table_column').replace(':n', n);
+  const cell   = t('js.knowledge.table_cell');
   const INSERT_BLOCK = {
-    link:      () => { const u = prompt(t('js.knowledge.link_url') || 'URL', 'https://'); return u ? `[${sel || t('js.knowledge.link_text') || 'link text'}](${u})` : null; },
-    codeblock: () => "```\n" + (sel || 'code block') + "\n```",
+    codeblock: () => "```\n" + (sel || t('js.knowledge.code_block')) + "\n```",
     hr:        () => "\n---\n",
-    table:     () => "\n| Column 1 | Column 2 |\n|----------|----------|\n| cell     | cell     |\n",
+    table:     () => `\n| ${column(1)} | ${column(2)} |\n|----------|----------|\n| ${cell} | ${cell} |\n`,
   };
 
   if (INLINE_WRAP[kind]) {
@@ -172,10 +173,17 @@ function applyMd(textarea, kind) {
     return;
   }
 
+  if (kind === 'link') {
+    UI.prompt(t('js.knowledge.link_url'), { default: 'https://' }).then(u => {
+      if (!u) return;
+      textarea.setSelectionRange(start, end);
+      replaceSelection(textarea, `[${sel || t('js.knowledge.link_text')}](${u})`);
+    });
+    return;
+  }
+
   if (INSERT_BLOCK[kind]) {
-    const piece = INSERT_BLOCK[kind]();
-    if (piece === null) return;
-    replaceSelection(textarea, piece);
+    replaceSelection(textarea, INSERT_BLOCK[kind]());
     return;
   }
 }

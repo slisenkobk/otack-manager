@@ -44,11 +44,11 @@ document.querySelectorAll('.tag-picker').forEach(picker => {
     const exact = q ? allTags.find(t => t.name.toLowerCase() === lower) : true;
 
     if (!matches.length && !q) {
-      dropdown.appendChild(mkRow('No tags yet — start typing to create one.', null, true));
+      dropdown.appendChild(mkRow(t('js.tags.empty'), null, true));
     }
     matches.forEach(t => dropdown.appendChild(mkRow(t, () => attachExisting(t))));
     if (q && !exact) {
-      const row = mkRow('+ Create "' + q + '"', () => createAndAttach(q));
+      const row = mkRow(t('js.tags.create').replace(':name', q), () => createAndAttach(q));
       if (matches.length) row.style.borderTop = '1px solid var(--rule)';
       dropdown.appendChild(row);
     }

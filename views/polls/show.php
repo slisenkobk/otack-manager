@@ -47,7 +47,7 @@ $hasMore   = count($voters) < (int)$total;
     </div>
   </section>
 
-  <div class="project-tabs project-tabs--spaced">
+  <div class="project-tabs project-tabs--spaced project-tabs--scroll">
     <a class="project-tab<?= $tab === 'stats'   ? ' project-tab--active' : '' ?>" href="/polls/<?= $pollId ?>?tab=stats"><?= e(t('polls.stats_title')) ?></a>
     <a class="project-tab<?= $tab === 'voters'  ? ' project-tab--active' : '' ?>" href="/polls/<?= $pollId ?>?tab=voters"><?= e(t('polls.voters_title')) ?> · <?= (int)$total ?></a>
     <a class="project-tab<?= $tab === 'project' ? ' project-tab--active' : '' ?>" href="/polls/<?= $pollId ?>?tab=project"><?= e(t('polls.project_tab_title')) ?></a>

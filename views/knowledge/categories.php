@@ -16,7 +16,7 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
 
   <form method="post" action="/admin/knowledge/categories" class="knowledge-cats__create">
     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
-    <input class="input knowledge-cats__create-input" type="text" name="name" required minlength="2"
+    <input id="knowledge-cat-new" class="input knowledge-cats__create-input" type="text" name="name" required minlength="2"
            placeholder="<?= e(t('knowledge.categories.placeholder')) ?>">
     <button type="submit" class="btn btn--primary">
       <i class="fa-solid fa-plus"></i> <?= e(t('knowledge.categories.add')) ?>
@@ -26,6 +26,7 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
   <?php if (!$categories): ?>
     <div class="empty-state">
       <p class="empty-state__text"><?= e(t('knowledge.categories.empty')) ?></p>
+      <label class="btn btn--secondary btn--sm" for="knowledge-cat-new"><?= e(t('knowledge.categories.add')) ?></label>
     </div>
   <?php else: ?>
     <ul class="knowledge-cats__list">

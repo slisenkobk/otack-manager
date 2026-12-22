@@ -19,7 +19,7 @@ document.querySelectorAll('.card[data-poll-id]').forEach(card => {
 
   const del = card.querySelector('[data-action=delete-poll]');
   if (del) del.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.delete_poll'), { danger: true, confirmLabel: 'Delete' })) return;
+    if (!await UI.confirm(t('js.confirm.delete_poll'), { danger: true, confirmLabel: t('js.common.delete') })) return;
     try {
       await api('/polls/' + id + '/delete', { method: 'POST' });
       card.remove();
@@ -55,7 +55,7 @@ if (showRoot) {
   const closeBtn = showRoot.querySelector('[data-action=close-poll]');
   if (closeBtn) closeBtn.addEventListener('click', async () => {
     const msg = closeBtn.dataset.confirm || 'Close this poll? No more votes will be accepted.';
-    if (!await UI.confirm(msg, { danger: true, confirmLabel: 'Close' })) return;
+    if (!await UI.confirm(msg, { danger: true, confirmLabel: t('js.common.close') })) return;
     try {
       await api('/polls/' + pollId + '/close', { method: 'POST' });
       UI.toast(t('js.toast.poll_closed'), 'success');

@@ -30,7 +30,9 @@ function bindInlineSave(input, url) {
       input.dataset.original = input.value;
       flashSaved(input);
     } catch {
-      input.value = input.dataset.original; // api() already toasted the reason
+      // api() already toasted the reason. Typed text stays (Esc reverts);
+      // a select has nothing typed, so it shows the saved choice again.
+      if (input.tagName === 'SELECT') input.value = input.dataset.original;
     } finally { busy = false; }
   }
   input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'blur', save);

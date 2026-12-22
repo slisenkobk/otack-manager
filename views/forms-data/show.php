@@ -1,16 +1,12 @@
 <?php
-$statusLabels = [
-  'new'               => 'New',
-  'in_progress'       => 'In progress',
-  'rejected'          => 'Rejected',
-  'done'              => 'Done',
-  'converted_task'    => 'Converted to task',
-  'converted_project' => 'Converted to project',
-];
+$statusLabels = [];
+foreach (['new', 'in_progress', 'rejected', 'done', 'converted_task', 'converted_project'] as $code) {
+    $statusLabels[$code] = t('status.submission.' . $code);
+}
 $converted = in_array($sub['status'], ['converted_task', 'converted_project'], true);
 ?>
 <div class="page-actions page-actions--inline u-mb-space-8">
-  <a href="/forms-data" class="submission-back-link"><i class="fa-solid fa-arrow-left"></i> All submissions</a>
+  <a href="/forms-data" class="submission-back-link"><i class="fa-solid fa-arrow-left"></i> <?= e(t('forms_data.all_submissions')) ?></a>
   <span class="status status--<?= e($sub['status']) ?>"><?= e($statusLabels[$sub['status']] ?? $sub['status']) ?></span>
 </div>
 
@@ -25,11 +21,11 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
           <div class="submission-card__sub rich-text"><?= \App\Service\HtmlSanitizer::clean((string)$form['description']) ?></div>
         <?php endif; ?>
       </div>
-      <span class="submission-card__meta">Submission #<?= (int)$sub['id'] ?> · <?= fmt_datetime($sub['created_at']) ?></span>
+      <span class="submission-card__meta"><?= e(t('forms_data.submission', ['id' => (int)$sub['id']])) ?> · <?= fmt_datetime($sub['created_at']) ?></span>
     </header>
 
     <div class="submission-card__section">
-      <h3 class="submission-card__section-title">Answers</h3>
+      <h3 class="submission-card__section-title"><?= e(t('forms_data.answers')) ?></h3>
       <div class="submission-answers">
       <?php foreach ($fields as $f):
         $v = $answers[$f['key']] ?? '';
@@ -38,7 +34,7 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
       ?>
         <div class="submission-answers__row">
           <div class="submission-answers__label"><?= e($f['label']) ?></div>
-          <div class="submission-answers__value<?= trim($v) === '' ? ' submission-answers__value--empty' : '' ?>"><?= $v === '' ? '— empty' : nl2br(e($v)) ?></div>
+          <div class="submission-answers__value<?= trim($v) === '' ? ' submission-answers__value--empty' : '' ?>"><?= $v === '' ? e(t('forms_data.empty_value')) : nl2br(e($v)) ?></div>
         </div>
       <?php endforeach; ?>
       </div>
@@ -47,18 +43,18 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
     <?php if (!empty($footer)):
       $contactRows = [];
       foreach ([
-        'company_name' => 'Company name',
-        'email'        => 'Email',
-        'phone'        => 'Phone',
-        'address'      => 'Address',
-        'note'         => 'Note',
+        'company_name' => t('forms.contact.company'),
+        'email'        => t('forms.contact.email_lbl'),
+        'phone'        => t('forms.contact.phone'),
+        'address'      => t('forms.contact.address'),
+        'note'         => t('forms.contact.note'),
       ] as $k => $label) {
         $v = trim((string)($footer[$k] ?? ''));
         if ($v !== '') $contactRows[$label] = $v;
       }
       if ($contactRows): ?>
         <div class="submission-card__section">
-          <h3 class="submission-card__section-title">Contact info</h3>
+          <h3 class="submission-card__section-title"><?= e(t('forms_data.contact_info')) ?></h3>
           <div class="submission-answers">
           <?php foreach ($contactRows as $label => $v): ?>
             <div class="submission-answers__row">
@@ -76,7 +72,7 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
   <aside class="brief brief--wide submission-aside" data-sub-id="<?= (int)$sub['id'] ?>">
 
     <div class="submission-card__section">
-      <h3 class="submission-card__section-title">Status</h3>
+      <h3 class="submission-card__section-title"><?= e(t('forms_data.status_title')) ?></h3>
       <div class="custom-select" data-custom-select>
         <button type="button" class="custom-select__btn">
           <span class="custom-select__icon"><span class="status-dot status-dot--<?= e($sub['status']) ?>"></span></span>
@@ -99,9 +95,9 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
         <p class="muted submission-card__hint">
           <?= e($statusLabels[$sub['status']]) ?>
           <?php if (!empty($sub['converted_task_id'])): ?>
-            — <a href="/tasks/<?= (int)$sub['converted_task_id'] ?>">open task →</a>
+            — <a href="/tasks/<?= (int)$sub['converted_task_id'] ?>"><?= e(t('forms_data.open_task')) ?></a>
           <?php elseif (!empty($sub['converted_project_id'])): ?>
-            — <a href="/projects/<?= (int)$sub['converted_project_id'] ?>">open project →</a>
+            — <a href="/projects/<?= (int)$sub['converted_project_id'] ?>"><?= e(t('forms_data.open_project')) ?></a>
           <?php endif; ?>
         </p>
       <?php endif; ?>
@@ -109,22 +105,22 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
 
     <?php if (!$converted): ?>
       <div class="submission-card__section">
-        <h3 class="submission-card__section-title">Convert to</h3>
+        <h3 class="submission-card__section-title"><?= e(t('forms_data.convert_to')) ?></h3>
         <button type="button" class="btn btn--primary submit submission-card__cta" data-action="convert-project">
-          <i class="fa-solid fa-folder-plus"></i> New project
+          <i class="fa-solid fa-folder-plus"></i> <?= e(t('forms_data.new_project')) ?>
         </button>
         <div class="field submission-card__pick-project">
-          <label class="fz-12 text-ink-3">Or pick a project for a new task</label>
+          <label class="fz-12 text-ink-3"><?= e(t('forms_data.pick_for_task')) ?></label>
           <div class="custom-select" data-custom-select<?= count($projects) > 6 ? ' data-custom-select-search' : '' ?>>
             <button type="button" class="custom-select__btn">
-              <span class="custom-select__label text-ink-3">— pick project —</span>
+              <span class="custom-select__label text-ink-3"><?= e(t('forms_data.pick_project')) ?></span>
               <i class="fa-solid fa-chevron-down custom-select__chevron"></i>
             </button>
             <div class="custom-select__pop" hidden>
               <?php if (count($projects) > 6): ?>
                 <div class="custom-select__search">
                   <i class="fa-solid fa-magnifying-glass"></i>
-                  <input type="text" placeholder="Search projects…" data-custom-select-search-input>
+                  <input type="text" placeholder="<?= e(t('forms_data.search_projects')) ?>" data-custom-select-search-input>
                 </div>
               <?php endif; ?>
               <div class="custom-select__opts">
@@ -134,20 +130,20 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
                   </div>
                 <?php endforeach; ?>
               </div>
-              <div class="custom-select__no-results" hidden>No matches.</div>
+              <div class="custom-select__no-results" hidden><?= e(t('common.no_results')) ?></div>
             </div>
             <input type="hidden" data-task-project value="">
           </div>
         </div>
         <button type="button" class="btn btn--secondary submission-card__cta submission-card__cta--tight" data-action="convert-task">
-          <i class="fa-solid fa-list-check"></i> Create task
+          <i class="fa-solid fa-list-check"></i> <?= e(t('forms_data.create_task')) ?>
         </button>
       </div>
     <?php endif; ?>
 
     <div class="submission-card__section submission-card__section--danger">
       <button type="button" class="btn btn--danger submission-card__delete" data-action="delete-sub">
-        <i class="fa-solid fa-trash"></i> Delete submission
+        <i class="fa-solid fa-trash"></i> <?= e(t('forms_data.delete')) ?>
       </button>
     </div>
 

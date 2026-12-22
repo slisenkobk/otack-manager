@@ -95,7 +95,7 @@ if (overview) {
 
   overview.querySelector('[data-action=delete-project]')?.addEventListener('click', async () => {
     if (!await UI.confirm(t('js.confirm.delete_project'),
-                          { danger: true, confirmLabel: 'Delete' })) return;
+                          { danger: true, confirmLabel: t('js.common.delete') })) return;
     try {
       await api('/projects/' + projectId + '/delete', { method: 'POST' });
       location.href = '/projects';

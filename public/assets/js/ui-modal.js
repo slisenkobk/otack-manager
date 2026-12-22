@@ -7,6 +7,8 @@
 // observers. Importing only `./ui-modal.js` bypasses those bootstraps
 // and silently breaks the shell on whatever page does it.
 
+import { t } from './utils.js';
+
 const ROOT_MODAL = () => document.getElementById('modal-root');
 const ROOT_TOAST = () => document.getElementById('toast-root');
 const ROOT_LIGHT = () => document.getElementById('lightbox-root');
@@ -27,7 +29,7 @@ export const UI = {
       <div class="modal-backdrop">
         <div class="modal" role="dialog" aria-modal="true">
           <div class="modal-head"><h2>${escapeText(title)}</h2>
-            <button class="modal-close" aria-label="Close">
+            <button class="modal-close" aria-label="${escapeText(t('js.common.close', 'Close'))}">
               <i class="fa-solid fa-xmark"></i>
             </button></div>
           <div class="modal-body"></div>
@@ -90,13 +92,13 @@ export const UI = {
     return { close, node };
   },
 
-  confirm(message, { confirmLabel = 'OK', danger = false } = {}) {
+  confirm(message, { title, confirmLabel = t('js.common.ok', 'OK'), danger = false } = {}) {
     return new Promise(resolve => {
       this.modal({
-        title: 'Confirm',
+        title: title || t('js.common.confirm', 'Confirm'),
         body: `<p>${escapeText(message)}</p>`,
         actions: [
-          { label: 'Cancel', variant: 'btn--ghost', onClick: (close) => { close(); resolve(false); } },
+          { label: t('js.common.cancel', 'Cancel'), variant: 'btn--ghost', onClick: (close) => { close(); resolve(false); } },
           { label: confirmLabel, variant: danger ? 'btn--danger' : 'submit',
             onClick: (close) => { close(); resolve(true); } },
         ],
@@ -116,10 +118,10 @@ export const UI = {
       input.placeholder = placeholder;
       body.appendChild(input);
       const m = this.modal({
-        title: 'Prompt', body,
+        title: t('js.common.prompt', 'Enter a value'), body,
         actions: [
-          { label: 'Cancel', variant: 'btn--ghost', onClick: (close) => { close(); resolve(null); } },
-          { label: 'OK', variant: 'submit', onClick: (close) => { const v = input.value; close(); resolve(v); } },
+          { label: t('js.common.cancel', 'Cancel'), variant: 'btn--ghost', onClick: (close) => { close(); resolve(null); } },
+          { label: t('js.common.ok', 'OK'), variant: 'submit', onClick: (close) => { const v = input.value; close(); resolve(v); } },
         ],
       });
       setTimeout(() => input.focus(), 0);

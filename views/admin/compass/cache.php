@@ -22,6 +22,10 @@ $hours = (int)round($sessions['lifetime_seconds'] / 3600);
         ]) ?>
       </p>
       <p class="muted fz-12 m-0"><?= e(t('compass.cache.sessions.hint', ['hours' => $hours])) ?></p>
+      <details class="tech-details">
+        <summary><?= e(t('compass.tech_details')) ?></summary>
+        <p><?= e(t('compass.cache.sessions.tech', ['hours' => $hours])) ?></p>
+      </details>
       <div>
         <button class="btn btn--danger" type="button"
                 data-compass-action="clear-sessions"
@@ -45,9 +49,11 @@ $hours = (int)round($sessions['lifetime_seconds'] / 3600);
             'bytes'  => '<span class="muted">' . e(human_bytes((int)$uploads['orphan_bytes'])) . '</span>',
         ]) ?>
       </p>
-      <p class="muted fz-12 m-0">
-        <?= t('compass.cache.uploads.hint', ['path' => '<code>public/uploads/</code>', 'trash' => '<code>data/uploads-trash/</code>']) ?>
-      </p>
+      <p class="muted fz-12 m-0"><?= e(t('compass.cache.uploads.hint')) ?></p>
+      <details class="tech-details">
+        <summary><?= e(t('compass.tech_details')) ?></summary>
+        <p><?= t('compass.cache.uploads.tech', ['path' => '<code>public/uploads/</code>', 'trash' => '<code>data/uploads-trash/</code>']) ?></p>
+      </details>
       <?php if (!empty($uploads['scan_error'])): ?>
         <p class="fz-12 m-0 cache-stat--alert"><?= e(t('compass.cache.uploads.scan_error', ['error' => (string)$uploads['scan_error']])) ?></p>
       <?php endif; ?>

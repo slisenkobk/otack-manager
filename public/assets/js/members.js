@@ -41,7 +41,7 @@ document.querySelectorAll('.members-section').forEach(section => {
     if (!matches.length) {
       const empty = document.createElement('div');
       empty.className = 'member-dropdown__empty';
-      empty.textContent = lower ? 'No matches' : 'All users are already members';
+      empty.textContent = t(lower ? 'js.members.no_matches' : 'js.members.all_added');
       dropdown.appendChild(empty);
       dropdown.style.display = 'block';
       return;

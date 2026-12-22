@@ -28,6 +28,12 @@
 <?php if (!$versions): ?>
   <div class="empty-state u-mt-space-6">
     <p class="empty-state__text"><?= e(t('knowledge.versions.empty')) ?></p>
+    <?php if (!empty($canEdit)): ?>
+      <form method="post" action="/knowledge/<?= e(rawurlencode((string)$page['slug'])) ?>/snapshot" class="knowledge-inline-form">
+        <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+        <button type="submit" class="btn btn--secondary btn--sm"><?= e(t('knowledge.snapshot.save')) ?></button>
+      </form>
+    <?php endif; ?>
   </div>
 <?php else: ?>
   <div class="data-table-wrap u-mt-space-6">

@@ -102,8 +102,18 @@ export function initParticipants(sidebar, taskId) {
   });
 
   // Assignee picker writes its hidden input and fires `change`.
-  sidebar.querySelector('input[data-field=assignee_id]')?.addEventListener('change', ev => {
+  const assigneeInput = sidebar.querySelector('input[data-field=assignee_id]');
+  let before = null;
+  assigneeInput?.addEventListener('change', ev => {
+    before = { id: assigneeId, confirmed };
     applyAssignee(+ev.target.value || 0);
+  });
+  // The assignee save was refused: the picker went back, so do the rows.
+  assigneeInput?.addEventListener('restored', () => {
+    if (!before) return;
+    applyAssignee(before.id);
+    confirmed = before.confirmed;
+    applySet(confirmed);
   });
 
   renderSummary();

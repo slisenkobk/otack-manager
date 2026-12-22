@@ -73,10 +73,6 @@
   .btn--add-mobile-icon i { font-size: 14px; }
   .btn--add-mobile-icon::after { content: none; }
 
-  /* "Open Compass" link in /admin/settings page-head — keep only the icon. */
-  .page-head__btn { font-size: 0 !important; padding: 6px 10px !important; }
-  .page-head__btn i { font-size: 14px; margin: 0 !important; }
-
   /* Forms-data filters: place the two custom-selects (Form / Status)
      side-by-side as a 2-column grid below the search input. */
   .forms-data-filters {
@@ -92,26 +88,9 @@
   }
   .forms-data-filters__selects > .custom-select { width: auto !important; min-width: 0; }
 
-  /* Form builder toolbar on mobile: drop the "All forms" link entirely and
-     stretch the three action buttons (Add field / Open public / Save) into
-     a 3-column grid that fills the viewport width. Icons stay; labels are
-     hidden via font-size: 0. */
+  /* Builder toolbar on mobile: the back link gives way to the action
+     buttons (their layout lives in admin-ux.css). */
   .builder-toolbar__left { display: none; }
-  .builder-toolbar__right {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3);
-    width: 100%;
-  }
-  .builder-toolbar__right .btn--secondary,
-  .builder-toolbar__right .btn--primary {
-    font-size: 0;
-    padding: 12px 0;
-    width: 100%;
-    justify-content: center;
-  }
-  .builder-toolbar__right .btn--secondary i,
-  .builder-toolbar__right .btn--primary i { font-size: 16px; margin: 0 !important; }
 
   /* Kanban toolbar — search + filters must scroll horizontally inside the
      toolbar rather than overflow the card edge. */

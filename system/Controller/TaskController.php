@@ -144,7 +144,7 @@ final class TaskController extends BaseController {
         $topbar = $this->view->render('partials/topbar', [
             'user' => $this->user,
             'crumb' => $project['name'],
-            'crumbExtra' => '<span class="topbar__title-sub">/ Task #' . (int)$id . '</span>',
+            'crumbExtra' => '<span class="topbar__title-sub">/ ' . e(t('tasks.crumb_id', ['id' => (int)$id])) . '</span>',
         ]);
         Response::html($this->view->render('layouts/main', [
             'title' => $task['title'] . ' — ' . $project['name'],

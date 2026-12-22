@@ -77,3 +77,11 @@ document.querySelectorAll('[data-compass-run-migrations]').forEach(btn => {
 document.querySelectorAll('[data-compass-auto-submit]').forEach(el => {
   el.addEventListener('change', () => el.form?.submit());
 });
+
+// Plain POST forms (secret rotation): ask first, then let the browser submit.
+document.querySelectorAll('form button[data-confirm]').forEach(btn => {
+  btn.addEventListener('click', async e => {
+    e.preventDefault();
+    if (await UI.confirm(btn.dataset.confirm, { danger: true, confirmLabel: btn.textContent.trim() })) btn.form.submit();
+  });
+});

@@ -63,10 +63,14 @@
       <?= csrf_field($csrfToken) ?>
       <input type="hidden" name="section" value="rotate-app-secret">
       <p class="muted fz-12 m-0"><?= e(t('platform.warn.app_secret_rotation')) ?></p>
+      <details class="tech-details">
+        <summary><?= e(t('compass.tech_details')) ?></summary>
+        <p><?= e(t('platform.warn.app_secret_tech')) ?></p>
+      </details>
       <div>
         <button type="submit" class="btn btn--danger"
                 data-action="rotate-app-secret"
-                onclick="return confirm('<?= e(t('platform.confirm.rotate_secret')) ?>')">
+                data-confirm="<?= e(t('platform.confirm.rotate_secret')) ?>">
           <?= e(t('platform.action.rotate_app_secret')) ?>
         </button>
       </div>
@@ -155,3 +159,4 @@
   </section>
 
 </div>
+<script type="module" src="<?= e(asset_url('/assets/js/compass.js')) ?>"></script>

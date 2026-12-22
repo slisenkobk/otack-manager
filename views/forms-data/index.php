@@ -76,6 +76,12 @@ $currentStatusLabel = $statusLabels[$currentStatus] ?? '';
   <div class="empty-state">
     <span class="empty-state__tag"><?= e(app_name()) ?></span>
     <p class="empty-state__text"><?= e(t('forms_data.empty')) ?></p>
+    <?php if (($query ?? '') !== '' || $currentForm !== null || $currentStatus !== ''): ?>
+      <a class="btn btn--secondary btn--sm" href="/forms-data"><?= e(t('forms_data.reset_filters')) ?></a>
+    <?php else: ?>
+      <span class="empty-state__sub"><?= e(t('forms_data.empty_hint')) ?></span>
+      <a class="btn btn--secondary btn--sm" href="/forms"><?= e(t('forms_data.to_forms')) ?></a>
+    <?php endif; ?>
   </div>
 <?php else: ?>
   <div class="cards-row">

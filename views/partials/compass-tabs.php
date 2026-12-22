@@ -10,7 +10,7 @@ $tabs = [
 ];
 ?>
 <div class="page-head">
-  <div class="project-tabs">
+  <div class="project-tabs project-tabs--scroll">
     <?php foreach ($tabs as $key => $tab): ?>
       <a href="<?= e($tab['href']) ?>"
          class="project-tab<?= $currentTab === $key ? ' project-tab--active' : '' ?>">

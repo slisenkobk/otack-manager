@@ -19,10 +19,11 @@ if (root) {
         });
         UI.toast(t('js.toast.task_added'), 'success');
         window.location.reload();
-      } catch {
-        UI.toast(t('js.toast.task_add_failed'), 'error');
+      } catch (e) {
+        if (!e.toasted) UI.toast(t('js.toast.task_add_failed'), 'error');
       }
     });
+    form.addEventListener('click', () => input.focus());
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { input.value = ''; input.blur(); }
     });

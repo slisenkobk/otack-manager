@@ -3,8 +3,8 @@ $fields = $poll
     ? (json_decode((string)$poll['fields_json'], true) ?: $defaultFields)
     : $defaultFields;
 // Hydrate the locked contact label + the choice options for the static template.
-$contactLabel = 'Email';
-$choiceLabel  = 'Choose one';
+$contactLabel = t('polls.contact_kind.email');
+$choiceLabel  = t('polls.default_choice_label');
 $choiceOpts   = [];
 foreach ($fields as $f) {
     if (($f['key'] ?? '') === 'contact') $contactLabel = (string)($f['label'] ?? $contactLabel);
@@ -20,7 +20,7 @@ foreach ($fields as $f) {
     }
 }
 if (!$choiceOpts) {
-    $choiceOpts = [['key' => 'opt_1', 'label' => 'Option 1'], ['key' => 'opt_2', 'label' => 'Option 2']];
+    $choiceOpts = [['key' => 'opt_1', 'label' => t('polls.default_option', ['n' => 1])], ['key' => 'opt_2', 'label' => t('polls.default_option', ['n' => 2])]];
 }
 
 $contactField = (string)($poll['contact_field'] ?? 'email');
@@ -101,11 +101,11 @@ foreach (($projects ?? []) as $p) {
           <div class="wysiwyg-editor"
                data-quill
                data-quill-target="#poll-description-hidden"
-               data-placeholder="<?= e(t('polls.description_placeholder')) ?>"><?= $poll['description'] ? \App\Service\HtmlSanitizer::clean((string)$poll['description']) : '' ?></div>
+               data-placeholder="<?= e(t('polls.description_placeholder')) ?>"><?= !empty($poll['description']) ? \App\Service\HtmlSanitizer::clean((string)$poll['description']) : '' ?></div>
         </div>
         <?php // Sanitised for the same reason as the editor div: wysiwyg.js assigns
               // this value to Quill's `root.innerHTML`, which is a live DOM sink. ?>
-        <input type="hidden" id="poll-description-hidden" value="<?= e($poll['description'] ? \App\Service\HtmlSanitizer::clean((string)$poll['description']) : '') ?>">
+        <input type="hidden" id="poll-description-hidden" value="<?= e(!empty($poll['description']) ? \App\Service\HtmlSanitizer::clean((string)$poll['description']) : '') ?>">
       </div>
     </div>
   </section>

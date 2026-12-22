@@ -27,7 +27,7 @@ $localeNames = locale_display_names();
 ?>
 
 <div class="page-head">
-  <div class="project-tabs project-tabs--scroll" data-settings-tabs role="navigation" aria-label="<?= e(t('settings.title')) ?>">
+  <div class="project-tabs project-tabs--scroll" role="navigation" aria-label="<?= e(t('settings.title')) ?>">
     <a href="/admin/settings?tab=workspace"
        class="project-tab<?= $currentTab === 'workspace' ? ' project-tab--active' : '' ?>">
       <i class="fa-solid fa-briefcase mr-space-2" aria-hidden="true"></i>
@@ -208,4 +208,3 @@ $localeNames = locale_display_names();
 <?php endif; ?>
 
 <script type="module" src="<?= e(asset_url('/assets/js/settings.js')) ?>"></script>
-<script type="module" src="<?= e(asset_url('/assets/js/settings-tabs.js')) ?>"></script>

@@ -1,6 +1,9 @@
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
 import { initParticipants } from './task-participants.js';
+import { snapshotField } from './task-field-state.js';
+
+const taskLabel = id => t('js.task.id').replace(':id', id);
 
 (() => {
   const titleEl = document.querySelector('.task-title');
@@ -68,8 +71,14 @@ import { initParticipants } from './task-participants.js';
       // system/Service/LinkPreview.php's class docblock — if that ever
       // regresses, this innerHTML stops being safe.)
       const safeHtml = res.task.description_html
-        || '<em class="overview-panel__empty">No description. Click Edit to add one.</em>';
+        || '';
       rendered.innerHTML = safeHtml; // nosec: server-sanitized HTML
+      if (!safeHtml) {
+        const em = document.createElement('em');
+        em.className = 'overview-panel__empty';
+        em.textContent = t('js.task.no_description');
+        rendered.appendChild(em);
+      }
       editor.style.display = 'none';
       rendered.style.display = 'block';
       UI.toast(t('js.toast.description_saved'), 'success');
@@ -105,7 +114,7 @@ import { initParticipants } from './task-participants.js';
           avatarEl.innerHTML = src.innerHTML;
         }
         if (nameEl) {
-          nameEl.textContent = row.textContent.trim() || 'Unassigned';
+          nameEl.textContent = row.textContent.trim() || t('js.task.unassigned');
           nameEl.classList.toggle('assignee-picker__name--muted', !newId);
         }
         hidden.dispatchEvent(new Event('change', { bubbles: true }));
@@ -116,8 +125,10 @@ import { initParticipants } from './task-participants.js';
 
   initParticipants(sidebar, taskId);
 
-  // Sidebar selectors
+  // Sidebar selectors. Remember what each control shows, so a refused save can
+  // put it back.
   sidebar.querySelectorAll('[data-field]').forEach(field => {
+    let restore = snapshotField(field);
     field.addEventListener('change', async () => {
       const key = field.dataset.field;
       const val = field.value;
@@ -133,8 +144,8 @@ import { initParticipants } from './task-participants.js';
           if (badge) {
             const sub = res.task?.sub_status;
             badge.className = 'sub-status' + (sub ? ' sub-status--' + sub : '');
-            badge.textContent = sub === 'reopened' ? '↻ Reopened'
-                              : sub === 'returned' ? '↩ Returned' : '';
+            badge.textContent = sub === 'reopened' ? t('js.task.reopened')
+                              : sub === 'returned' ? t('js.task.returned') : '';
             badge.hidden = !sub;
           }
         }
@@ -148,7 +159,12 @@ import { initParticipants } from './task-participants.js';
           priority:    'js.toast.priority_changed',
         };
         UI.toast(t(labelKeys[key] ?? 'js.toast.updated'), 'success');
-      } catch (e) { logSilent(e, 'task-page.fieldSave'); }
+        restore = snapshotField(field);
+      } catch (e) {
+        restore();
+        field.dispatchEvent(new Event('restored'));
+        logSilent(e, 'task-page.fieldSave');
+      }
     });
   });
 
@@ -168,16 +184,16 @@ import { initParticipants } from './task-participants.js';
         const em = document.createElement('em');
         em.className = 'overview-panel__empty';
         em.setAttribute('data-linked-empty', '');
-        em.textContent = 'No related tasks yet.';
+        em.textContent = t('js.task.no_related');
         list.appendChild(em);
       } else if (rows.length > 0 && existing) {
         existing.remove();
       }
     };
 
-    const statusHtml = (t) => {
-      const color = t.column_color || '#8B7C68';
-      const name  = t.column_name  || '—';
+    const statusHtml = (item) => {
+      const color = item.column_color || '#8B7C68';
+      const name  = item.column_name  || '—';
       const dot   = document.createElement('span');
       dot.className = 'dot col-dot';
       dot.style.background = color;
@@ -189,23 +205,23 @@ import { initParticipants } from './task-participants.js';
       return wrap;
     };
 
-    const renderLinkedRow = (t) => {
+    const renderLinkedRow = (item) => {
       const a = document.createElement('a');
       a.className = 'linked-task';
-      a.href = '/tasks/' + t.id;
-      a.dataset.linkedId = t.id;
+      a.href = '/tasks/' + item.id;
+      a.dataset.linkedId = item.id;
 
       const idEl = document.createElement('span');
       idEl.className = 'linked-task__id';
-      idEl.textContent = 'TASK-' + t.id;
+      idEl.textContent = taskLabel(item.id);
       a.appendChild(idEl);
 
       const titleEl = document.createElement('span');
       titleEl.className = 'linked-task__title';
-      titleEl.textContent = t.title;
+      titleEl.textContent = item.title;
       a.appendChild(titleEl);
 
-      const status = statusHtml(t);
+      const status = statusHtml(item);
       status.className = 'linked-task__status';
       a.appendChild(status);
 
@@ -213,8 +229,8 @@ import { initParticipants } from './task-participants.js';
       rm.type = 'button';
       rm.className = 'linked-task__remove';
       rm.dataset.action = 'unlink';
-      rm.setAttribute('aria-label', 'Remove link');
-      rm.title = 'Remove link';
+      rm.setAttribute('aria-label', t('js.task.remove_link'));
+      rm.title = t('js.task.remove_link');
       rm.innerHTML = '<i class="fa-solid fa-xmark"></i>';
       a.appendChild(rm);
 
@@ -226,27 +242,27 @@ import { initParticipants } from './task-participants.js';
       if (!tasks.length) {
         const em = document.createElement('div');
         em.className = 'linked-result__empty';
-        em.textContent = 'No tasks found.';
+        em.textContent = t('js.task.none_found');
         results.appendChild(em);
         results.classList.add('is-open');
         return;
       }
-      tasks.forEach(t => {
+      tasks.forEach(item => {
         const row = document.createElement('div');
         row.className = 'linked-result';
-        row.dataset.linkedId = t.id;
+        row.dataset.linkedId = item.id;
 
         const idEl = document.createElement('span');
         idEl.className = 'linked-result__id';
-        idEl.textContent = 'TASK-' + t.id;
+        idEl.textContent = taskLabel(item.id);
         row.appendChild(idEl);
 
         const titleEl = document.createElement('span');
         titleEl.className = 'linked-result__title';
-        titleEl.textContent = t.title;
+        titleEl.textContent = item.title;
         row.appendChild(titleEl);
 
-        const status = statusHtml(t);
+        const status = statusHtml(item);
         status.className = 'linked-result__status';
         row.appendChild(status);
 
@@ -254,7 +270,7 @@ import { initParticipants } from './task-participants.js';
           try {
             const res = await api('/api/tasks/' + taskId + '/links', {
               method: 'POST',
-              body: JSON.stringify({ linked_task_id: +t.id }),
+              body: JSON.stringify({ linked_task_id: +item.id }),
             });
             list.appendChild(renderLinkedRow(res.task));
             ensureEmptyState();
@@ -320,7 +336,7 @@ import { initParticipants } from './task-participants.js';
   // Delete (button may be absent for non-author/non-admin)
   const deleteBtn = sidebar.querySelector('[data-action=delete-task]');
   if (deleteBtn) deleteBtn.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.delete_task'), {danger: true, confirmLabel: 'Delete'})) return;
+    if (!await UI.confirm(t('js.confirm.delete_task'), {danger: true, confirmLabel: t('js.common.delete')})) return;
     try {
       await api('/tasks/' + taskId + '/delete', { method: 'POST' });
       location.href = '/projects/' + projectId;
@@ -330,7 +346,7 @@ import { initParticipants } from './task-participants.js';
   // Spin task off into a brand-new project
   const promoteBtn = sidebar.querySelector('[data-action=promote-to-project]');
   if (promoteBtn) promoteBtn.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.create_project_from_task'), { confirmLabel: 'Create project' })) return;
+    if (!await UI.confirm(t('js.confirm.create_project_from_task'), { confirmLabel: t('js.common.create_project') })) return;
     await withButtonBusy(promoteBtn, async () => {
       try {
         const res = await api('/api/tasks/' + taskId + '/promote-to-project', { method: 'POST' });

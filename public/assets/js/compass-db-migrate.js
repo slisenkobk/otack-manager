@@ -42,7 +42,7 @@ if (root && root.dataset.currentDriver === 'sqlite') {
         testResult.style.color = '#1e6f3a';
         runBtn.disabled = false;
       } else {
-        testResult.textContent = data.error || 'Connection failed';
+        testResult.textContent = data.error || t('js.compass.connection_failed');
         testResult.style.color = '#b00020';
         runBtn.disabled = true;
       }
@@ -68,7 +68,7 @@ if (root && root.dataset.currentDriver === 'sqlite') {
     const sp = document.createElement('i');
     sp.className = 'fa-solid fa-spinner fa-spin';
     sp.setAttribute('aria-hidden', 'true');
-    runBtn.append(sp, ' ' + (runBtn.dataset.runningLabel || 'Migrating…'));
+    runBtn.append(sp, ' ' + (runBtn.dataset.runningLabel || t('js.compass.migrating')));
     try {
       const res = await fetch('/admin/compass/db-migrate/start', {
         method: 'POST',
@@ -79,7 +79,7 @@ if (root && root.dataset.currentDriver === 'sqlite') {
       });
       const data = await res.json();
       if (!data.ok) {
-        UI.toast(data.error || 'Migration failed', 'error');
+        UI.toast(data.error || t('js.toast.migration_failed'), 'error');
         return;
       }
       envBlock.textContent = data.env || '';

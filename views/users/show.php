@@ -10,7 +10,7 @@
 echo !empty($success) ? flash_meta($success, 'success') : '';
 echo !empty($error)   ? flash_meta($error,   'error')   : '';
 
-$roleLabels = ['admin' => t('role.admin'), 'manager' => t('role.manager'), 'employee' => t('role.employee')];
+$roleLabels = ['admin' => t('role.admin'), 'manager' => t('role.manager'), 'employee' => t('role.employee'), 'owner' => t('role.owner'), 'member' => t('role.member')];
 $localeNames = locale_display_names();
 
 $now = time();

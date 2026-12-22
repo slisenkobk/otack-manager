@@ -26,6 +26,6 @@ fileInput?.addEventListener('change', () => {
 const removeBtn = document.querySelector('[data-remove-avatar]');
 const removeForm = document.querySelector('[data-remove-avatar-form]');
 removeBtn?.addEventListener('click', async () => {
-  if (!await UI.confirm(t('js.confirm.remove_avatar'), { danger: true, confirmLabel: 'Remove' })) return;
+  if (!await UI.confirm(t('js.confirm.remove_avatar'), { danger: true, confirmLabel: t('js.common.remove') })) return;
   removeForm?.submit();
 });

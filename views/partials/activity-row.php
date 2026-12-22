@@ -36,13 +36,13 @@ $actorName  = $isExternal ? t('activity.actor.visitor') : $a['actor_name'];
   <span class="activity-row__verb"><?= e($verb) ?></span>
   <span class="activity-row__target">
     <?php if ($a['task_id'] && $a['task_url']): ?>
-      <a class="activity-row__link" href="<?= e($a['task_url']) ?>"><?= e($a['task_title'] ?: ('Task #' . $a['task_id'])) ?></a>
+      <a class="activity-row__link" href="<?= e($a['task_url']) ?>"><?= e($a['task_title'] ?: t('activity.task_fallback', ['id' => $a['task_id']])) ?></a>
       <?php if ($a['project_name'] && $a['project_url']): ?>
-        <span class="activity-row__in">in</span>
+        <span class="activity-row__in"><?= e(t('activity.in')) ?></span>
         <a class="activity-row__link activity-row__link--muted" href="<?= e($a['project_url']) ?>"><?= e($a['project_name']) ?></a>
       <?php endif; ?>
     <?php elseif ($a['project_id'] && $a['project_url']): ?>
-      <a class="activity-row__link" href="<?= e($a['project_url']) ?>"><?= e($a['project_name'] ?: ('Project #' . $a['project_id'])) ?></a>
+      <a class="activity-row__link" href="<?= e($a['project_url']) ?>"><?= e($a['project_name'] ?: t('activity.project_fallback', ['id' => $a['project_id']])) ?></a>
     <?php endif; ?>
   </span>
   <?php if ($a['summary']): ?>

@@ -29,7 +29,7 @@
           ])) ?>
         </p>
         <div class="data-table-wrap mt-8">
-          <table class="data-table">
+          <table class="data-table data-table--fit">
             <thead>
               <tr class="table-head-row">
                 <th class="table-cell--strong"><?= e(t('compass.db_migrate.col_table')) ?></th>

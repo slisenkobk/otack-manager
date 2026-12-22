@@ -16,18 +16,18 @@
   </div>
 <?php else: ?>
 <?php
-$roleLabels = ['admin' => t('role.admin'), 'manager' => t('role.manager'), 'employee' => t('role.employee')];
+$roleLabels = ['admin' => t('role.admin'), 'manager' => t('role.manager'), 'employee' => t('role.employee'), 'owner' => t('role.owner'), 'member' => t('role.member')];
 $localeNames = locale_display_names();
 ?>
 <div class="data-table-wrap">
-  <table class="data-table">
+  <table class="data-table users-table">
     <thead>
       <tr>
         <th><?= e(t('users.table.user')) ?></th>
         <th><?= e(t('users.table.role')) ?></th>
         <th><?= e(t('users.table.status')) ?></th>
-        <th><?= e(t('users.table.language')) ?></th>
-        <th><?= e(t('users.table.joined')) ?></th>
+        <th class="users-col-extra"><?= e(t('users.table.language')) ?></th>
+        <th class="users-col-extra"><?= e(t('users.table.joined')) ?></th>
         <th class="data-table__cell--actions"><?= e(t('common.actions')) ?></th>
       </tr>
     </thead>
@@ -52,7 +52,7 @@ $localeNames = locale_display_names();
                 </button>
                 <div class="custom-select__pop" hidden>
                   <div class="custom-select__opts">
-                    <?php foreach ($roleLabels as $rVal => $rLabel): ?>
+                    <?php foreach (array_intersect_key($roleLabels, array_flip(['admin', 'manager', 'employee'])) as $rVal => $rLabel): ?>
                       <div class="custom-select__opt<?= $u['role'] === $rVal ? ' is-selected' : '' ?>" data-value="<?= e($rVal) ?>">
                         <span class="custom-select__opt-label"><?= e($rLabel) ?></span>
                       </div>
@@ -67,11 +67,12 @@ $localeNames = locale_display_names();
           </td>
           <td>
             <span class="status<?= $u['status'] === 'approved' ? ' is-ready' : '' ?>"><?= e(t('status.user.' . $u['status'])) ?></span>
+            <span class="users-sub"><?= e($localeNames[$u['locale'] ?? 'en'] ?? ($u['locale'] ?? 'en')) ?> · <?= fmt_date($u['created_at']) ?></span>
           </td>
-          <td>
+          <td class="users-col-extra">
             <span class="mono fz-11 text-ink-3"><?= e($localeNames[$u['locale'] ?? 'en'] ?? ($u['locale'] ?? 'en')) ?></span>
           </td>
-          <td>
+          <td class="users-col-extra">
             <span class="data-table__meta-time"><?= fmt_date($u['created_at']) ?></span>
           </td>
           <td class="data-table__cell--actions">
@@ -81,22 +82,29 @@ $localeNames = locale_display_names();
                   <i class="fa-solid fa-check"></i> <?= e(t('users.action.approve')) ?>
                 </button>
               <?php endif; ?>
-              <a class="btn btn--secondary" href="/users/<?= (int)$u['id'] ?>" title="<?= e(t('users.action.view')) ?>">
-                <i class="fa-solid fa-eye"></i>
-              </a>
-              <button class="btn btn--secondary" data-action="edit-user" type="button" title="<?= e(t('users.action.edit')) ?>">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <?php if ($u['status'] !== 'blocked' && (int)$u['id'] !== (int)$currentUserId): ?>
-                <button class="btn btn--secondary" data-action="block" type="button" title="<?= e(t('users.action.block')) ?>">
-                  <i class="fa-solid fa-ban"></i>
-                </button>
-              <?php endif; ?>
-              <?php if ((int)$u['id'] !== (int)$currentUserId): ?>
-                <button class="btn btn--danger" data-action="delete" type="button" title="<?= e(t('users.action.delete')) ?>">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              <?php endif; ?>
+              <details class="row-menu" data-row-menu>
+                <summary class="btn btn--secondary" aria-label="<?= e(t('users.action.more')) ?>" title="<?= e(t('users.action.more')) ?>">
+                  <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                </summary>
+                <div class="row-menu__pop">
+                  <a class="row-menu__item" href="/users/<?= (int)$u['id'] ?>">
+                    <i class="fa-solid fa-eye" aria-hidden="true"></i> <?= e(t('users.action.view')) ?>
+                  </a>
+                  <button class="row-menu__item" data-action="edit-user" type="button">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i> <?= e(t('users.action.edit')) ?>
+                  </button>
+                  <?php if ($u['status'] !== 'blocked' && (int)$u['id'] !== (int)$currentUserId): ?>
+                    <button class="row-menu__item" data-action="block" type="button">
+                      <i class="fa-solid fa-ban" aria-hidden="true"></i> <?= e(t('users.action.block')) ?>
+                    </button>
+                  <?php endif; ?>
+                  <?php if ((int)$u['id'] !== (int)$currentUserId): ?>
+                    <button class="row-menu__item row-menu__item--danger" data-action="delete" type="button">
+                      <i class="fa-solid fa-trash" aria-hidden="true"></i> <?= e(t('users.action.delete')) ?>
+                    </button>
+                  <?php endif; ?>
+                </div>
+              </details>
             </div>
           </td>
         </tr>

@@ -23,7 +23,7 @@ if (aside) {
 
   const projBtn = aside.querySelector('[data-action=convert-project]');
   if (projBtn) projBtn.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.create_project_from_submission'), { confirmLabel: 'Create project' })) return;
+    if (!await UI.confirm(t('js.confirm.create_project_from_submission'), { confirmLabel: t('js.common.create_project') })) return;
     projBtn.disabled = true;
     try {
       const res = await api('/api/forms-data/' + id + '/promote', { method: 'POST', body: JSON.stringify({ type: 'project' }) });
@@ -36,7 +36,7 @@ if (aside) {
     const sel = aside.querySelector('[data-task-project]');
     const projectId = sel?.value ? parseInt(sel.value, 10) : 0;
     if (!projectId) { UI.toast(t('js.toast.pick_project_first'), 'error'); return; }
-    if (!await UI.confirm(t('js.confirm.create_task_in_project'), { confirmLabel: 'Create task' })) return;
+    if (!await UI.confirm(t('js.confirm.create_task_in_project'), { confirmLabel: t('js.common.create_task') })) return;
     taskBtn.disabled = true;
     try {
       const res = await api('/api/forms-data/' + id + '/promote', { method: 'POST', body: JSON.stringify({ type: 'task', project_id: projectId }) });
@@ -46,7 +46,7 @@ if (aside) {
 
   const delBtn = aside.querySelector('[data-action=delete-sub]');
   if (delBtn) delBtn.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.delete_submission'), { danger: true, confirmLabel: 'Delete' })) return;
+    if (!await UI.confirm(t('js.confirm.delete_submission'), { danger: true, confirmLabel: t('js.common.delete') })) return;
     try {
       await api('/api/forms-data/' + id + '/delete', { method: 'POST' });
       location.href = '/forms-data';
