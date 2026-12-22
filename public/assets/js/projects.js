@@ -1,5 +1,5 @@
 import { api, UI } from './ui.js';
-import { logSilent, withButtonBusy } from './utils.js';
+import { logSilent, t, withButtonBusy } from './utils.js';
 import { buildField } from './ui-fields.js';
 
 // Pin / unpin a project card from the index grid.
@@ -17,7 +17,7 @@ document.querySelectorAll('.card[data-project-id] [data-action="toggle-pin"]').f
         const pinned = !!res.pinned;
         btn.classList.toggle('is-on', pinned);
         card.classList.toggle('is-pinned', pinned);
-        UI.toast(pinned ? 'Project pinned to top' : 'Project unpinned', 'success');
+        UI.toast(t(pinned ? 'js.projects.pinned' : 'js.projects.unpinned'), 'success');
         const grid = card.closest('.cards-row');
         if (grid) {
           if (pinned) grid.prepend(card);

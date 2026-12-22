@@ -1,5 +1,5 @@
 <div class="page-actions">
-  <div class="project-tabs project-tabs--inline">
+  <div class="project-tabs project-tabs--inline project-tabs--scroll">
     <?php $cur = $status ?? 'active'; foreach (project_statuses() as $sVal => $sLabel): ?>
       <a class="project-tab<?= $cur === $sVal ? ' is-active' : '' ?>" href="/projects?status=<?= e($sVal) ?>">
         <?= e($sLabel) ?> <span class="project-tab__count"><?= (int)(($statusCounts ?? [])[$sVal] ?? 0) ?></span>

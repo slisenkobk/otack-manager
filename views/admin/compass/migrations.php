@@ -29,7 +29,7 @@ $total = count($status);
   </div>
 
   <div class="data-table-wrap">
-    <table class="data-table">
+    <table class="data-table data-table--fit">
       <thead>
         <tr class="table-head-row">
           <th class="table-cell--strong"><?= e(t('compass.migrations.col.migration')) ?></th>

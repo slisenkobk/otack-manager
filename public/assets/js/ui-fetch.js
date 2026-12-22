@@ -7,7 +7,7 @@
 // listeners (user menu, flash, mobile nav, custom-select observer). Direct
 // imports bypass those.
 import { UI } from './ui-modal.js';
-import { logSilent } from './utils.js';
+import { logSilent, t } from './utils.js';
 
 export async function api(url, opts = {}) {
   const headers = opts.headers || {};
@@ -15,12 +15,26 @@ export async function api(url, opts = {}) {
   if (opts.body && !(opts.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
   }
-  const res = await fetch(url, { ...opts, headers });
+  let res;
+  try {
+    res = await fetch(url, { ...opts, headers });
+  } catch (e) {
+    if (e?.name === 'AbortError') throw e;
+    throw toasted(t('js.error.network', 'No connection. Check your network and try again.'));
+  }
   let data = null;
   try { data = await res.json(); } catch (e) { logSilent(e, 'api.parseJson'); }
   if (!res.ok) {
-    UI.toast(data?.error || ('HTTP ' + res.status), 'error');
-    throw new Error(data?.error || ('HTTP ' + res.status));
+    throw toasted(data?.error
+      || t('js.error.request', 'Request failed (code :status)').replace(':status', res.status));
   }
   return data;
+}
+
+// Toast the message once and mark the error, so callers don't add a second toast.
+function toasted(message) {
+  UI.toast(message, 'error');
+  const err = new Error(message);
+  err.toasted = true;
+  return err;
 }

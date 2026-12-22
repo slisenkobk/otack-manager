@@ -15,7 +15,7 @@
   </div>
   <?php if ($canEdit): ?>
     <div class="tag-input-wrap">
-      <input class="input tag-picker__input" type="text" placeholder="+ Add tag&hellip;" data-tag-search>
+      <input class="input tag-picker__input" type="text" placeholder="<?= e(t('tags.add_placeholder')) ?>" data-tag-search>
       <div class="dropdown tag-picker__dropdown" data-tag-dropdown></div>
       <input type="hidden" data-all-tags value="<?= e(json_encode(array_values($all))) ?>">
     </div>

@@ -1,6 +1,9 @@
 import { api, UI } from './ui.js';
 import { logSilent, t } from './utils.js';
 
+// Toast text about one file: `:name` and `:mb` of a js.attach.* string.
+const say = (key, name, mb = '') => t(key).replace(':name', () => name || '').replace(':mb', mb);
+
 // Wire one .attachments-section. Exported so the CRM side panel can init sections
 // it inserts after page load; the page-load pass below covers server-rendered ones.
 export function initAttachments(section) {
@@ -30,7 +33,7 @@ export function initAttachments(section) {
       e.preventDefault();
       e.stopPropagation();
       const id = item.dataset.attachmentId;
-      if (!await UI.confirm(t('js.confirm.delete_attachment'), { danger: true, confirmLabel: 'Delete' })) return;
+      if (!await UI.confirm(t('js.confirm.delete_attachment'), { danger: true, confirmLabel: t('js.common.delete') })) return;
       try {
         await api('/api/attachments/' + id + '/delete', { method: 'POST' });
         item.remove();
@@ -82,7 +85,7 @@ export function initAttachments(section) {
       const sp = document.createElement('span');
       sp.className = 'attach-loader__spinner';
       const tx = document.createElement('span');
-      tx.textContent = 'Uploading…';
+      tx.textContent = t('js.attach.uploading');
       ldr.appendChild(sp);
       ldr.appendChild(tx);
       section.appendChild(ldr);
@@ -104,7 +107,7 @@ export function initAttachments(section) {
         const isImage = file.type.startsWith('image/');
         const limit   = isImage ? maxImage : maxFile;
         if (file.size > limit) {
-          UI.toast(`${file.name}: ${isImage ? 'Image' : 'File'} exceeds ${Math.round(limit / 1048576)} MB`, 'error');
+          UI.toast(say(isImage ? 'js.attach.image_too_big' : 'js.attach.file_too_big', file.name, Math.round(limit / 1048576)), 'error');
           continue;
         }
         const fd = new FormData();
@@ -118,7 +121,7 @@ export function initAttachments(section) {
           const node = buildAttachmentNode(res.attachment);
           grid.appendChild(node);
           attachItem(node);
-          UI.toast((file.name || 'file') + ' uploaded', 'success');
+          UI.toast(say('js.attach.uploaded', file.name), 'success');
         } catch (err) {
           // api() already shows a generic toast — add context for common cases.
           const msg  = String(err?.message || '');
@@ -126,11 +129,11 @@ export function initAttachments(section) {
           // "No file" from server usually means PHP rejected the upload (post_max_size
           // exceeded) and dropped $_FILES entirely. Translate to something useful.
           if (/no file/i.test(msg)) {
-            UI.toast(`${file.name || 'file'} (${mb} MB) — too big for the server. Ask admin to raise PHP upload limits.`, 'error');
+            UI.toast(say('js.attach.server_limit', file.name, mb), 'error');
           } else if (/exceeds|too large|413/i.test(msg)) {
-            UI.toast(`${file.name || 'file'}: file is too large (${mb} MB)`, 'error');
+            UI.toast(say('js.attach.too_large', file.name, mb), 'error');
           } else if (/not allowed|svg/i.test(msg)) {
-            UI.toast(`${file.name || 'file'}: file type is not allowed`, 'error');
+            UI.toast(say('js.attach.bad_type', file.name), 'error');
           }
         }
       }
@@ -180,7 +183,7 @@ export function initAttachments(section) {
     }
     if (!files.length) return;
     e.preventDefault();
-    UI.toast(files.length === 1 ? 'Uploading from clipboard…' : `Uploading ${files.length} files from clipboard…`);
+    UI.toast(t('js.attach.pasting').replace(':n', files.length));
     uploadFiles(files);
   }
 
@@ -251,7 +254,7 @@ export function initAttachments(section) {
       btn.type = 'button';
       btn.className = 'attach-item__del';
       btn.dataset.action = 'delete-attachment';
-      btn.setAttribute('aria-label', 'Delete');
+      btn.setAttribute('aria-label', t('js.common.delete'));
       const i = document.createElement('i');
       i.className = 'fa-solid fa-xmark';
       btn.appendChild(i);

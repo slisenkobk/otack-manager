@@ -63,7 +63,7 @@ if (builder) {
   const activateBtn = builder.querySelector('[data-action=activate-poll]');
   if (activateBtn) activateBtn.addEventListener('click', async () => {
     const msg = activateBtn.dataset.confirm || 'Activate this poll? You will not be able to edit it anymore.';
-    if (!await UI.confirm(msg, { confirmLabel: 'Activate' })) return;
+    if (!await UI.confirm(msg, { confirmLabel: t('js.common.activate') })) return;
     await withButtonBusy(activateBtn, async () => {
       try {
         await api('/polls/' + pollId + '/activate', { method: 'POST' });
@@ -85,7 +85,7 @@ if (builder) {
       catch { UI.toast(t('js.toast.copy_failed'), 'error'); }
     });
     if (rotBtn) rotBtn.addEventListener('click', async () => {
-      if (!await UI.confirm(t('js.confirm.rotate_public_link'), { danger: true, confirmLabel: 'Rotate link' })) return;
+      if (!await UI.confirm(t('js.confirm.rotate_public_link'), { danger: true, confirmLabel: t('js.common.rotate') })) return;
       rotBtn.disabled = true;
       try {
         const res = await api('/polls/' + pollId + '/rotate-hash', { method: 'POST' });
@@ -106,14 +106,14 @@ if (builder) {
     inp.className = 'input options-list__input';
     inp.type = 'text';
     inp.value = label || '';
-    inp.placeholder = 'New option';
+    inp.placeholder = t('js.poll.new_option');
     inp.setAttribute('data-option-input', '');
     if (key) inp.setAttribute('data-option-key', key);
     const rmBtn = document.createElement('button');
     rmBtn.type = 'button';
     rmBtn.className = 'btn--ghost';
     rmBtn.setAttribute('data-action', 'remove-option');
-    rmBtn.title = 'Remove';
+    rmBtn.title = t('js.common.remove');
     const x = document.createElement('i');
     x.className = 'fa-solid fa-xmark';
     rmBtn.appendChild(x);
@@ -126,8 +126,8 @@ if (builder) {
   // The server will reject anything that drops these or empties options below 2,
   // but we duplicate the rules client-side so save errors stay rare.
   function collectFields(contactKind) {
-    const contactLabel = (contactLabelEl.value || '').trim() || (contactKind === 'phone' ? 'Phone' : 'Email');
-    const choiceLabel  = (choiceLabelEl.value || '').trim()  || 'Choose one';
+    const contactLabel = (contactLabelEl.value || '').trim() || t(contactKind === 'phone' ? 'js.poll.default_phone' : 'js.poll.default_email');
+    const choiceLabel  = (choiceLabelEl.value || '').trim()  || t('js.poll.default_choice');
     const opts = [];
     optionsList.querySelectorAll('[data-option-row]').forEach((row, i) => {
       const inp = row.querySelector('[data-option-input]');

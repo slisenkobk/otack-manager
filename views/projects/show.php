@@ -105,8 +105,7 @@ foreach ($boardColumns as $c) {
     <p class="muted"><?= e(t('projects.backlog.no_column')) ?></p>
   <?php else: ?>
     <div class="backlog" data-project-id="<?= (int)$project['id'] ?>" data-column-id="<?= (int)$backlogCol['id'] ?>">
-      <form class="backlog__add" data-quickadd-trigger data-column-id="<?= (int)$backlogCol['id'] ?>" autocomplete="off"
-            onclick="this.querySelector('input').focus()">
+      <form class="backlog__add" data-quickadd-trigger data-column-id="<?= (int)$backlogCol['id'] ?>" autocomplete="off">
         <i class="fa-solid fa-plus"></i>
         <input class="input input--inline" type="text" name="title" placeholder="<?= e(t('projects.backlog.quickadd')) ?>" maxlength="200">
         <span class="backlog__add-hint"><?= e(t('projects.backlog.hint')) ?></span>

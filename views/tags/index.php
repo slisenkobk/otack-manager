@@ -51,6 +51,7 @@ foreach ($scopeLabels as $scope => $label):
     <p class="empty-state__text"><?= !empty($query) ? e(t('tags.empty.match', ['q' => $query])) : e(t('tags.empty.none')) ?></p>
     <?php if (empty($query)): ?>
       <span class="empty-state__sub"><?= e(t('tags.created_from_hint')) ?></span>
+      <a class="btn btn--secondary btn--sm" href="/projects"><?= e(t('tags.to_projects')) ?></a>
     <?php else: ?>
       <a class="btn btn--secondary btn--sm" href="/admin/settings?tab=tags"><?= e(t('tags.reset_search')) ?></a>
     <?php endif; ?>

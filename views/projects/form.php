@@ -29,7 +29,7 @@ $fieldErrors  = $fieldErrors ?? [];
       <div class="wysiwyg-editor"
            data-quill
            data-quill-target="#project-description-hidden"
-           data-placeholder="What is this project about?"><?= $project['description'] ? \App\Service\HtmlSanitizer::clean((string)$project['description']) : '' ?></div>
+           data-placeholder="<?= e(t('projects.form.description_placeholder')) ?>"><?= $project['description'] ? \App\Service\HtmlSanitizer::clean((string)$project['description']) : '' ?></div>
     </div>
     <?php // Sanitised for the same reason as the editor div: wysiwyg.js assigns
           // this value to Quill's `root.innerHTML`, which is a live DOM sink. ?>
@@ -69,19 +69,4 @@ $fieldErrors  = $fieldErrors ?? [];
   </button>
 </form>
 </div>
-<script>
-(function () {
-  const text   = document.getElementById('project-color-text');
-  const picker = document.getElementById('project-color-picker');
-  const swatch = picker?.closest('.color-swatch');
-  if (!text || !picker || !swatch) return;
-  function apply(v) {
-    if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
-    swatch.style.background = v;
-    if (text.value.toLowerCase() !== v.toLowerCase()) text.value = v;
-    if (picker.value.toLowerCase() !== v.toLowerCase()) picker.value = v;
-  }
-  picker.addEventListener('input', () => apply(picker.value));
-  text.addEventListener('input', () => apply(text.value));
-})();
-</script>
+<script type="module" src="<?= e(asset_url('/assets/js/project-form.js')) ?>"></script>

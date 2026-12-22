@@ -13,7 +13,7 @@ if (root) {
       UI.toast(btn.dataset.toastOk || 'Updates checked', 'success');
       setTimeout(() => location.reload(), 350);
     } catch (e) {
-      UI.toast(btn.dataset.toastError || 'Check failed — see server log', 'error');
+      if (!e.toasted) UI.toast(btn.dataset.toastError || 'Check failed — see server log', 'error');
     }
   }));
 

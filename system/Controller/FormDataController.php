@@ -47,10 +47,10 @@ final class FormDataController extends BaseController
             'user' => $this->user, 'activeNav' => 'forms-data', 'csrfToken' => $csrf,
         ]);
         $topbar  = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Forms Data',
+            'user' => $this->user, 'crumb' => t('nav.forms_data'),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => 'Forms Data',
+            'title'     => t('nav.forms_data'),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
@@ -89,10 +89,10 @@ final class FormDataController extends BaseController
             'user' => $this->user, 'activeNav' => 'forms-data', 'csrfToken' => $csrf,
         ]);
         $topbar  = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Submission #' . $id,
+            'user' => $this->user, 'crumb' => t('forms_data.submission', ['id' => $id]),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => 'Submission #' . $id,
+            'title'     => t('forms_data.submission', ['id' => $id]),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,

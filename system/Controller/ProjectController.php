@@ -203,9 +203,9 @@ final class ProjectController extends BaseController {
         if (!$isOwnerOrAdmin) { Response::forbidden(); return; }
         $csrf    = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', ['user' => $this->user, 'activeNav' => 'projects', 'csrfToken' => $csrf]);
-        $topbar  = $this->view->render('partials/topbar', ['user' => $this->user, 'crumb' => 'Edit ' . $project['name']]);
+        $topbar  = $this->view->render('partials/topbar', ['user' => $this->user, 'crumb' => t('projects.edit_crumb', ['name' => $project['name']])]);
         Response::html($this->view->render('layouts/main', [
-            'title' => 'Edit ' . $project['name'], 'csrfToken' => $csrf, 'sidebar' => $sidebar, 'topbar' => $topbar,
+            'title' => t('projects.edit_crumb', ['name' => $project['name']]), 'csrfToken' => $csrf, 'sidebar' => $sidebar, 'topbar' => $topbar,
             'content' => $this->view->render('projects/form', [
                 'csrfToken'   => $csrf,
                 'project'     => $project,

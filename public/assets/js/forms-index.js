@@ -20,7 +20,7 @@ document.querySelectorAll('.card[data-form-id]').forEach(card => {
 
   const del = card.querySelector('[data-action=delete-form]');
   if (del) del.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.delete_form'), { danger: true, confirmLabel: 'Delete' })) return;
+    if (!await UI.confirm(t('js.confirm.delete_form'), { danger: true, confirmLabel: t('js.common.delete') })) return;
     try {
       await api('/forms/' + id + '/delete', { method: 'POST' });
       card.remove();

@@ -18,9 +18,9 @@ const F = (label, factory) => buildField(label, factory, { spaced: true });
 
 function openUserModal({ title, name = '', email = '', locale = 'en', isEdit = false, onSubmit }) {
   const body = document.createElement('div');
-  const nameF = F('Name', () => { const i = document.createElement('input'); i.className = 'input'; i.value = name; return i; });
-  const emailF = F('Email', () => { const i = document.createElement('input'); i.className = 'input'; i.type = 'email'; i.value = email; if (isEdit) { i.disabled = true; i.style.opacity = '.6'; } return i; });
-  const passF = F(isEdit ? 'New password (leave blank to keep)' : 'Password (min 8)', () => { const i = document.createElement('input'); i.className = 'input'; i.type = 'password'; i.minLength = 8; return i; });
+  const nameF = F(t('js.users.name'), () => { const i = document.createElement('input'); i.className = 'input'; i.value = name; return i; });
+  const emailF = F(t('js.users.email'), () => { const i = document.createElement('input'); i.className = 'input'; i.type = 'email'; i.value = email; if (isEdit) { i.disabled = true; i.style.opacity = '.6'; } return i; });
+  const passF = F(t(isEdit ? 'js.users.password_new' : 'js.users.password_min'), () => { const i = document.createElement('input'); i.className = 'input'; i.type = 'password'; i.minLength = 8; return i; });
   body.appendChild(nameF.wrap);
   body.appendChild(emailF.wrap);
   body.appendChild(passF.wrap);
@@ -28,12 +28,12 @@ function openUserModal({ title, name = '', email = '', locale = 'en', isEdit = f
   let roleF = null;
   if (!isEdit) {
     const roleItems = [
-      { value: 'employee', label: 'Employee' },
-      { value: 'manager',  label: 'Manager'  },
-      { value: 'admin',    label: 'Admin'    },
+      { value: 'employee', label: t('js.users.role_employee') },
+      { value: 'manager',  label: t('js.users.role_manager') },
+      { value: 'admin',    label: t('js.users.role_admin') },
     ];
     const built = buildCustomSelect(roleItems, 'employee');
-    roleF = F('Role', () => built.root);
+    roleF = F(t('js.users.role'), () => built.root);
     roleF.hidden = built.hidden;
     body.appendChild(roleF.wrap);
   }
@@ -44,7 +44,7 @@ function openUserModal({ title, name = '', email = '', locale = 'en', isEdit = f
   // dropdown is visually consistent with the rest of the chrome.
   const localeItems = getLocales().map(l => ({ value: l.code, label: l.name }));
   const localeBuilt = buildCustomSelect(localeItems.length ? localeItems : [{ value: locale, label: locale }], locale);
-  const localeF = F('Language', () => localeBuilt.root);
+  const localeF = F(t('js.users.language'), () => localeBuilt.root);
   localeF.hidden = localeBuilt.hidden;
   body.appendChild(localeF.wrap);
 
@@ -52,8 +52,8 @@ function openUserModal({ title, name = '', email = '', locale = 'en', isEdit = f
     title,
     body,
     actions: [
-      { label: 'Cancel', variant: 'btn--ghost', onClick: c => c() },
-      { label: isEdit ? 'Save' : 'Create', variant: 'submit', onClick: async (close) => {
+      { label: t('js.common.cancel'), variant: 'btn--ghost', onClick: c => c() },
+      { label: t(isEdit ? 'js.common.save' : 'js.common.create'), variant: 'submit', onClick: async (close) => {
           const payload = { name: nameF.input.value.trim() };
           if (!isEdit) payload.email = emailF.input.value.trim();
           if (passF.input.value) payload.password = passF.input.value;
@@ -76,7 +76,7 @@ document.querySelector('[data-action="new-user"]')?.addEventListener('click', ()
   // the picker just shows the current default as pre-selected.
   const defaultLocale = document.querySelector('meta[name=i18n-locale]')?.content || 'en';
   openUserModal({
-    title: 'New user',
+    title: t('js.users.new_title'),
     isEdit: false,
     locale: defaultLocale,
     onSubmit: async (payload) => {
@@ -93,7 +93,8 @@ document.querySelectorAll('[data-user-id]').forEach(card => {
     roleSelect.addEventListener('change', async () => {
       const next = roleSelect.value;
       const id = card.dataset.userId;
-      if (!await UI.confirm('Set role to "' + next + '"?')) {
+      const roleName = t('js.users.role_' + next, next);
+      if (!await UI.confirm(t('js.confirm.set_role').replace(':role', roleName))) {
         roleSelect.value = prev;
         return;
       }
@@ -114,7 +115,7 @@ document.querySelectorAll('[data-user-id]').forEach(card => {
       try {
         if (action === 'edit-user') {
           openUserModal({
-            title: 'Edit user',
+            title: t('js.users.edit_title'),
             name: card.querySelector('[data-user-name]')?.textContent.trim() || '',
             email: card.querySelector('[data-user-email]')?.textContent.trim() || '',
             locale: card.dataset.userLocale || 'en',
@@ -134,7 +135,7 @@ document.querySelectorAll('[data-user-id]').forEach(card => {
           await api('/users/' + id + '/block', { method: 'POST' });
           UI.toast(t('js.toast.blocked'), 'success');
         } else if (action === 'delete') {
-          if (!await UI.confirm(t('js.confirm.delete_user'), {danger:true, confirmLabel:'Delete'})) return;
+          if (!await UI.confirm(t('js.confirm.delete_user'), {danger:true, confirmLabel: t('js.common.delete')})) return;
           await api('/users/' + id + '/delete', { method: 'POST' });
           UI.toast(t('js.toast.deleted'), 'success');
           card.remove();
@@ -146,4 +147,15 @@ document.querySelectorAll('[data-user-id]').forEach(card => {
       }
     });
   });
+});
+
+// Row "…" menus: one open at a time, closed by a click elsewhere, Escape or a choice.
+const rowMenus = [...document.querySelectorAll('[data-row-menu]')];
+document.addEventListener('click', e => {
+  rowMenus.forEach(m => {
+    if (!m.contains(e.target) || e.target.closest('.row-menu__item')) m.open = false;
+  });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') rowMenus.forEach(m => { m.open = false; });
 });

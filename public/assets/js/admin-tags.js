@@ -54,8 +54,8 @@ document.querySelectorAll('.card[data-tag-id]').forEach(card => {
 
   // Delete
   card.querySelector('[data-action="delete-tag"]')?.addEventListener('click', async () => {
-    const name = nameEl?.dataset.original || nameEl?.textContent?.trim() || 'this tag';
-    if (!await UI.confirm('Delete tag "' + name + '"? This removes it from all projects and tasks.', { danger: true, confirmLabel: 'Delete' })) return;
+    const name = nameEl?.dataset.original || nameEl?.textContent?.trim() || '';
+    if (!await UI.confirm(t('js.confirm.delete_tag').replace(':name', name), { danger: true, confirmLabel: t('js.common.delete') })) return;
     try {
       await api('/api/admin/tags/' + tagId + '/delete', { method: 'POST' });
       card.remove();

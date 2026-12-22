@@ -33,7 +33,7 @@ if (root) {
 
   const rotateBtn = root.querySelector('[data-action=rotate-url]');
   if (rotateBtn) rotateBtn.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.rotate_slug'), { danger: true, confirmLabel: 'Rotate' })) return;
+    if (!await UI.confirm(t('js.confirm.rotate_slug'), { danger: true, confirmLabel: t('js.common.rotate') })) return;
     await withButtonBusy(rotateBtn, async () => {
       try {
         const res = await api('/links/' + id + '/rotate-slug', { method: 'POST' });
@@ -50,14 +50,14 @@ if (root) {
   if (toggleBtn) toggleBtn.addEventListener('click', async () => {
     try {
       const res = await api('/links/' + id + '/toggle', { method: 'POST' });
-      UI.toast(res.is_disabled ? 'Link disabled' : 'Link enabled', 'success');
+      UI.toast(t(res.is_disabled ? 'js.links.disabled' : 'js.links.enabled'), 'success');
       setTimeout(() => location.reload(), 300);
     } catch (e) { logSilent(e, 'links-show.toggle'); }
   });
 
   const delBtn = root.querySelector('[data-action=delete-link]');
   if (delBtn) delBtn.addEventListener('click', async () => {
-    if (!await UI.confirm(t('js.confirm.delete_short_link'), { danger: true, confirmLabel: 'Delete' })) return;
+    if (!await UI.confirm(t('js.confirm.delete_short_link'), { danger: true, confirmLabel: t('js.common.delete') })) return;
     try {
       await api('/links/' + id + '/delete', { method: 'POST' });
       UI.toast(t('js.toast.link_deleted'), 'success');

@@ -48,6 +48,7 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-list.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-analytics.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-dashboard.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-ux.css')) ?>">
 <?= app_brand_style_tag() ?>
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
 <meta name="csrf-token" content="<?= e($csrfToken ?? '') ?>">
@@ -103,5 +104,6 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <script type="module" src="/assets/js/ui.js"></script>
 <script type="module" src="/assets/js/wysiwyg.js"></script>
 <script type="module" src="/assets/js/sidebar-groups.js"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/tabs-scroll.js')) ?>"></script>
 </body>
 </html>

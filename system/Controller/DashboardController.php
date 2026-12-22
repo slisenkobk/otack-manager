@@ -38,7 +38,12 @@ final class DashboardController extends BaseController {
         if ($hasMore) array_pop($batch);
 
         $items = array_map([$this, 'formatActivity'], $batch);
-        Response::json(['items' => $items, 'has_more' => $hasMore]);
+        // Same partial as the first screen, so language and time format match.
+        $html = '';
+        foreach ($items as $item) {
+            $html .= $this->view->render('partials/activity-row', ['a' => $item]);
+        }
+        Response::json(['items' => $items, 'html' => $html, 'has_more' => $hasMore]);
     }
 
     private function formatActivity(array $row): array {

@@ -46,10 +46,10 @@ final class LinkController extends BaseController
             'user' => $this->user, 'activeNav' => 'links', 'csrfToken' => $csrf,
         ]);
         $topbar = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Links',
+            'user' => $this->user, 'crumb' => t('nav.links'),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => 'Links',
+            'title'     => t('nav.links'),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
@@ -80,10 +80,10 @@ final class LinkController extends BaseController
             'user' => $this->user, 'activeNav' => 'links', 'csrfToken' => $csrf,
         ]);
         $topbar = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Link #' . $id,
+            'user' => $this->user, 'crumb' => t('links.crumb_show', ['id' => $id]),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => 'Link #' . $id,
+            'title'     => t('links.crumb_show', ['id' => $id]),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,

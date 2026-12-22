@@ -1,5 +1,6 @@
 import { api, UI } from './ui.js';
-import { logSilent, t } from './utils.js';
+import { logSilent, t, withButtonBusy } from './utils.js';
+import { uploadAttachments, showFailedUploads } from './comment-uploads.js';
 
 function avatarBg(userId) {
   // Mirrors PHP helper user_color(): hsl((id*47) % 360, 55%, 30%)
@@ -48,12 +49,12 @@ function buildComment(c, isReply) {
     reply.className = 'comment-reply-btn';
     reply.dataset.action = 'reply';
     reply.appendChild(makeIcon('fa-solid fa-reply'));
-    reply.appendChild(document.createTextNode(' Reply'));
+    reply.appendChild(document.createTextNode(' ' + t('js.comments.reply')));
     meta.appendChild(reply);
   }
   const ts = document.createElement('span');
   ts.className = 'comment-meta__time';
-  ts.textContent = 'just now';
+  ts.textContent = t('js.comments.just_now');
   meta.appendChild(ts);
   main.appendChild(meta);
 
@@ -72,6 +73,17 @@ function buildComment(c, isReply) {
 
   article.appendChild(main);
   return article;
+}
+
+function appendAttachment(article, att) {
+  const main = article.querySelector('.comment__main');
+  let row = main.querySelector('.comment-attachments');
+  if (!row) {
+    row = document.createElement('div');
+    row.className = 'comment-attachments';
+    main.querySelector('.comment-body').after(row);
+  }
+  row.appendChild(buildAttachmentChip(att));
 }
 
 function buildAttachmentChip(att) {
@@ -110,7 +122,7 @@ function buildReplyForm() {
   const ta = document.createElement('textarea');
   ta.className = 'textarea';
   ta.name = 'body';
-  ta.placeholder = 'Write a reply…';
+  ta.placeholder = t('js.comments.reply_placeholder');
   ta.rows = 2;
   form.appendChild(ta);
 
@@ -121,12 +133,12 @@ function buildReplyForm() {
   cancel.className = 'btn--ghost';
   cancel.dataset.action = 'cancel-reply';
   cancel.style.fontSize = '12px';
-  cancel.textContent = 'Cancel';
+  cancel.textContent = t('js.common.cancel');
   row.appendChild(cancel);
   const submit = document.createElement('button');
   submit.type = 'submit';
   submit.className = 'submit';
-  submit.textContent = 'Reply →';
+  submit.textContent = t('js.comments.reply') + ' →';
   row.appendChild(submit);
   form.appendChild(row);
 
@@ -172,21 +184,6 @@ document.querySelectorAll('.comment-thread').forEach(thread => {
     });
   }
 
-  async function uploadAttachments(commentId, files) {
-    const uploaded = [];
-    for (const file of files) {
-      try {
-        const fd = new FormData();
-        fd.append('entity_type', 'comment');
-        fd.append('entity_id', String(commentId));
-        fd.append('file', file);
-        const res = await api('/api/attachments', { method: 'POST', body: fd });
-        if (res.attachment) uploaded.push(res.attachment);
-      } catch { /* non-fatal */ }
-    }
-    return uploaded;
-  }
-
   function insertNewComment(commentNode, parentId, parentArticle) {
     if (!parentId) {
       const group = document.createElement('div');
@@ -217,7 +214,7 @@ document.querySelectorAll('.comment-thread').forEach(thread => {
     const del = article.querySelector('[data-action="delete-comment"]');
     if (del) {
       del.addEventListener('click', async () => {
-        if (!await UI.confirm(t('js.confirm.delete_comment'), { danger: true, confirmLabel: 'Delete' })) return;
+        if (!await UI.confirm(t('js.confirm.delete_comment'), { danger: true, confirmLabel: t('js.common.delete') })) return;
         try {
           await api('/api/comments/' + article.dataset.commentId + '/delete', { method: 'POST' });
           const group = article.closest('.comment-group');
@@ -306,32 +303,57 @@ document.querySelectorAll('.comment-thread').forEach(thread => {
         if (added > 0) {
           e.preventDefault();
           renderChips();
-          UI.toast(added === 1 ? 'Image attached from clipboard' : added + ' images attached');
+          UI.toast(t('js.comments.images_added').replace(':n', added));
         }
       });
     }
 
+    // Locked while a comment is on its way: Enter or a second click must not post it twice.
+    let sending = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sending) return;
       const body = textarea.value.trim();
-      if (!body) return;
+      if (!body) {
+        if (pendingFiles.length) {
+          UI.toast(t('js.comments.need_text'), 'error');
+          textarea.focus();
+        }
+        return;
+      }
+      sending = true;
+      try {
+        await withButtonBusy(form.querySelector('[type=submit]'), () => send(body));
+      } finally {
+        sending = false;
+      }
+    });
 
+    async function send(body) {
       let res;
       try {
         res = await postComment(body, parentId);
-      } catch { return; }
+      } catch (e) {
+        logSilent(e, 'comments.post'); // text and files stay in the form
+        return;
+      }
 
       const files = pendingFiles.splice(0, pendingFiles.length);
       renderChips();
-      const uploaded = files.length ? await uploadAttachments(res.comment.id, files) : [];
+      const { uploaded, failed } = await uploadAttachments(res.comment.id, files);
       res.comment.attachments = uploaded;
 
       const node = buildComment(res.comment, !!parentId);
       insertNewComment(node, parentId, parentArticle);
+      if (failed.length) {
+        showFailedUploads(node, res.comment.id, failed, att => appendAttachment(node, att));
+        UI.toast(t('js.comments.files_failed'), 'error');
+      } else {
+        UI.toast(t(parentId ? 'js.comments.reply_posted' : 'js.comments.posted'), 'success');
+      }
 
       textarea.value = '';
-      UI.toast(parentId ? 'Reply posted' : 'Comment posted', 'success');
       if (parentId) form.remove();
-    });
+    }
   }
 });

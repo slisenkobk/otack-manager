@@ -168,6 +168,11 @@ final class CompassController extends BaseController
      */
     public function dbMigrateVerify(Request $req, array $params = []): void
     {
+        // Opened by hand in the browser: show the wizard, not raw JSON.
+        if (str_contains((string)$req->header('accept'), 'text/html')) {
+            $this->redirectTo('/admin/compass/db-migrate');
+            return;
+        }
         Response::json($this->dbMigrator->verifyEnv());
     }
 
