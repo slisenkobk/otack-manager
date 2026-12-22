@@ -85,7 +85,9 @@ final class FormWriter
     private function record(string $what, array $actor, int $id, string $title): void
     {
         $this->activity->log("form.$what", (int)$actor['id'], null, null, "$what form '$title'", ['form_id' => $id]);
-        $this->events->fire("form.$what", ['form_id' => $id, 'title' => $title, 'actor_name' => $actor['name']]);
+        $this->events->fire("form.$what", [
+            'form_id' => $id, 'title' => $title, 'actor_name' => $actor['name'], 'url' => \abs_url('/forms/' . $id),
+        ]);
     }
 
     private function locale(mixed $wanted): string

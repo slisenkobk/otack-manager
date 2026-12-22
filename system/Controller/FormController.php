@@ -203,6 +203,7 @@ final class FormController extends BaseController
             ['form_id' => $newId, 'source_form_id' => $id]);
         $this->events->fire('form.created', [
             'form_id' => $newId, 'title' => $newTitle, 'actor_name' => $this->user['name'],
+            'url'     => \abs_url('/forms/' . $newId),
         ]);
         Response::json(['ok' => true, 'id' => $newId, 'url' => '/forms/' . $newId]);
     }

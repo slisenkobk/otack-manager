@@ -162,7 +162,7 @@ final class PublicFormController extends BaseController
             'form_title'    => $form['title'],
             'submission_id' => $submissionId,
             'preview'       => $preview,
-            'url'           => '/forms-data/' . $submissionId,
+            'url'           => \abs_url('/forms-data/' . $submissionId),
         ]);
 
         $this->renderThanks($form, true, FormSubmissionValidator::answers($fields, $data));

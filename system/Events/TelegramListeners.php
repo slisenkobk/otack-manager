@@ -88,10 +88,10 @@ final class TelegramListeners
             );
         });
         $events->on('form.created', function ($p) use ($tg, $tgEsc, $tgBold) {
-            $tg->notify('form.created', "[FORM] " . $tgBold($p['actor_name']) . " created form \"" . $tgEsc($p['title']) . "\"", null, $p);
+            $tg->notify('form.created', "[FORM] " . $tgBold($p['actor_name']) . " created form \"" . $tgEsc($p['title']) . "\"", $p['url'] ?? null, $p);
         });
         $events->on('form.updated', function ($p) use ($tg, $tgEsc, $tgBold) {
-            $tg->notify('form.updated', "[FORM] " . $tgBold($p['actor_name']) . " updated form \"" . $tgEsc($p['title']) . "\"", null, $p);
+            $tg->notify('form.updated', "[FORM] " . $tgBold($p['actor_name']) . " updated form \"" . $tgEsc($p['title']) . "\"", $p['url'] ?? null, $p);
         });
         $events->on('form.deleted', function ($p) use ($tg, $tgEsc, $tgBold) {
             $tg->notify('form.deleted', "[FORM] " . $tgBold($p['actor_name']) . " deleted form \"" . $tgEsc($p['title']) . "\"", null, $p);
