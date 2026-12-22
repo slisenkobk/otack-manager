@@ -209,6 +209,7 @@ if (str_starts_with($req->path, '/api/v1/')) {
         'domain_events'    => App::make('domain_events'),
         'entity_lifecycle' => App::make('entity_lifecycle'),
         'task_promotion'   => App::make('task_promotion'),
+        'form_writer'      => App::make('form_writer'),
     ];
     $kernel = new \App\Api\V1\ApiKernel(
         new \App\Api\V1\TokenAuthenticator(App::make('api_tokens'), App::make('users')),

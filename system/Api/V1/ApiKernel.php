@@ -103,7 +103,9 @@ final class ApiKernel
         $this->routes['DELETE /api/v1/attachments/{id}']        = ['handler' => 'Attachments', 'action' => 'destroy'];
 
         $this->routes['GET /api/v1/forms']                       = ['handler' => 'Forms', 'action' => 'index'];
+        $this->routes['POST /api/v1/forms']                      = ['handler' => 'Forms', 'action' => 'create'];
         $this->routes['GET /api/v1/forms/{id}']                  = ['handler' => 'Forms', 'action' => 'show'];
+        $this->routes['PATCH /api/v1/forms/{id}']                = ['handler' => 'Forms', 'action' => 'update'];
         $this->routes['GET /api/v1/forms/{id}/submissions']      = ['handler' => 'Forms', 'action' => 'submissions'];
         $this->routes['GET /api/v1/submissions/{id}']            = ['handler' => 'Forms', 'action' => 'showSubmission'];
 

@@ -3,14 +3,15 @@ declare(strict_types=1);
 namespace App\Api\V1\Handlers;
 
 use App\Api\V1\ApiResponse;
+use App\Api\V1\FormPayload;
 use App\Service\FormDefinition;
 use App\Service\RolePolicy;
 use App\Http\Request;
 
 /**
- * Read-only Forms surface. Mirrors FormDataController gating:
- *   - canViewFormsData → admin + manager only
- *   - non-admins only see forms they created (and their submissions)
+ * Forms and quizzes: read, create, change; submissions are read-only.
+ *   - admin + manager only (canViewFormsData / canManageForms)
+ *   - non-admins only reach forms they created (and their submissions)
  */
 final class FormsHandler extends BaseHandler
 {
@@ -42,6 +43,23 @@ final class FormsHandler extends BaseHandler
         if (!$this->canSeeForm($form)) return $this->notFound();
 
         return ApiResponse::ok($this->serializeFormFull($form));
+    }
+
+    /** POST /api/v1/forms */
+    public function create(Request $req, array $params = []): array
+    {
+        if (!RolePolicy::canManageForms($this->user())) return $this->forbidden();
+        return $this->save($this->readBody($req), null);
+    }
+
+    /** PATCH /api/v1/forms/{id} — keys absent from the body keep their values. */
+    public function update(Request $req, array $params = []): array
+    {
+        if (!RolePolicy::canManageForms($this->user())) return $this->forbidden();
+
+        $form = $this->svc('forms')->findById((int)($params['id'] ?? 0));
+        if (!$form || !$this->canSeeForm($form)) return $this->notFound();
+        return $this->save($this->readBody($req), $form);
     }
 
     /** GET /api/v1/forms/{id}/submissions */
@@ -94,6 +112,26 @@ final class FormsHandler extends BaseHandler
 
     // ─── helpers ─────────────────────────────────────────────────────────────
 
+    /** @param array|null $stored forms row being changed, null = create */
+    private function save(array $body, ?array $stored): array
+    {
+        $payload = FormPayload::from($body, $stored);
+        $errors  = $payload->errors();
+        // A project named in this request must be reachable. An inherited one that
+        // no longer is gets dropped by the writer, as in the builder.
+        if (isset($body['project_id']) && !isset($errors['project_id'])
+            && !$this->svc('form_writer')->canAttachToProject($this->user(), $body['project_id'])) {
+            $errors['project_id'] = 'not_found';
+        }
+        if ($errors) {
+            $first = array_key_first($errors);
+            return ApiResponse::error(422, 'validation_failed', "$first: {$errors[$first]}", $errors);
+        }
+        $id   = $this->svc('form_writer')->save($this->user(), $payload->data, $stored ? (int)$stored['id'] : null)['id'];
+        $full = $this->serializeFormFull($this->svc('forms')->findById($id));
+        return $stored ? ApiResponse::ok($full) : ApiResponse::created($full);
+    }
+
     /** Admin sees any form; manager sees only their own. */
     private function canSeeForm(array $form): bool
     {
@@ -107,6 +145,7 @@ final class FormsHandler extends BaseHandler
         return [
             'id'          => (int)$f['id'],
             'hash'        => (string)$f['hash'],
+            'url'         => \abs_url('/f/' . $f['hash']),
             'kind'        => FormDefinition::decode($f)['kind'],
             'title'       => (string)$f['title'],
             'description' => $f['description'] ?? null,

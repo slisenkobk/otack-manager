@@ -34,7 +34,7 @@ tags:
   - name: Attachments
     description: Multipart file uploads on tasks/projects
   - name: Forms
-    description: Read-only forms + submissions surface
+    description: Forms and quizzes (read, create, change); submissions are read-only
   - name: Polls
     description: Read-only polls + stats + voters
 
@@ -248,6 +248,7 @@ components:
       properties:
         id: { type: integer }
         hash: { type: string }
+        url: { type: string, description: 'Public page, /f/{hash}' }
         kind: { type: string, enum: [form, quiz] }
         title: { type: string }
         description: { type: [string, 'null'] }
@@ -303,6 +304,71 @@ components:
         required: { type: boolean }
         contact: { type: boolean, description: The contact step of a quiz (always last) }
         note: { type: string, description: Plain text shown below the fields }
+    FormWrite:
+      type: object
+      description: >
+        A broken part is a 422 whose `fields` map names its path, e.g.
+        `fields[2].show_if`. Unknown properties are ignored, so a GET response
+        can be edited and sent back.
+      properties:
+        title: { type: string, maxLength: 200 }
+        kind: { type: string, enum: [form, quiz], default: form }
+        description: { type: [string, 'null'], maxLength: 10000, description: HTML, sanitised on write }
+        locale: { type: string, example: en, description: Language of the public page; default is the instance setting }
+        fields:
+          type: array
+          maxItems: 100
+          description: Required for a form. A quiz adds name, email and phone to its contact step by itself.
+          items:
+            type: object
+            required: [type, label]
+            properties:
+              key: { type: string, pattern: '^[a-z0-9_]{1,64}$', description: Generated when omitted }
+              type: { type: string, enum: [text, textarea, email, phone, number, select, radio, checkbox] }
+              label: { type: string, maxLength: 500 }
+              required: { type: boolean, default: false }
+              options: { type: array, maxItems: 100, items: { type: string }, description: 'Required for select, radio, checkbox' }
+              step: { type: string, description: Id of the step; required when the form has steps }
+              show_if:
+                type: object
+                required: [field, option]
+                description: An unconditional choice field above on the same step, and one of its options
+                properties:
+                  field: { type: string }
+                  option: { type: string }
+        steps:
+          type: [array, 'null']
+          maxItems: 20
+          description: null = one-page form. A step without fields is dropped.
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string, pattern: '^[A-Za-z][A-Za-z0-9_]{0,31}$' }
+              title: { type: string, maxLength: 200 }
+              required: { type: boolean, default: false }
+              contact: { type: boolean, description: Quiz only; the contact step always goes last }
+              note: { type: string, maxLength: 1000 }
+        footer:
+          type: object
+          description: What the public page shows below the form; nothing by default. On PATCH merged key by key.
+          properties:
+            show_company: { type: boolean }
+            show_email: { type: boolean }
+            show_phone: { type: boolean }
+            show_address: { type: boolean }
+            show_note: { type: boolean }
+            company_name: { type: string }
+            email: { type: string }
+            phone: { type: string }
+            address: { type: string }
+            note: { type: string, description: HTML, sanitised on write }
+        project_id: { type: [integer, 'null'], description: A project the caller can reach }
+        auto_create_task: { type: boolean, description: Needs project_id }
+        task_title_template: { type: [string, 'null'], maxLength: 500 }
+        success_message: { type: [string, 'null'], maxLength: 2000 }
+        promo_code: { type: [string, 'null'], maxLength: 64 }
+        promo_label: { type: [string, 'null'], maxLength: 200 }
     SubmissionListItem:
       type: object
       required: [id, form_id, status]
@@ -1491,6 +1557,27 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
+    post:
+      tags: [Forms]
+      summary: Create a form or a quiz (admin or manager)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/FormWrite'
+                - { type: object, required: [title] }
+      responses:
+        '201':
+          description: Created; the public page works at once
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FormDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
 
   /forms/{id}:
     parameters:
@@ -1507,6 +1594,25 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    patch:
+      tags: [Forms]
+      summary: Change a form; absent keys keep their values, `fields` and `steps` are replaced whole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormWrite' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FormDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /forms/{id}/submissions:

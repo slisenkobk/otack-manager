@@ -30,8 +30,8 @@ this document is the source of truth for **why** the API is shaped the way it is
 
 Otack Manager exposes a versioned REST/JSON API under `/api/v1/`. The surface
 mirrors the manager + employee capabilities of the web UI — projects, kanban
-columns, tasks, comments, tags, attachments — plus a read-only window onto
-forms and polls. Every endpoint returns JSON (with one exception: file uploads
+columns, tasks, comments, tags, attachments, forms and quizzes — plus a
+read-only window onto submissions and polls. Every endpoint returns JSON (with one exception: file uploads
 accept `multipart/form-data`).
 
 The API is **not** a replacement for the admin UI. It deliberately does **not**
@@ -1666,11 +1666,11 @@ clean up their own files.
 
 ---
 
-### 5.8 Forms (read-only)
+### 5.8 Forms and quizzes
 
-The public forms feature stays public-only for *submission*. The API gives a
-read-only management surface — list forms you own, fetch their definitions,
-and download submissions.
+The public forms feature stays public-only for *submission*. The API lists the
+forms you own, creates and changes them, and downloads submissions. Deleting a
+form and replacing its public link stay in the web UI.
 
 #### `GET /forms`
 
@@ -1691,6 +1691,7 @@ created; admins see everything.
 {
   "id": 17,
   "hash": "f_abc123",
+  "url": "https://example.com/f/f_abc123",
   "kind": "form",
   "title": "Contact us",
   "description": null,
@@ -1736,6 +1737,74 @@ Full form detail with parsed field definitions.
   `show_if: {field, option}`. An answer to a hidden field is stored empty.
 - `promo_code`, `promo_label` — shown to the visitor on the thank-you screen
   after the submission is saved.
+
+---
+
+#### `POST /forms`
+
+Create a form or a quiz. The public page at `url` works at once.
+
+**Auth:** admin or manager (`canManageForms`).
+
+**Request body:** `title` and, for a form, `fields` are required. The other
+keys are those of the detail shape: `kind`, `description`, `locale`, `steps`,
+`footer`, `project_id`, `auto_create_task`, `task_title_template`,
+`success_message`, `promo_code`, `promo_label`.
+
+A quiz that ends with a promo code:
+
+```json
+{
+  "title": "Get 20% off",
+  "kind": "quiz",
+  "locale": "en",
+  "steps": [
+    {"id": "s1", "title": "Your business", "required": true},
+    {"id": "s2", "title": "Contacts", "contact": true, "note": "One code per customer."}
+  ],
+  "fields": [
+    {"key": "goods", "type": "radio", "label": "What do you sell?", "required": true,
+     "options": ["Clothes", "Other"], "step": "s1"},
+    {"key": "goods_other", "type": "text", "label": "What exactly?", "step": "s1",
+     "show_if": {"field": "goods", "option": "Other"}}
+  ],
+  "promo_code": "HELLO20",
+  "promo_label": "Your promo code"
+}
+```
+
+- `name`, `email` and `phone` are added to the contact step of a quiz by the
+  server (`email` is required). Send them yourself, with `step` set to the
+  contact step, to change a label or make one required.
+- Leave out `steps` (or send `null`) for a one-page form. A step that no field
+  points to is dropped.
+- `show_if` points to a choice field above on the same step that has no
+  condition of its own.
+- `footer` is empty unless sent: nothing is shown below the form.
+- HTML in `description` and `footer.note` is sanitised.
+
+**Response 201:** the detail shape.
+
+**Response 422:** nothing is saved. `fields` names every broken part:
+`{"error": "validation_failed", "message": "fields[1].show_if: unknown_field",
+"fields": {"fields[1].show_if": "unknown_field"}}`. A project the caller cannot
+reach is `{"project_id": "not_found"}`.
+
+---
+
+#### `PATCH /forms/{id}`
+
+Change a form. Keys absent from the body keep their values; `footer` is merged
+key by key; `fields` and `steps` are replaced whole, so send the full lists.
+A `GET` response can be edited and sent back: `id`, `hash`, `url` and other
+read-only keys are ignored.
+
+**Auth:** admin or owner. Someone else's form is a 404.
+
+If the caller has lost access to the project the form is attached to, saving
+detaches the form from it, as in the web UI.
+
+**Response 200:** the detail shape. **422** as for `POST`.
 
 ---
 
@@ -1801,7 +1870,7 @@ Fetch a single submission with its parsed answers and a form snapshot.
 
 ### 5.9 Polls (read-only)
 
-Same read-only philosophy as Forms.
+Read-only.
 
 #### `GET /polls`
 
