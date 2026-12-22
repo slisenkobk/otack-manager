@@ -67,6 +67,24 @@ test('card click opens the panel, sets ?project and focuses the title; Esc close
   await expect(card.locator('[data-open]')).toBeFocused();
 });
 
+test('the panel covers the page, header included, without moving it; a click beside it closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/crm');
+  const board = page.locator('.crm-board-page');
+  await expect(board).toBeVisible();
+  const before = await board.boundingBox();
+  await page.locator(`[data-card][data-project-id="${projectId}"] [data-open]`).click();
+  const host = page.locator('.crm-panel-host');
+  await expect(host.locator('[data-crm-panel]')).toBeVisible();
+  expect(await board.boundingBox()).toEqual(before);
+  await expect.poll(async () => (await host.boundingBox())!.x + (await host.boundingBox())!.width).toBe(1440);
+  expect((await host.boundingBox())!.y).toBe(0);
+  expect(await page.evaluate(() => document.elementFromPoint(window.innerWidth - 60, 30)!.closest('.crm-panel-host') !== null)).toBe(true);
+  await page.mouse.click(300, 30);
+  await expect(host).toBeHidden();
+  await expect(page).not.toHaveURL(/project=/);
+});
+
 test('deep link /crm?project=ID opens the panel', async ({ page }) => {
   await page.goto(`/crm?project=${projectId}`);
   await expect(page.locator('.crm-panel-host [data-crm-panel]')).toBeVisible();

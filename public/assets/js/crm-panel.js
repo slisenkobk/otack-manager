@@ -1,14 +1,15 @@
 // Pipeline project side panel (C5b). Opens on the cancelable `crm:open-project`
 // event from crm-board.js: GET /crm/api/projects/{id}/panel returns the one
 // trusted server-escaped partial, inserted via DOMParser (no string concat of
-// user text). >=1024 side panel, <1024 full-screen sheet with a focus trap.
+// user text). A modal drawer over a dimmed page (full-screen sheet below 1024)
+// with a focus trap; Esc, the cross and a click on the dimmed page close it.
 // Saving, payments, reminders, stage move and board sync: crm-panel-actions.js.
 import { t } from './utils.js';
 import { bindPanel, initPanel } from './crm-panel-actions.js';
 
-const wide = window.matchMedia('(min-width: 1024px)');
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 let host = null;
+let scrim = null;
 let current = null; // {id, card}
 let lastTab = 'overview'; // this session only, no storage
 let seq = 0;
@@ -21,17 +22,17 @@ function setUrl(id) {
   window.history.replaceState(window.history.state, '', u);
 }
 
-function layout() {
-  const bar = document.querySelector('.topbar');
-  host.style.setProperty('--crm-panel-top', wide.matches ? Math.max(0, Math.round(bar ? bar.getBoundingClientRect().bottom : 0)) + 'px' : '0px');
-  host.setAttribute('aria-modal', wide.matches ? 'false' : 'true');
-}
-
 function ensureHost() {
   if (host) return host;
+  scrim = document.createElement('div');
+  scrim.className = 'crm-panel-scrim';
+  scrim.hidden = true;
+  scrim.addEventListener('click', close);
+  document.body.appendChild(scrim);
   host = document.createElement('aside');
   host.className = 'crm-panel-host';
   host.setAttribute('role', 'dialog');
+  host.setAttribute('aria-modal', 'true');
   host.hidden = true;
   document.body.appendChild(host);
   host.addEventListener('click', e => {
@@ -41,8 +42,6 @@ function ensureHost() {
   host.addEventListener('click', onTabClick);
   host.addEventListener('keydown', onTabKey);
   bindPanel(host);
-  wide.addEventListener('change', () => { if (isOpen()) layout(); });
-  window.addEventListener('resize', () => { if (isOpen()) layout(); });
   document.addEventListener('keydown', onDocKey);
   return host;
 }
@@ -151,12 +150,12 @@ function onTabKey(e) {
   tabs[n].focus();
 }
 
-// ── keyboard: Esc closes, the sheet (<1024) traps Tab ─────────────────────
+// ── keyboard: Esc closes, Tab stays inside ─────────────────────
 function onDocKey(e) {
   if (!isOpen()) return;
   if (document.querySelector('.modal-backdrop, .crm-menu')) return; // a modal or menu owns the key
   if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); close(); return; }
-  if (e.key !== 'Tab' || wide.matches) return;
+  if (e.key !== 'Tab') return;
   const items = Array.from(host.querySelectorAll(FOCUSABLE)).filter(el => el.offsetParent !== null);
   if (!items.length) return;
   const first = items[0], last = items[items.length - 1];
@@ -172,8 +171,8 @@ function open(id, card) {
   const keep = isOpen() && current ? current.card : null; // switching between cards keeps the first return target
   current = { id, card: keep || card || null };
   host.hidden = false;
+  scrim.hidden = false;
   document.documentElement.classList.add('crm-panel-open');
-  layout();
   setUrl(id);
   load();
 }
@@ -183,6 +182,7 @@ function close() {
   const id = current && current.id;
   seq++;
   host.hidden = true;
+  scrim.hidden = true;
   host.replaceChildren();
   document.documentElement.classList.remove('crm-panel-open');
   setUrl(null);

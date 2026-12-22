@@ -63,7 +63,7 @@
     border-style: solid;
     border-color: var(--accent);
     background: var(--accent-tint);
-    box-shadow: 0 0 0 1px var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent); /* inside: the board clips what sticks out of the edge columns */
   }
   .board-strip:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: var(--radius-md); }
   .board-strip__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--bg, var(--rule-2)); }

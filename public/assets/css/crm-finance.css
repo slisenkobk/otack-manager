@@ -33,7 +33,7 @@
 }
 .crm-fin__tip:hover, .crm-fin__tip[aria-expanded="true"] { color: var(--text); border-color: var(--text-muted); }
 .crm-fin__vals { display: grid; gap: 0; font-variant-numeric: tabular-nums; }
-.crm-fin__val { font-size: var(--fz-ui); font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.crm-fin__val { font-size: var(--fz-ui); font-weight: 700; color: var(--text); overflow-wrap: break-word; }
 .crm-fin__val--none { color: var(--text-muted); font-weight: 400; }
 .crm-fin__tiptext {
   position: absolute;
