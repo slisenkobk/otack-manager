@@ -234,6 +234,30 @@ it('attachments: the shared file leaves the disk only with its last row', functi
     }
 });
 
+it('promote: a file deleted after it was listed is not copied', function () {
+    $s = _promo_setup(); $x = $s['services'];
+    try {
+        $listed = $x['attachments']->listFor('task', $s['taskId']);
+        $x['attachments']->delete((int)$listed[0]['id']);
+        assert_eq(0, $x['attachments']->copyRows($listed, 'project', $s['pid']));
+        assert_eq([], $x['attachments']->listFor('project', $s['pid']));
+    } finally { _de_cleanup($s); }
+});
+
+it('task page: the promoted project is named only to those who can open it', function () {
+    require_once __DIR__ . '/web_app_helpers.php';
+    $s = _promo_setup(); $x = $s['services'];
+    try {
+        $pid = $x['task_promotion']->promote($s['admin'], $s['taskId'])['project_id'];
+        $x['projects']->update($pid, ['name' => 'Secret merger']);
+        $page = fn(array $user) => _web_call($s, $user, 'Task', 'show', ['id' => $s['taskId']]);
+        assert_true(str_contains($page($s['employee']), 'Secret merger'), 'a member of the new project');
+        $bob = $page($x['users']->findById($s['bobId']));
+        assert_true(!str_contains($bob, 'Secret merger') && !str_contains($bob, "/projects/$pid"), 'name leaked');
+        assert_true(str_contains($bob, 'data-promoted-project') && str_contains($bob, e(t('tasks.promoted.no_access'))), 'neutral text');
+    } finally { _de_cleanup($s); }
+});
+
 it('linkable search: a number finds the task by id, other text by title', function () {
     $s = _de_setup(); $x = $s['services'];
     try {

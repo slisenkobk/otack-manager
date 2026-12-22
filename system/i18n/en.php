@@ -258,6 +258,7 @@ return [
     'tasks.unknown_user'    => 'unknown',
     'tasks.promote_to_project' => 'Promote to project',
     'tasks.promoted.project' => 'Project created from this task',
+    'tasks.promoted.no_access' => 'You don\'t have access to it',
     'tasks.promoted.no_done_column' => 'Project created. The task stayed where it was: its board has no column for done tasks.',
     'tasks.error.title_too_long' => 'Task title is too long: :max characters at most',
     'tasks.delete_btn'      => 'Delete task',

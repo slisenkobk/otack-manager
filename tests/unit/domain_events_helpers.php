@@ -121,7 +121,7 @@ function _de_setup(): array
         'users'            => $users,
         'domain_events'    => $de,
         'crm_payments'     => $crmPayments,
-        'entity_lifecycle' => new EntityLifecycle($tasks, $projects, $columns, $taskLinks, $formSubs, $polls, $crmPayments),
+        'entity_lifecycle' => new EntityLifecycle($pdo, $tasks, $projects, $columns, $taskLinks, $formSubs, $polls, $crmPayments),
     ];
     $services['task_promotion'] = new TaskPromotion($pdo, $tasks, $projects, $members, $columns, $comments,
         $services['attachments'], $services['tags'], $services['entity_lifecycle'], $de);

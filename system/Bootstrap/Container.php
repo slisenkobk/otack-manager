@@ -122,6 +122,7 @@ final class Container
         // Data writes a task/project mutation implies beyond its own row
         // (delete detaches, sub_status on move), shared like domain_events.
         App::singleton('entity_lifecycle', fn() => new \App\Service\EntityLifecycle(
+            App::make('db'),
             App::make('tasks'),
             App::make('projects'),
             App::make('columns'),

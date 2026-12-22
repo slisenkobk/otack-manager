@@ -309,7 +309,7 @@
         <?php if (!empty($canOpenPromoted)): ?>
           <a href="/projects/<?= (int)$promotedProject['id'] ?>?tab=overview"><strong><?= e($promotedProject['name']) ?></strong></a>
         <?php else: ?>
-          <strong><?= e($promotedProject['name']) ?></strong>
+          <strong><?= e(t('tasks.promoted.no_access')) ?></strong>
         <?php endif; ?>
       </div>
     <?php elseif (!empty($canCreateProject)): ?>

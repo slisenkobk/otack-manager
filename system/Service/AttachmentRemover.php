@@ -22,6 +22,9 @@ final class AttachmentRemover
     {
         // Row first, check second: with two copies deleted at the same moment
         // the later check sees neither row, so the file is never left behind.
+        // Not inside a transaction: the DELETE waits for a copy in progress
+        // (row lock in copyRows) and is committed on its own, so the check
+        // reads fresh data and the file goes only after the commit.
         $this->attachments->delete((int)$row['id']);
         if ($this->attachments->isFileUsed((string)$row['filename'])) return;
         $abs = $this->publicDir . '/' . $row['filename'];

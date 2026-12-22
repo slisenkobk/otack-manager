@@ -149,8 +149,8 @@ final class UserRepository {
     /**
      * True when a foreign key without ON DELETE still points at the user, so
      * the DELETE would fail, or when the user's own content would be lost or
-     * orphaned: wiki pages cascade, forms, polls and links have no key. test_user_related_data.php compares this list
-     * with the live schema.
+     * orphaned: wiki pages and versions cascade, forms, polls and links have
+     * no key. test_user_related_data.php compares this list with the live schema.
      */
     public function hasRelatedData(int $id): bool {
         $stmt = $this->pdo->prepare(
@@ -161,12 +161,13 @@ final class UserRepository {
            .'UNION ALL SELECT 1 FROM tasks WHERE assignee_id = ? '
            .'UNION ALL SELECT 1 FROM activity_log WHERE actor_id = ? '
            .'UNION ALL SELECT 1 FROM knowledge_pages WHERE author_id = ? '
+           .'UNION ALL SELECT 1 FROM knowledge_page_versions WHERE snapshot_by = ? '
            .'UNION ALL SELECT 1 FROM forms WHERE created_by = ? '
            .'UNION ALL SELECT 1 FROM polls WHERE created_by = ? '
            .'UNION ALL SELECT 1 FROM short_links WHERE created_by = ? '
            .'LIMIT 1'
         );
-        $stmt->execute(array_fill(0, 10, $id));
+        $stmt->execute(array_fill(0, 11, $id));
         return (bool)$stmt->fetch();
     }
 

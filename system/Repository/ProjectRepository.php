@@ -7,6 +7,11 @@ final class ProjectRepository {
 
     /** Longest name the column takes (VARCHAR(255) on MySQL); callers answer 422 above it. */
     public const NAME_MAX = 255;
+    /** Same for every other VARCHAR that update() writes. */
+    public const FIELD_MAX = [
+        'name' => self::NAME_MAX, 'color' => 8, 'repo_url' => 500,
+        'default_branch' => 100, 'dev_branch' => 100, 'dev_url' => 500,
+    ];
     /** projects.slug is VARCHAR(100): the rest is room for the uniqueness suffix. */
     private const SLUG_BASE_MAX = 90;
     /** Pinned first, then the most recently active. */

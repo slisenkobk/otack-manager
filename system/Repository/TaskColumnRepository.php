@@ -72,7 +72,9 @@ final class TaskColumnRepository {
     }
 
     public function delete(int $id, ?int $moveTasksTo = null): void {
-        $this->pdo->beginTransaction();
+        // EntityLifecycle::deleteColumn may already have a transaction open.
+        $own = !$this->pdo->inTransaction();
+        if ($own) $this->pdo->beginTransaction();
         try {
             $countStmt = $this->pdo->prepare('SELECT COUNT(*) AS c FROM tasks WHERE column_id = ?');
             $countStmt->execute([$id]);
@@ -84,9 +86,10 @@ final class TaskColumnRepository {
                 $this->pdo->prepare(TaskRepository::DONE_AT_SQL . ' WHERE column_id = ?')->execute([iso_now_utc(), $moveTasksTo]);
             }
             $this->pdo->prepare('DELETE FROM task_columns WHERE id = ?')->execute([$id]);
-            $this->pdo->commit();
+            if ($own) $this->pdo->commit();
         } catch (\Throwable $e) {
-            $this->pdo->rollBack(); throw $e;
+            if ($own) $this->pdo->rollBack();
+            throw $e;
         }
     }
 

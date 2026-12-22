@@ -137,6 +137,14 @@ server {
     # the MIME sniffer).
     location ~* /uploads/.*\.(php|phtml|phar)$ { deny all; }
 
+    # JS modules import each other without a ?v= version: revalidate them on
+    # every load, or an update leaves browsers with a mix of old and new files.
+    # Apache gets the same header from public/.htaccess.
+    location ~ \.js$ {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }

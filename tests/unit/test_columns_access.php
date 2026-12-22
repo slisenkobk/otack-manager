@@ -140,3 +140,29 @@ it('board page: column controls only for those who may use them', function () {
         }
     } finally { _de_cleanup($s); }
 });
+
+it('force-deleting a column is all or nothing', function () {
+    $s = _crm_setup();
+    try {
+        [$pid, $cols] = _web_project($s, $s['manager'], 'Mine');
+        $x = $s['services'];
+        $col = (int)$cols['todo']['id'];
+        $t1 = $x['tasks']->create($pid, $col, 'One', (int)$s['manager']['id']);
+        $t2 = $x['tasks']->create($pid, $col, 'Two', (int)$s['manager']['id']);
+        $sub = $x['form_submissions']->create(1, [], []);
+        $x['form_submissions']->setStatus($sub, 'converted_task', $t1);
+
+        // The second task refuses to go: the first one and its links must come back.
+        $s['pdo']->exec("CREATE TRIGGER boom BEFORE DELETE ON tasks WHEN OLD.id = $t2 BEGIN SELECT RAISE(ABORT, 'boom'); END");
+        $threw = false;
+        try { $x['entity_lifecycle']->deleteColumn($cols['todo'], null, true); } catch (PDOException) { $threw = true; }
+        assert_true($threw && !$s['pdo']->inTransaction());
+        assert_true($x['tasks']->findById($t1) !== null, 'first task kept');
+        assert_eq('converted_task', $x['form_submissions']->findById($sub)['status']);
+
+        $s['pdo']->exec('DROP TRIGGER boom');
+        $x['entity_lifecycle']->deleteColumn($cols['todo'], null, true);
+        assert_eq([null, null, null], [$x['tasks']->findById($t1), $x['tasks']->findById($t2), $x['columns']->findById($col)]);
+        assert_eq('new', $x['form_submissions']->findById($sub)['status']);
+    } finally { _de_cleanup($s); }
+});

@@ -47,6 +47,7 @@ final class OrphanUploads
         ['knowledge_page_versions', 'body_md'],
         ['forms', 'description'],
         ['forms', 'fields_json'],
+        ['forms', 'steps_json'],
         ['forms', 'footer_json'],
         ['forms', 'success_message'],
         ['polls', 'description'],
