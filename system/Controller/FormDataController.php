@@ -13,6 +13,7 @@ use App\Repository\TaskColumnRepository;
 use App\Repository\TaskRepository;
 use App\Service\RolePolicy;
 use App\View\Renderer;
+use App\View\ListMode;
 
 final class FormDataController extends BaseController
 {
@@ -70,6 +71,7 @@ final class FormDataController extends BaseController
                 'currentForm' => $formId,
                 'currentStatus' => $status,
                 'query'       => $query,
+                'mode'        => ListMode::forRequest('forms-data', $req->query, $req->cookies),
                 'byStatus'    => $byStatus,
                 'page'        => $page,
                 'pages'       => $pages,

@@ -256,37 +256,6 @@
 
 /* ─── Wave 9.1e — polls + tags + forms-data static-style sweep (Group D) ─── */
 
-/* /polls list page — page-actions row that combines a left search-field
-   with a right cluster of status-filter pills + "New poll" button. The
-   listing variant differs from the default .page-actions in that it
-   space-betweens its children and adds the standard bottom margin. */
-.page-actions--listing {
-  margin-bottom: var(--space-8);
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-/* Right cluster inside .page-actions--listing: status pills + CTA. */
-.polls-filters {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.polls-filters__pills {
-  display: flex;
-  gap: 4px;
-}
-
-/* /forms-data list page — page-actions row where the entire row is the
-   filters form (no right CTA). Left-aligned with the standard bottom
-   margin. */
-.page-actions--filters {
-  margin-bottom: var(--space-8);
-  justify-content: flex-start;
-  gap: 10px;
-}
-
 /* Card meta-line under the title on the polls-index card — the small
    12 px ink-3 strip that holds the status pill + "n votes" caption. */
 .card__meta-line {

@@ -57,8 +57,10 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-analytics.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-dashboard.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/projects-list.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/list-table.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-ux.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-look.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/motion.css')) ?>">
 <?= app_brand_style_tag() ?>
 <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
 <meta name="csrf-token" content="<?= e($csrfToken ?? '') ?>">
@@ -80,13 +82,14 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
   <?= $sidebar ?? '' ?>
   <main class="main">
     <?= $topbar ?? '' ?>
-    <div class="body-wrap"><?= $content ?></div>
+    <div class="body-wrap is-entering"><?= $content ?></div>
   </main>
 </div>
 <?php require APP_ROOT . '/views/partials/modal-root.php'; ?>
 <?php require APP_ROOT . '/views/partials/toast-root.php'; ?>
 <?php require APP_ROOT . '/views/partials/lightbox-root.php'; ?>
 <script type="module" src="<?= e(asset_url('/assets/js/theme.js')) ?>"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/page-enter.js')) ?>"></script>
 <?php // Dynamic style bridge — copies `data-bg` / `data-tag-color` / `data-width-pct`
       // / `data-height-pct` / `data-color` onto inline CSS properties via
       // `el.style.setProperty(...)`. CSP `style-src` does not govern these JS

@@ -35,7 +35,7 @@
 .pl-viewsw { display: inline-flex; flex: none; border: 1px solid var(--rule-2); border-radius: var(--radius-md); overflow: hidden; }
 .pl-viewsw__opt {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
-  min-width: 42px; min-height: calc(var(--pl-h) - 2px); padding: 0 var(--space-5);
+  min-width: 42px; min-height: calc(var(--pl-h, 40px) - 2px); padding: 0 var(--space-5);
   color: var(--text-2); font-size: var(--fz-ui); text-decoration: none; white-space: nowrap;
 }
 .pl-viewsw__opt + .pl-viewsw__opt { border-left: 1px solid var(--rule-2); }

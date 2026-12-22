@@ -71,12 +71,6 @@ $selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 
         <i class="fa-solid <?= $f['dir'] === 'asc' ? 'fa-arrow-up' : 'fa-arrow-down' ?>" aria-hidden="true"></i>
       </a>
     </div>
-    <div class="pl-viewsw" role="group" aria-label="<?= e(t('projects.list.view_aria')) ?>">
-      <?php foreach (['list' => ['fa-list', t('projects.list.view_list')], 'cards' => ['fa-table-cells-large', t('projects.list.view_cards')]] as $v => [$ico, $text]): ?>
-        <a class="pl-viewsw__opt<?= $mode === $v ? ' is-active' : '' ?>" title="<?= e($text) ?>" href="<?= e($links->url(['view' => $v, 'page' => $page])) ?>"<?= $mode === $v ? ' aria-current="true"' : '' ?>>
-          <i class="fa-solid <?= $ico ?>" aria-hidden="true"></i> <span><?= e($text) ?></span>
-        </a>
-      <?php endforeach; ?>
-    </div>
+    <?php $viewUrl = fn(string $v): string => $links->url(['view' => $v, 'page' => $page]); require APP_ROOT . '/views/partials/view-switch.php'; ?>
   </div>
 </div>

@@ -14,6 +14,7 @@ use App\Service\FormDefinition;
 use App\Service\FormWriter;
 use App\Service\RolePolicy;
 use App\View\Renderer;
+use App\View\ListMode;
 
 final class FormController extends BaseController
 {
@@ -36,6 +37,10 @@ final class FormController extends BaseController
         $query = trim((string)($req->query['q'] ?? ''));
         // Managers see only what they can open (canEdit).
         $list  = array_values(array_filter($this->forms->listAll($query), fn($f) => $this->canEdit($f)));
+        $counts = ['' => count($list), 'form' => 0, 'quiz' => 0];
+        foreach ($list as $f) $counts[self::kindOf($f)]++;
+        $kind = in_array($req->query['kind'] ?? null, ['form', 'quiz'], true) ? $req->query['kind'] : '';
+        if ($kind !== '') $list = array_values(array_filter($list, fn($f) => self::kindOf($f) === $kind));
         $csrf = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', [
             'user' => $this->user, 'activeNav' => 'forms', 'csrfToken' => $csrf,
@@ -49,10 +54,17 @@ final class FormController extends BaseController
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
             'content'   => $this->view->render('forms/index', [
-                'forms' => $list,
-                'query' => $query,
+                'forms'  => $list,
+                'query'  => $query,
+                'kind'   => $kind,
+                'counts' => $counts,
+                'mode'   => ListMode::forRequest('forms', $req->query, $req->cookies),
             ]),
         ]));
+    }
+
+    private static function kindOf(array $form): string {
+        return ($form['kind'] ?? '') === 'quiz' ? 'quiz' : 'form';
     }
 
     public function builder(Request $req, array $params = []): void {

@@ -1,0 +1,59 @@
+/* list-table.css — list view and toolbar of forms, submissions, polls, links.
+   The view switch and the bar come from projects-list.css (.pl-*). */
+
+.page-actions.ll-top { margin-bottom: var(--space-6); }
+.ll-top > .project-tabs { flex: 0 1 auto; width: auto; }
+.ll-top > .page-actions__right { flex: none; width: auto; }
+.ll-top .btn, .ll-bar .btn { white-space: nowrap; }
+.ll-bar .forms-data-filters { flex: 1 1 auto; min-width: 0; margin: 0; }
+
+.data-table.ll-table { min-width: 0; }
+.data-table.ll-table thead th, .data-table.ll-table tbody td { padding-left: var(--space-5); padding-right: var(--space-5); }
+.ll-table tbody tr { cursor: pointer; }
+.ll-table tr.is-muted .ll-item, .ll-table tr.is-muted td:not(.ll-col-name):not(.ll-col-actions) { opacity: .6; }
+.ll-table td.ll-col-id { width: 64px; font-size: var(--fz-small); color: var(--text-muted); white-space: nowrap; }
+/* max-width: 0 with a width makes the name take what is left and lets its second line be cut. */
+.ll-table .ll-col-name { width: 100%; max-width: 0; }
+.ll-item { display: flex; align-items: center; gap: var(--space-5); min-width: 0; }
+.ll-item__text { display: grid; min-width: 0; }
+.ll-name { color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.ll-name:hover { text-decoration: underline; }
+.ll-sub { overflow: hidden; color: var(--text-muted); font-size: var(--fz-small); text-overflow: ellipsis; white-space: nowrap; }
+.ll-table td.ll-col-date, .ll-table td.ll-col-type, .ll-table td.ll-col-status { white-space: nowrap; font-size: var(--fz-ui); }
+.ll-table td.ll-col-date { font-variant-numeric: tabular-nums; }
+.ll-table .ll-col-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ll-actions { display: flex; justify-content: flex-end; }
+.ll-actions .ll-act { width: 36px; min-height: 36px; padding: 0; justify-content: center; }
+
+@media (max-width: 960px) {
+  .ll-actions .ll-act { width: 44px; min-height: 44px; }
+}
+@media (max-width: 860px) {
+  .ll-table .ll-col-id { display: none; }
+}
+
+/* ─── ≤700px: rows become cards ─── */
+@media (max-width: 700px) {
+  .ll-top > .page-actions__right { display: flex; width: 100%; }
+  .ll-top > .page-actions__right > .btn { flex: 1; justify-content: center; }
+  .ll-top > .project-tabs { width: 100%; }
+  .pl-bar.ll-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .ll-bar > .pl-search { grid-column: 1; }
+  .ll-bar > .pl-bar__end > .pl-viewsw { grid-row: 1; grid-column: 2; }
+  .ll-bar > .pl-bar__end > .btn { grid-column: 1 / -1; justify-content: center; }
+  .ll-bar--filters > .pl-bar__end > .pl-viewsw { align-self: start; }
+
+  .data-table-wrap.ll-wrap { background: transparent; border: 0; box-shadow: none; }
+  .ll-table, .ll-table tbody { display: block; width: 100%; }
+  .ll-table thead { display: none; }
+  .data-table.ll-table tbody tr {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-4); padding: var(--space-5);
+    background: var(--bg-elevated); border: 1px solid var(--rule); border-radius: var(--radius-md);
+  }
+  .data-table.ll-table tbody td { display: block; width: auto; max-width: none; padding: 0; border: 0; border-radius: 0; }
+  .data-table.ll-table tbody td.ll-col-id { display: none; }
+  .data-table.ll-table tbody td.ll-col-name { flex: 1 1 100%; min-width: 0; }
+  .ll-table td.ll-col-num::before { content: attr(data-label) ": "; color: var(--text-muted); }
+  .data-table.ll-table tbody td.ll-col-actions { margin-left: auto; }
+}

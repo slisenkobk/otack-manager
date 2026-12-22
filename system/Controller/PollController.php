@@ -12,6 +12,7 @@ use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
 use App\Service\RolePolicy;
 use App\View\Renderer;
+use App\View\ListMode;
 
 /**
  * Admin/manager-facing Polls — the pages (read side).
@@ -72,6 +73,7 @@ final class PollController extends BaseController
                 'counts' => $counts,
                 'status' => $status,
                 'query'  => $query,
+                'mode'   => ListMode::forRequest('polls', $req->query, $req->cookies),
             ]),
         ]));
     }

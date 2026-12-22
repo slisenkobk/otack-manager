@@ -1,7 +1,7 @@
 import { api, UI } from './ui.js';
 import { logSilent, t } from './utils.js';
 
-document.querySelectorAll('.card[data-form-id]').forEach(card => {
+document.querySelectorAll('.card[data-form-id], tr[data-form-id]').forEach(card => {
   const id = card.dataset.formId;
   const href = card.dataset.href;
 
@@ -13,7 +13,7 @@ document.querySelectorAll('.card[data-form-id]').forEach(card => {
   // Clicking anywhere on the card (outside [data-stop] children) opens edit.
   if (href) {
     card.addEventListener('click', (e) => {
-      if (e.target.closest('[data-stop]')) return;
+      if (e.target.closest('[data-stop], a')) return;
       location.href = href;
     });
   }

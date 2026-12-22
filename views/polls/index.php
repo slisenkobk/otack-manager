@@ -1,4 +1,8 @@
 <?php
+// /polls. Inputs: $polls, $counts (votes by poll id), $status, $query, $mode (cards|list).
+use App\View\ListMode;
+use App\View\ProjectListView;
+
 $statusLabels = [
     ''       => t('polls.status.any'),
     'draft'  => t('polls.status.draft'),
@@ -6,31 +10,56 @@ $statusLabels = [
     'closed' => t('polls.status.closed'),
 ];
 ?>
-<div class="page-actions page-actions--listing">
-  <form method="get" action="/polls" class="search-field search-field--with-submit m-0">
-    <i class="fa-solid fa-magnifying-glass muted fz-12"></i>
-    <input class="input input--inline" name="q" placeholder="<?= e(t('polls.search_placeholder')) ?>" value="<?= e($query ?? '') ?>">
-    <?php if (!empty($status)): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
-    <button type="submit" class="search-field__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-  </form>
-  <div class="polls-filters">
-    <div class="polls-filters__pills">
-      <?php foreach ($statusLabels as $code => $label): ?>
-        <?php $isActive = ($status ?? '') === $code; ?>
-        <a href="<?= e($code === '' ? '/polls' : '/polls?status=' . $code) ?>"
-           class="btn btn--small no-underline <?= $isActive ? 'btn--primary' : 'btn--ghost' ?>"><?= e($label) ?></a>
-      <?php endforeach; ?>
-    </div>
+<div class="page-actions ll-top">
+  <nav class="project-tabs project-tabs--inline project-tabs--scroll" aria-label="<?= e(t('projects.list.col_status')) ?>">
+    <?php foreach ($statusLabels as $code => $label): ?>
+      <a class="project-tab<?= $status === $code ? ' is-active' : '' ?>" href="<?= e(ListMode::url('/polls', ['status' => $code, 'q' => $query])) ?>"<?= $status === $code ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+    <?php endforeach; ?>
+  </nav>
+  <div class="page-actions__right">
     <a href="/polls/new" class="btn btn--secondary no-underline">+ <?= e(t('polls.new_poll')) ?></a>
+  </div>
+</div>
+<div class="pl-bar ll-bar">
+  <?php $action = '/polls'; $placeholder = t('polls.search_placeholder'); $keep = ['status' => $status]; require APP_ROOT . '/views/partials/list-search.php'; ?>
+  <div class="pl-bar__end">
+    <?php $viewUrl = fn(string $v): string => ListMode::url('/polls', ['status' => $status, 'q' => $query, 'view' => $v]); require APP_ROOT . '/views/partials/view-switch.php'; ?>
   </div>
 </div>
 
 <?php if (!$polls): ?>
   <div class="empty-state">
     <span class="empty-state__tag"><?= e(app_name()) ?></span>
+    <?php if ($status !== '' || $query !== ''): ?>
+      <p class="empty-state__text"><?= e(t('projects.list.empty_filtered')) ?></p>
+      <a class="btn btn--secondary" href="/polls"><?= e(t('common.reset')) ?></a>
+    <?php else: ?>
     <p class="empty-state__text"><?= t('polls.empty', ['link' => '<a href="/polls/new">' . e(t('polls.build_first')) . '</a>']) ?></p>
+    <?php endif; ?>
   </div>
-<?php else: ?>
+<?php elseif ($mode === 'list'):
+  $cols = [[t('projects.list.col_status'), 'status'], [t('polls.col_votes'), 'num']];
+  $rows = array_map(function (array $p) use ($counts): array {
+      $url = \abs_url('/p/' . $p['hash']);
+      $st = (string)$p['status'];
+      $public = $st === 'draft' ? [] : [
+          ['kind' => 'button', 'icon' => 'fa-solid fa-link', 'label' => t('polls.copy_link'), 'action' => 'copy-link', 'url' => $url],
+          ['kind' => 'link', 'icon' => 'fa-solid fa-arrow-up-right-from-square', 'label' => t('polls.open_public'), 'href' => $url],
+      ];
+      return [
+          'data' => ['poll-id' => (int)$p['id']], 'href' => '/polls/' . (int)$p['id'], 'code' => 'P-' . (int)$p['id'],
+          'icon' => 'fa-square-poll-vertical', 'title' => (string)$p['title'],
+          'sub' => ProjectListView::excerpt($p['description'] ?? null, 160),
+          'cells' => ['<span class="poll-status poll-status--' . e($st) . '">' . e(t('polls.status.' . $st)) . '</span>', (string)(int)($counts[(int)$p['id']] ?? 0)],
+          'date' => fmt_date($p['created_at']),
+          'actions' => [...$public,
+              ['kind' => 'button', 'icon' => 'fa-regular fa-clone', 'label' => t('polls.duplicate_title'), 'action' => 'duplicate-poll'],
+              ['kind' => 'button', 'icon' => 'fa-solid fa-trash', 'label' => t('common.delete'), 'action' => 'delete-poll', 'danger' => true],
+          ],
+      ];
+  }, $polls);
+  require APP_ROOT . '/views/partials/list-table.php';
+else: ?>
   <div class="cards-row">
     <?php foreach ($polls as $p):
       $publicUrl = \abs_url('/p/' . $p['hash']);

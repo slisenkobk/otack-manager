@@ -1,18 +1,46 @@
-<div class="page-actions head-with-actions">
-  <form method="get" action="/links" class="search-field search-field--with-submit m-0">
-    <i class="fa-solid fa-magnifying-glass muted fz-12"></i>
-    <input class="input input--inline" name="q" placeholder="<?= e(t('links.search_placeholder')) ?>" value="<?= e($query ?? '') ?>">
-    <button type="submit" class="search-field__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-  </form>
-  <button type="button" class="btn btn--secondary" data-action="new-link">+ <?= e(t('links.new_link')) ?></button>
+<?php
+// /links. Inputs: $links, $stats (visits by link id), $query, $mode (cards|list).
+use App\View\ListMode;
+?>
+<div class="pl-bar ll-bar">
+  <?php $action = '/links'; $placeholder = t('links.search_placeholder'); $keep = []; require APP_ROOT . '/views/partials/list-search.php'; ?>
+  <div class="pl-bar__end">
+    <?php $viewUrl = fn(string $v): string => ListMode::url('/links', ['q' => $query, 'view' => $v]); require APP_ROOT . '/views/partials/view-switch.php'; ?>
+    <button type="button" class="btn btn--secondary" data-action="new-link">+ <?= e(t('links.new_link')) ?></button>
+  </div>
 </div>
 
 <?php if (!$links): ?>
   <div class="empty-state">
     <span class="empty-state__tag"><?= e(app_name()) ?></span>
+    <?php if ($query !== ''): ?>
+      <p class="empty-state__text"><?= e(t('projects.list.empty_filtered')) ?></p>
+      <a class="btn btn--secondary" href="/links"><?= e(t('common.reset')) ?></a>
+    <?php else: ?>
     <p class="empty-state__text"><?= t('links.empty', ['link' => '<a href="#" data-action="new-link">' . e(t('links.build_first')) . '</a>']) ?></p>
+    <?php endif; ?>
   </div>
-<?php else: ?>
+<?php elseif ($mode === 'list'):
+  $cols = [[t('projects.list.col_status'), 'status'], [t('links.col_total'), 'num'], [t('links.col_unique'), 'num']];
+  $rows = array_map(function (array $l) use ($stats): array {
+      $url = \abs_url('/s/' . $l['slug']);
+      $off = (int)$l['is_disabled'] === 1;
+      $s = $stats[(int)$l['id']] ?? ['total' => 0, 'unique' => 0];
+      return [
+          'data' => ['link-id' => (int)$l['id']], 'href' => '/links/' . (int)$l['id'], 'code' => 'L-' . (int)$l['id'],
+          'icon' => 'fa-link', 'title' => (string)($l['title'] ?: $l['slug']), 'sub' => (string)$l['target_url'], 'muted' => $off,
+          'cells' => [e($off ? t('links.status.disabled') : t('links.status.enabled')), (string)(int)$s['total'], (string)(int)$s['unique']],
+          'date' => fmt_date($l['created_at']),
+          'actions' => [
+              ['kind' => 'button', 'icon' => 'fa-solid fa-link', 'label' => t('links.copy_link'), 'action' => 'copy-link', 'url' => $url],
+              ['kind' => 'link', 'icon' => 'fa-solid fa-arrow-up-right-from-square', 'label' => t('links.open_public'), 'href' => $url],
+              ['kind' => 'button', 'icon' => 'fa-solid ' . ($off ? 'fa-toggle-off' : 'fa-toggle-on'), 'label' => t($off ? 'links.action.enable' : 'links.action.disable'), 'action' => 'toggle-link'],
+              ['kind' => 'button', 'icon' => 'fa-solid fa-trash', 'label' => t('common.delete'), 'action' => 'delete-link', 'danger' => true],
+          ],
+      ];
+  }, $links);
+  require APP_ROOT . '/views/partials/list-table.php';
+else: ?>
   <div class="cards-row">
     <?php foreach ($links as $l):
       $publicUrl = \abs_url('/s/' . $l['slug']);

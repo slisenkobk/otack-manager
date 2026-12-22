@@ -2,7 +2,7 @@ import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
 
 // Card list interactions (mirrors forms-index.js).
-document.querySelectorAll('.card[data-poll-id]').forEach(card => {
+document.querySelectorAll('.card[data-poll-id], tr[data-poll-id]').forEach(card => {
   const id   = card.dataset.pollId;
   const href = card.dataset.href;
 
@@ -12,7 +12,7 @@ document.querySelectorAll('.card[data-poll-id]').forEach(card => {
 
   if (href) {
     card.addEventListener('click', (e) => {
-      if (e.target.closest('[data-stop]')) return;
+      if (e.target.closest('[data-stop], a')) return;
       location.href = href;
     });
   }

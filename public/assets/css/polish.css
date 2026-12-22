@@ -305,7 +305,7 @@
 }
 .search-field input:focus { outline: none; }
 .search-field input::placeholder { color: var(--text-muted); }
-.search-field--with-submit { padding-right: 2px; }
+.search-field--with-submit { padding-right: var(--space-3); }
 .search-field__submit {
   background: var(--ink);
   color: var(--paper);

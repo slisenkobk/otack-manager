@@ -50,7 +50,7 @@
   border-radius: var(--radius);
 }
 .kanban-search input { border: 0; padding: var(--space-3) 0; min-width: 200px; background: transparent; flex: 1; }
-.kanban-search--with-submit { padding-right: 2px; }
+.kanban-search--with-submit { padding-right: var(--space-3); }
 .kanban-search__submit {
   background: var(--ink);
   color: var(--paper);

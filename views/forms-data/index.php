@@ -1,4 +1,7 @@
 <?php
+// /forms-data. Inputs: $rows, $forms, $currentForm, $currentStatus, $query, $page, $pages, $mode (cards|list).
+use App\View\ListMode;
+
 $statusLabels = [
   'new'               => t('status.submission.new'),
   'in_progress'       => t('status.submission.in_progress'),
@@ -13,8 +16,17 @@ if (!empty($currentForm)) {
     foreach ($forms as $f) { if ((int)$f['id'] === (int)$currentForm) { $currentFormTitle = $f['title']; break; } }
 }
 $currentStatusLabel = $statusLabels[$currentStatus] ?? '';
+
+// First non-empty answer: tells the rows of one form apart.
+$previewOf = function (array $r): string {
+    foreach (json_decode((string)$r['data_json'], true) ?: [] as $v) {
+        $v = trim(is_array($v) ? implode(', ', $v) : (string)$v);
+        if ($v !== '') return $v;
+    }
+    return '';
+};
 ?>
-<div class="page-actions page-actions--filters">
+<div class="pl-bar ll-bar ll-bar--filters">
   <form method="get" action="/forms-data" class="forms-data-filters">
     <div class="search-field search-field--with-submit m-0">
       <i class="fa-solid fa-magnifying-glass muted fz-12"></i>
@@ -70,6 +82,9 @@ $currentStatusLabel = $statusLabels[$currentStatus] ?? '';
     </div>
     </div>
   </form>
+  <div class="pl-bar__end">
+    <?php $viewUrl = fn(string $v): string => ListMode::url('/forms-data', ['form_id' => $currentForm, 'status' => $currentStatus, 'q' => $query, 'page' => $page > 1 ? $page : null, 'view' => $v]); require APP_ROOT . '/views/partials/view-switch.php'; ?>
+  </div>
 </div>
 
 <?php if (!$rows): ?>
@@ -84,15 +99,19 @@ $currentStatusLabel = $statusLabels[$currentStatus] ?? '';
     <?php endif; ?>
   </div>
 <?php else: ?>
+  <?php if ($mode === 'list'):
+    $cols = [[t('projects.list.col_status'), 'status']];
+    $rows = array_map(fn(array $r): array => [
+        'href' => '/forms-data/' . (int)$r['id'], 'code' => 'S-' . (int)$r['id'], 'icon' => 'fa-envelope-open-text',
+        'title' => (string)$r['form_title'], 'sub' => mb_substr($previewOf($r), 0, 160),
+        'cells' => ['<span class="status status--' . e($r['status']) . '">' . e($statusLabels[$r['status']] ?? $r['status']) . '</span>'],
+        'date' => fmt_datetime($r['created_at']), 'actions' => [],
+    ], $rows);
+    require APP_ROOT . '/views/partials/list-table.php';
+  else: ?>
   <div class="cards-row">
     <?php foreach ($rows as $r):
-      $data = json_decode((string)$r['data_json'], true) ?: [];
-      $preview = '';
-      foreach ($data as $v) {
-        if (is_array($v)) $v = implode(', ', $v);
-        $v = trim((string)$v);
-        if ($v !== '') { $preview = $v; break; }
-      }
+      $preview = $previewOf($r);
     ?>
       <a class="card no-underline-inherit" href="/forms-data/<?= (int)$r['id'] ?>">
         <span class="corner-tag">S-<?= (int)$r['id'] ?></span>
@@ -113,6 +132,7 @@ $currentStatusLabel = $statusLabels[$currentStatus] ?? '';
       </a>
     <?php endforeach; ?>
   </div>
+  <?php endif; ?>
   <?php
     $hrefBuilder = fn(int $p) => '/forms-data?' . http_build_query(array_filter([
         'form_id' => $currentForm, 'status' => $currentStatus, 'q' => $query ?? '', 'page' => $p,

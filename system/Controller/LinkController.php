@@ -9,6 +9,7 @@ use App\Repository\ShortLinkRepository;
 use App\Repository\ShortLinkVisitRepository;
 use App\Service\RolePolicy;
 use App\View\Renderer;
+use App\View\ListMode;
 
 final class LinkController extends BaseController
 {
@@ -57,6 +58,7 @@ final class LinkController extends BaseController
                 'links' => $rows,
                 'stats' => $stats,
                 'query' => $query,
+                'mode'  => ListMode::forRequest('links', $req->query, $req->cookies),
             ]),
         ]));
     }
