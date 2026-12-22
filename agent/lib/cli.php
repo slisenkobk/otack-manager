@@ -237,6 +237,10 @@ function usage(): never {
       assign <id> <me|none|user-id>              (manager scope)
       folder-name <project-id>                   (manager scope) suggested local folder per root
       setup-project <project-id> --root <name> … (manager scope) create the folder + projects.json entry
+      forms                     (manager scope) forms and quizzes
+      form <id>                 (manager scope) one form with its fields, steps and public url
+      form-create               (manager scope) create a form or quiz, JSON on stdin (docs/API.md 5.8)
+      form-update <id>          (manager scope) change one, JSON on stdin; keys not sent stay as they are
       next                      the task this tick should work (bot scope)
       tick-note <id> <phase>    record the running tick's task/phase (bot scope)
 

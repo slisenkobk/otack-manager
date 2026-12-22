@@ -121,6 +121,10 @@ try {
         case 'assign': require $commands . '/assign.php';
         case 'folder-name': require $commands . '/folder-name.php';
         case 'setup-project': require $commands . '/setup-project.php';
+        case 'forms':
+        case 'form':
+        case 'form-create':
+        case 'form-update': require $commands . '/forms.php';
 
         default:
             fail("unknown command \"$cmd\" — run otack --help", 2);

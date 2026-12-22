@@ -29,6 +29,7 @@ Read (no confirmation needed):
 | comments since the user last wrote | `{{OTACK_MANAGER}} new-comments <id>` · `{{OTACK_MANAGER}} new-comments --project <id>` (the project's own thread) |
 | files of a task / a project, including those attached to its comments (`source`, `comment_id`) | `{{OTACK_MANAGER}} attachments <id>` · `{{OTACK_MANAGER}} attachments --project <id>` |
 | save a task's / a project's files locally, comment files included (all, or some ids) | `{{OTACK_MANAGER}} download <id> [<attachment-id>…]` · `{{OTACK_MANAGER}} download --project <id> [<attachment-id>…]` |
+| forms and quizzes; one with its fields, steps and public `url` | `{{OTACK_MANAGER}} forms` · `{{OTACK_MANAGER}} form <id>` |
 | where a project's folder would go | `{{OTACK_MANAGER}} folder-name <project-id>` |
 
 Write (each one only after a yes — see "Writes"):
@@ -39,6 +40,7 @@ Write (each one only after a yes — see "Writes"):
 | move a card | `{{OTACK_MANAGER}} move <id> <column-id>` |
 | assignee | `{{OTACK_MANAGER}} assign <id> me` · `none` · `<user-id>` |
 | agent_state | `{{OTACK_MANAGER}} state <id> <researching\|awaiting_approval\|implementing\|review\|blocked>` |
+| create / change a form or quiz | `{{OTACK_MANAGER}} form-create` · `{{OTACK_MANAGER}} form-update <id>` with JSON on stdin (heredoc) — read references/forms.md first |
 | set up a project for the bot | `{{OTACK_MANAGER}} setup-project …` — follow references/setup-project.md |
 
 Links: take the number after `/tasks/` or `/projects/` in an
