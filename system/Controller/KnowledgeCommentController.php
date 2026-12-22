@@ -12,6 +12,7 @@ use App\View\Renderer;
 /**
  * Comments under a wiki page (JSON):
  *
+ *   GET  /knowledge/{slug}/comments          — earlier comments (any approved user)
  *   POST /knowledge/{slug}/comments          — add (any approved user)
  *   POST /knowledge/{slug}/comments/{cid}/delete — delete (author or admin)
  */
@@ -24,6 +25,22 @@ final class KnowledgeCommentController extends BaseController
         private CommentRepository $comments,
     ) {
         parent::__construct($view, $user);
+    }
+
+    public function commentList(Request $req, array $params): void
+    {
+        $page = $this->pages->findBySlug((string)($params['slug'] ?? ''));
+        if (!$page) { Response::json(['error' => 'Not found'], 404); return; }
+
+        $thread = $this->comments->page(
+            'knowledge_page', (int)$page['id'], false, CommentRepository::cursor($req->query), (int)($req->query['until'] ?? 0) ?: null
+        );
+        Response::json([
+            'ok'      => true,
+            'html'    => $this->view->render('partials/knowledge-comment-items', ['comments' => $thread['comments'], 'user' => $this->user]),
+            'earlier' => $thread['earlier'],
+            'label'   => t('comments.earlier', ['n' => $thread['earlier']]),
+        ]);
     }
 
     public function commentCreate(Request $req, array $params): void

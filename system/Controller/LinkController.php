@@ -10,9 +10,12 @@ use App\Repository\ShortLinkVisitRepository;
 use App\Service\RolePolicy;
 use App\View\Renderer;
 use App\View\ListMode;
+use App\View\Pager;
 
 final class LinkController extends BaseController
 {
+    private const PER_PAGE = 25;
+
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -30,17 +33,13 @@ final class LinkController extends BaseController
     {
         $query   = trim((string)($req->query['q'] ?? ''));
         $isAdmin = RolePolicy::isAdmin($this->user);
-        $rows    = $this->links->listForUser((int)$this->user['id'], $isAdmin, $query);
+        $userId  = (int)$this->user['id'];
+        $total   = $this->links->countForUser($userId, $isAdmin, $query);
+        $pager   = Pager::of($total, self::PER_PAGE, '/links', $req->query);
+        $rows    = $this->links->listForUser($userId, $isAdmin, $query, self::PER_PAGE, $pager['offset']);
 
         // Per-card aggregate counts so the list shows traffic at a glance.
-        $stats = [];
-        foreach ($rows as $r) {
-            $id = (int)$r['id'];
-            $stats[$id] = [
-                'total'  => $this->visits->countTotal($id),
-                'unique' => $this->visits->countUnique($id),
-            ];
-        }
+        $stats = $this->visits->statsForLinks(array_map(fn($r) => (int)$r['id'], $rows));
 
         $csrf = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', [
@@ -59,7 +58,7 @@ final class LinkController extends BaseController
                 'stats' => $stats,
                 'query' => $query,
                 'mode'  => ListMode::forRequest('links', $req->query, $req->cookies),
-            ]),
+            ] + $pager),
         ]));
     }
 

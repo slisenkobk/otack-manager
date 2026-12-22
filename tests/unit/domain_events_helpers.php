@@ -143,7 +143,7 @@ function _de_web_comment(array $s): \App\Controller\CommentController
 {
     $x = $s['services'];
     return new \App\Controller\CommentController(_de_view(), $s['admin'],
-        $x['comments'], $x['members'], $x['tasks'], $x['projects'], $x['users'], $s['de']);
+        $x['comments'], $x['members'], $x['tasks'], $x['projects'], $x['users'], $s['de'], $x['attachments']);
 }
 
 function _de_web_task(array $s): \App\Controller\TaskController
@@ -161,7 +161,7 @@ function _de_web_board(array $s): \App\Controller\TaskBoardController
     $x = $s['services'];
     return new \App\Controller\TaskBoardController(_de_view(), $s['admin'],
         $x['tasks'], $x['projects'], $x['members'], $x['entity_lifecycle'], $s['de'], $s['pdo'],
-        $x['columns'], $x['task_participants']);
+        $x['columns'], $x['task_participants'], $x['tags']);
 }
 
 function _de_web_project(array $s): \App\Controller\ProjectController

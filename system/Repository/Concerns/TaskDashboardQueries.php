@@ -139,7 +139,7 @@ trait TaskDashboardQueries
      * See mineScope().
      * @return list<array<string,mixed>>
      */
-    public function listForAssignee(int $userId, int $limit = 6, bool $isAdmin = false): array {
+    public function listForAssignee(int $userId, int $limit = 6, bool $isAdmin = false, int $offset = 0): array {
         [$where, $args] = self::mineScope($userId, $isAdmin);
         $stmt = $this->pdo->prepare(
             'SELECT t.*, p.name AS project_name, c.name AS column_name
@@ -147,9 +147,9 @@ trait TaskDashboardQueries
              INNER JOIN projects p ON p.id = t.project_id
              INNER JOIN task_columns c ON c.id = t.column_id
              WHERE ' . $where . '
-             ORDER BY t.updated_at DESC LIMIT ?'
+             ORDER BY t.updated_at DESC, t.id DESC LIMIT ? OFFSET ?'
         );
-        $stmt->execute([...$args, $limit]);
+        $stmt->execute([...$args, $limit, $offset]);
         return $stmt->fetchAll();
     }
 }

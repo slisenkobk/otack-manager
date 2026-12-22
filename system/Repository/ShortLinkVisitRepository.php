@@ -56,6 +56,29 @@ final class ShortLinkVisitRepository
     }
 
     /**
+     * countTotal() and countUnique() of several links in one query. Links
+     * without visits are absent.
+     *
+     * @param list<int> $linkIds
+     * @return array<int, array{total:int, unique:int}>
+     */
+    public function statsForLinks(array $linkIds): array
+    {
+        if (!$linkIds) return [];
+        $in = implode(',', array_fill(0, count($linkIds), '?'));
+        $stmt = $this->pdo->prepare(
+            "SELECT short_link_id, COUNT(*) AS total, COUNT(DISTINCT ip_hash) AS uniq
+             FROM short_link_visits WHERE short_link_id IN ($in) GROUP BY short_link_id"
+        );
+        $stmt->execute($linkIds);
+        $out = [];
+        foreach ($stmt->fetchAll() as $r) {
+            $out[(int)$r['short_link_id']] = ['total' => (int)$r['total'], 'unique' => (int)$r['uniq']];
+        }
+        return $out;
+    }
+
+    /**
      * Daily counts for the last $days days, oldest first. The day boundary
      * uses UTC to match how created_at is stored (ISO 8601 with `Z` suffix);
      * mixing local time would shift the window by the server's offset.

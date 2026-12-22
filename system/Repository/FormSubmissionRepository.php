@@ -56,13 +56,16 @@ final class FormSubmissionRepository
      * $ownerId limits the result to forms that user created — what a manager
      * may open (FormDataController::canManage); null = every form (admin).
      *
+     * $beforeId is the API cursor: only rows with a smaller id.
+     *
      * @return list<array<string,mixed>>
      */
     public function listAll(
         ?int $formId = null, ?string $status = null, string $query = '',
-        ?int $ownerId = null, ?int $limit = null, int $offset = 0
+        ?int $ownerId = null, ?int $limit = null, int $offset = 0, ?int $beforeId = null
     ): array {
         [$where, $args] = $this->filterSql($formId, $status, $query, $ownerId);
+        if ($beforeId !== null) { $where .= ' AND s.id < ?'; $args[] = $beforeId; }
         $sql = 'SELECT s.*, f.title AS form_title, f.hash AS form_hash
                 FROM form_submissions s
                 INNER JOIN forms f ON f.id = s.form_id

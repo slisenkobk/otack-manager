@@ -77,13 +77,10 @@ final class FormsHandler extends BaseHandler
         $after  = isset($req->query['after']) ? (int)$req->query['after'] : 0;
         $limit  = min(100, max(1, (int)($req->query['limit'] ?? 50)));
 
-        $rows = $this->svc('form_submissions')->listAll($id, $status, '');
-        // listAll returns ORDER BY created_at DESC. For cursor pagination by id
-        // descending, "after" means "give me ids less than this cursor".
-        if ($after > 0) {
-            $rows = array_values(array_filter($rows, fn($s) => (int)$s['id'] < $after));
-        }
-        $slice = array_slice($rows, 0, $limit + 1);
+        // Newest first; "after" means "give me ids less than this cursor".
+        $slice = $this->svc('form_submissions')->listAll(
+            $id, $status, '', null, $limit + 1, 0, $after > 0 ? $after : null
+        );
         $next  = null;
         if (count($slice) > $limit) {
             $slice = array_slice($slice, 0, $limit);

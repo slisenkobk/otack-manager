@@ -23,7 +23,7 @@ final class CrmClientRepository
      * @param string $q case-insensitive substring over name / tax id
      * @return list<array<string,mixed>> name order, with project_count
      */
-    public function listForViewer(array $viewer, string $q = ''): array
+    public function listForViewer(array $viewer, string $q = '', ?int $limit = null, int $offset = 0): array
     {
         [$scope, $args] = $this->scopeSql($viewer);
         if ($scope === null) return [];
@@ -35,20 +35,36 @@ final class CrmClientRepository
             . ($projScope ? ' AND ' . $projScope : '')
             . ') AS project_count';
         array_unshift($args, ...$projArgs);
-        if ($q !== '') {
-            $lower = \App\Database\Connection::driverFor($this->pdo)?->name() === 'sqlite' ? 'mb_lower' : 'LOWER';
-            $where[] = "($lower(c.name) LIKE ? OR $lower(COALESCE(c.tax_id, '')) LIKE ?)";
-            $needle = '%' . mb_strtolower($q, 'UTF-8') . '%';
-            $args[] = $needle;
-            $args[] = $needle;
-        }
+        $this->addSearch($q, $where, $args);
         $st = $this->pdo->prepare(
             'SELECT c.*, ' . $countSql . ' FROM crm_clients c'
             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
             . ' ORDER BY c.name ASC, c.id ASC'
+            . ($limit !== null ? ' LIMIT ' . max(1, $limit) . ' OFFSET ' . max(0, $offset) : '')
         );
         $st->execute($args);
         return $st->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function countForViewer(array $viewer, string $q = ''): int
+    {
+        [$scope, $args] = $this->scopeSql($viewer);
+        if ($scope === null) return 0;
+        $where = $scope !== '' ? [$scope] : [];
+        $this->addSearch($q, $where, $args);
+        $st = $this->pdo->prepare('SELECT COUNT(*) FROM crm_clients c' . ($where ? ' WHERE ' . implode(' AND ', $where) : ''));
+        $st->execute($args);
+        return (int)$st->fetchColumn();
+    }
+
+    /** @param list<string> $where @param list<mixed> $args */
+    private function addSearch(string $q, array &$where, array &$args): void
+    {
+        if ($q === '') return;
+        $lower = \App\Database\Connection::driverFor($this->pdo)?->name() === 'sqlite' ? 'mb_lower' : 'LOWER';
+        $where[] = "($lower(c.name) LIKE ? OR $lower(COALESCE(c.tax_id, '')) LIKE ?)";
+        $needle = '%' . mb_strtolower($q, 'UTF-8') . '%';
+        array_push($args, $needle, $needle);
     }
 
     /** @return array<string,mixed>|null null when missing or not visible to $viewer */

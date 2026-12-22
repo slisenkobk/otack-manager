@@ -179,7 +179,8 @@ final class KnowledgePageRepository
 
     public function slugify(string $title): string
     {
-        $base = KnowledgeCategoryRepository::baseSlug($title) ?: 'page';
+        // Transliteration lengthens a title (щ → shch); the column holds 200.
+        $base = rtrim(substr(KnowledgeCategoryRepository::baseSlug($title), 0, 190), '-') ?: 'page';
         $slug = $base;
         $n = 2;
         while ($this->findBySlug($slug)) {

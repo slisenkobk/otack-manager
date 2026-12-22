@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Repository\AttachmentRepository;
 use App\Repository\CommentRepository;
 use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
@@ -25,24 +26,25 @@ final class CommentController extends BaseController
         private ProjectRepository $projects,
         private UserRepository $users,
         private DomainEvents $domainEvents,
+        private AttachmentRepository $attachments,
     ) {
         parent::__construct($view, $user);
     }
 
-    /** Assert the current user is a member (or admin) of the project/task entity. */
-    private function assertMembership(string $entityType, int $entityId): array
+    /** Assert the current user is a member (or admin) of the project/task entity; null = already answered. */
+    private function assertMembership(string $entityType, int $entityId): ?array
     {
         if ($entityType === 'project') {
             $project = $this->projects->findById($entityId);
             if (!$project) {
                 Response::json(['error' => 'Project not found'], 404);
-                exit;
+                return null;
             }
             if ($this->user['role'] !== 'admin'
                 && !$this->members->isMember($entityId, (int)$this->user['id'])
             ) {
                 Response::json(['error' => 'Forbidden'], 403);
-                exit;
+                return null;
             }
             return $project;
         }
@@ -51,19 +53,44 @@ final class CommentController extends BaseController
             $task = $this->tasks->findById($entityId);
             if (!$task) {
                 Response::json(['error' => 'Task not found'], 404);
-                exit;
+                return null;
             }
             if ($this->user['role'] !== 'admin'
                 && !$this->members->isMember((int)$task['project_id'], (int)$this->user['id'])
             ) {
                 Response::json(['error' => 'Forbidden'], 403);
-                exit;
+                return null;
             }
             return $task;
         }
 
         Response::json(['error' => 'Invalid entity_type'], 422);
-        exit;
+        return null;
+    }
+
+    /** GET /api/comments?entity_type&entity_id — the portion above what the page shows. */
+    public function index(Request $req, array $params = []): void
+    {
+        $entityType = (string)($req->query['entity_type'] ?? '');
+        $entityId   = (int)($req->query['entity_id'] ?? 0);
+        if ($this->assertMembership($entityType, $entityId) === null) return;
+
+        $thread = $this->comments->page(
+            $entityType, $entityId, true, CommentRepository::cursor($req->query), (int)($req->query['until'] ?? 0) ?: null
+        );
+        Response::json([
+            'ok'      => true,
+            // Whoever passed the gate above may reply, as on the page itself.
+            'html'    => $this->view->render('partials/comment-items', [
+                'comments'           => $thread['comments'],
+                'commentAttachments' => $this->attachments->listForComments(array_column($thread['comments'], 'id')),
+                'canPost'            => true,
+                'currentUserId'      => (int)$this->user['id'],
+                'isAdmin'            => $this->user['role'] === 'admin',
+            ]),
+            'earlier' => $thread['earlier'],
+            'label'   => t('comments.earlier', ['n' => $thread['earlier']]),
+        ]);
     }
 
     public function create(Request $req, array $params = []): void
@@ -80,6 +107,7 @@ final class CommentController extends BaseController
         }
 
         $entity = $this->assertMembership($entityType, $entityId);
+        if ($entity === null) return;
 
         // Validate parent_id: must belong to the same entity. Normalize to the top-level
         // root so threads stay one level deep (no replies-to-replies trees).

@@ -11,6 +11,7 @@ use App\Repository\AppVersionRepository;
 use App\Repository\SettingsRepository;
 use App\Repository\TagRepository;
 use App\Service\Updater;
+use App\View\Pager;
 use App\View\Renderer;
 
 final class SettingsController extends BaseController
@@ -66,12 +67,14 @@ final class SettingsController extends BaseController
         $currentVersionRow = $tab === 'updates'
             ? $this->appVersions->current()
             : null;
-        $versionHistory = $tab === 'updates'
-            ? $this->appVersions->listRecent(20)
-            : [];
-        $backups = $tab === 'updates'
-            ? $this->appBackups->listAll()
-            : [];
+        $versionHistory = $backups = [];
+        $historyPager = $backupsPager = null;
+        if ($tab === 'updates') {
+            $historyPager = Pager::of($this->appVersions->count(), 20, '/admin/settings', $req->query, 'history_page');
+            $versionHistory = $this->appVersions->listRecent(20, $historyPager['offset']);
+            $backupsPager = Pager::of($this->appBackups->count(), 20, '/admin/settings', $req->query, 'backups_page');
+            $backups = $this->appBackups->listAll(20, $backupsPager['offset']);
+        }
 
         // Tags tab: same data the old /admin/tags page used (search + paging).
         $tagVars = [];
@@ -118,6 +121,8 @@ final class SettingsController extends BaseController
                 'currentVersion' => $currentVersionRow,
                 'versionHistory' => $versionHistory,
                 'backups'        => $backups,
+                'historyPager'   => $historyPager,
+                'backupsPager'   => $backupsPager,
             ]),
         ]));
     }

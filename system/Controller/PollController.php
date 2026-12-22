@@ -13,6 +13,7 @@ use App\Repository\ProjectRepository;
 use App\Service\RolePolicy;
 use App\View\Renderer;
 use App\View\ListMode;
+use App\View\Pager;
 
 /**
  * Admin/manager-facing Polls — the pages (read side).
@@ -29,6 +30,7 @@ final class PollController extends BaseController
 {
     use AssertsPollAccess, ReadsPollChoices;
 
+    private const PER_PAGE = 25;
     private const VOTERS_PAGE_SIZE = 10;
 
     public function __construct(
@@ -51,10 +53,11 @@ final class PollController extends BaseController
         }
         $query   = trim((string)($req->query['q'] ?? ''));
         $isAdmin = RolePolicy::isAdmin($this->user);
-        $rows    = $this->polls->listForUser((int)$this->user['id'], $isAdmin, $status ?: null, $query);
-
-        $counts = [];
-        foreach ($rows as $r) { $counts[(int)$r['id']] = $this->votes->countTotal((int)$r['id']); }
+        $userId  = (int)$this->user['id'];
+        $total   = $this->polls->countForUser($userId, $isAdmin, $status ?: null, $query);
+        $pager   = Pager::of($total, self::PER_PAGE, '/polls', $req->query);
+        $rows    = $this->polls->listForUser($userId, $isAdmin, $status ?: null, $query, self::PER_PAGE, $pager['offset']);
+        $counts  = $this->votes->countByPolls(array_map(fn($r) => (int)$r['id'], $rows));
 
         $csrf    = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', [
@@ -74,7 +77,7 @@ final class PollController extends BaseController
                 'status' => $status,
                 'query'  => $query,
                 'mode'   => ListMode::forRequest('polls', $req->query, $req->cookies),
-            ]),
+            ] + $pager),
         ]));
     }
 

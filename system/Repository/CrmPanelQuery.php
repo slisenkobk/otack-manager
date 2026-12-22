@@ -19,7 +19,7 @@ final class CrmPanelQuery
      *
      * @return list<array<string,mixed>> id, title, column_name, state (open|backlog|done), assignee_name
      */
-    public function tasks(int $projectId, int $limit = 200): array
+    public function tasks(int $projectId, int $limit = 100): array
     {
         $st = $this->pdo->prepare(
             'SELECT t.id, t.title, c.name AS column_name, c.is_done, c.is_backlog, u.name AS assignee_name
@@ -38,6 +38,18 @@ final class CrmPanelQuery
             $out[] = $r;
         }
         return $out;
+    }
+
+    /** @return array{open:int,all:int} counted in full, however many tasks() lists */
+    public function taskCounts(int $projectId): array
+    {
+        $st = $this->pdo->prepare(
+            'SELECT COUNT(*) AS n, SUM(CASE WHEN c.is_done = 0 AND c.is_backlog = 0 THEN 1 ELSE 0 END) AS open_n
+             FROM tasks t INNER JOIN task_columns c ON c.id = t.column_id WHERE t.project_id = ?'
+        );
+        $st->execute([$projectId]);
+        $r = $st->fetch(\PDO::FETCH_ASSOC);
+        return ['open' => (int)$r['open_n'], 'all' => (int)$r['n']];
     }
 
     /**

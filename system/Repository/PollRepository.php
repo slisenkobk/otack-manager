@@ -212,7 +212,44 @@ final class PollRepository
      *
      * @return list<array<string,mixed>>
      */
-    public function listForUser(int $userId, bool $isAdmin, ?string $status = null, string $query = ''): array
+    public function listForUser(
+        int $userId, bool $isAdmin, ?string $status = null, string $query = '',
+        ?int $limit = null, int $offset = 0
+    ): array {
+        [$where, $args] = $this->filterSql($userId, $isAdmin, $status, $query);
+        // Default order: active → draft → closed, then newest within each
+        // bucket. Filtered queries still get the same ORDER BY for free —
+        // when only one status is in the result set the bucket dimension
+        // collapses to a no-op.
+        $sql = 'SELECT * FROM polls'
+             . $where
+             . " ORDER BY CASE status"
+             . "             WHEN 'active' THEN 0"
+             . "             WHEN 'draft'  THEN 1"
+             . "             WHEN 'closed' THEN 2"
+             . "             ELSE 3"
+             . "           END,"
+             . "           created_at DESC, id DESC";
+        if ($limit !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            array_push($args, $limit, $offset);
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($args);
+        return $stmt->fetchAll();
+    }
+
+    /** Total for listForUser() with the same filters. */
+    public function countForUser(int $userId, bool $isAdmin, ?string $status = null, string $query = ''): int
+    {
+        [$where, $args] = $this->filterSql($userId, $isAdmin, $status, $query);
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM polls' . $where);
+        $stmt->execute($args);
+        return (int)$stmt->fetchColumn();
+    }
+
+    /** @return array{0:string, 1:list<int|string>} */
+    private function filterSql(int $userId, bool $isAdmin, ?string $status, string $query): array
     {
         $where = []; $args = [];
         if (!$isAdmin) { $where[] = 'created_by = ?'; $args[] = $userId; }
@@ -222,22 +259,7 @@ final class PollRepository
             $needle = '%' . mb_strtolower($query) . '%';
             $args[] = $needle; $args[] = $needle;
         }
-        // Default order: active → draft → closed, then newest within each
-        // bucket. Filtered queries still get the same ORDER BY for free —
-        // when only one status is in the result set the bucket dimension
-        // collapses to a no-op.
-        $sql = 'SELECT * FROM polls'
-             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
-             . " ORDER BY CASE status"
-             . "             WHEN 'active' THEN 0"
-             . "             WHEN 'draft'  THEN 1"
-             . "             WHEN 'closed' THEN 2"
-             . "             ELSE 3"
-             . "           END,"
-             . "           created_at DESC";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($args);
-        return $stmt->fetchAll();
+        return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $args];
     }
 
     public function delete(int $id): void

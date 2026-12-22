@@ -37,20 +37,25 @@ final class KnowledgePageVersionRepository
 
     /**
      * Newest snapshot first. Joins author so the journal entry shows
-     * `<note> · by <name> · <when>` without a second roundtrip.
+     * `<note> · by <name> · <when>` without a second roundtrip. The body is
+     * not selected: a journal row never shows it (see findById()).
      *
      * @return list<array<string,mixed>>
      */
-    public function listForPage(int $pageId): array
+    public function listForPage(int $pageId, ?int $limit = null, int $offset = 0): array
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT v.*, u.name AS snapshot_by_name
-               FROM knowledge_page_versions v
-               LEFT JOIN users u ON u.id = v.snapshot_by
-              WHERE v.page_id = ?
-              ORDER BY v.snapshot_at DESC, v.id DESC'
-        );
-        $stmt->execute([$pageId]);
+        $sql = 'SELECT v.id, v.page_id, v.title, v.note, v.snapshot_by, v.snapshot_at, u.name AS snapshot_by_name
+                  FROM knowledge_page_versions v
+                  LEFT JOIN users u ON u.id = v.snapshot_by
+                 WHERE v.page_id = ?
+                 ORDER BY v.snapshot_at DESC, v.id DESC';
+        $args = [$pageId];
+        if ($limit !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            array_push($args, $limit, $offset);
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($args);
         return $stmt->fetchAll();
     }
 

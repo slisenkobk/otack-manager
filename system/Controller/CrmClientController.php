@@ -15,7 +15,7 @@ use App\Service\RolePolicy;
 use App\View\Renderer;
 
 /**
- * Clients (D6): /crm/clients list, /crm/clients/{id} page, and the JSON
+ * Clients (D6): /crm/clients list, the client card (side drawer), and the JSON
  * endpoints under /crm/api (client create/update — also used by the "new
  * project" modal and project form — and contact CRUD). Admin and manager
  * only (employee: 403); a manager reaches only the clients
@@ -25,6 +25,8 @@ use App\View\Renderer;
 class CrmClientController extends BaseController
 {
     use RespondsCrmErrors;
+
+    private const PER_PAGE = 25;
 
     public function __construct(
         Renderer $view,
@@ -41,41 +43,55 @@ class CrmClientController extends BaseController
     public function index(Request $req, array $params = []): void
     {
         if (!$this->canUse()) { Response::forbidden('CRM is for admins and managers'); return; }
-        $q = trim((string)($req->query['q'] ?? ''));
+        $q = is_string($req->query['q'] ?? null) ? trim($req->query['q']) : '';
         $finance = $this->finance();
+        $total = $this->clients->countForViewer($this->user, $q);
+        $pages = max(1, (int)ceil($total / self::PER_PAGE));
+        $page = min($pages, max(1, (int)(is_scalar($req->query['page'] ?? 1) ? $req->query['page'] ?? 1 : 1)));
+        $list = $this->clients->listForViewer($this->user, $q, self::PER_PAGE, ($page - 1) * self::PER_PAGE);
+        $ids = array_map(fn(array $c): int => (int)$c['id'], $list);
         $byClient = [];
         if ($finance) {
-            foreach ($this->projectCrm->listForViewer($this->user, true) as $p) {
-                if ($p['client_id'] !== null) $byClient[(int)$p['client_id']][] = $p;
-            }
+            foreach ($this->projectCrm->listForClients($this->user, $ids) as $p) $byClient[(int)$p['client_id']][] = $p;
         }
-        $primary = $this->contacts->primaryByClient();
+        $primary = $this->contacts->primaryByClient($ids);
         $rows = [];
-        foreach ($this->clients->listForViewer($this->user, $q) as $c) {
+        foreach ($list as $c) {
             $id = (int)$c['id'];
             $c['primary'] = $primary[$id] ?? null;
             $c['totals'] = $finance ? CrmMoney::lines(CrmFinance::totalsByCurrency($byClient[$id] ?? []), user_locale()) : [];
             $rows[] = $c;
         }
         $this->page(t('crm_clients.title'), t('crm_clients.title'), 'crm/clients-index', [
-            'clients' => $rows, 'query' => $q, 'finance' => $finance,
+            'clients' => $rows, 'query' => $q, 'finance' => $finance, 'page' => $page, 'pages' => $pages,
+            'hrefBuilder' => fn(int $n): string => '/crm/clients' . (($qs = http_build_query(array_filter(['q' => $q, 'page' => $n > 1 ? $n : null]))) !== '' ? "?$qs" : ''),
         ]);
     }
 
+    /** The address of one client (links, new tab): the list with the card open. */
     public function show(Request $req, array $params): void
     {
         if (!$this->canUse()) { Response::forbidden('CRM is for admins and managers'); return; }
         $client = $this->clients->findForViewer((int)$params['id'], $this->user);
         if (!$client) { Response::notFound(); return; }
+        Response::redirect('/crm/clients?client=' . (int)$client['id'], 302);
+    }
+
+    /** GET /crm/api/clients/{id}/panel → {ok, html}: the client card for the side drawer. */
+    public function panel(Request $req, array $params): void
+    {
+        if (!$this->allowed()) return;
+        $client = $this->visibleClient((int)$params['id']);
+        if (!$client) return;
         $finance = $this->finance();
         $projects = $this->projectCrm->listForViewer($this->user, true, (int)$client['id']);
-        $this->page((string)$client['name'], (string)$client['name'], 'crm/clients-show', [
+        Response::json(['ok' => true, 'html' => $this->view->render('crm/client-panel', [
             'client'   => $client,
             'contacts' => $this->contacts->listForClient((int)$client['id']),
             'projects' => $projects,
             'finance'  => $finance,
             'totals'   => $finance ? CrmMoney::lines(CrmFinance::totalsByCurrency($projects), user_locale()) : [],
-        ]);
+        ])]);
     }
 
     // ── client JSON ──────────────────────────────────────────────────────

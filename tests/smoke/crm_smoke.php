@@ -221,8 +221,12 @@ foreach (['month', 'quarter', 'year', 'all'] as $period) {
 }
 smoke_page($a, '/crm/clients');
 smoke_page($a, '/crm/clients?q=Alpha');
-smoke_page($a, "/crm/clients/$c1");
-smoke_page($a, "/crm/clients/$c2");
+smoke_page($a, "/crm/clients/$c1", 302); // the card is a drawer over the list
+smoke_page($a, "/crm/clients?client=$c1");
+foreach ([$c1, $c2] as $cid) {
+    $card = smoke_json($a, 'GET', "/crm/api/clients/$cid/panel");
+    smoke_ok(str_contains((string)($card['html'] ?? ''), 'data-crm-client'), "client $cid: the card opens");
+}
 smoke_page($a, '/admin/settings?tab=crm');
 smoke_json($a, 'GET', "/crm/api/stages/$lead2/cards?offset=0");
 smoke_json($a, 'GET', '/crm/api/board/candidates?q=a');
@@ -271,7 +275,8 @@ $st = $pdo->prepare('SELECT amount_minor FROM project_crm WHERE project_id = ?')
 $st->execute([$mpid]);
 smoke_ok((int)$st->fetchColumn() === 0, 'manager cannot set an amount on create');
 smoke_page($m, '/crm/clients');
-smoke_page($m, "/crm/clients/$c1");
+$mc = smoke_json($m, 'GET', "/crm/api/clients/$c1/panel");
+smoke_ok(($x = $moneyIn((string)json_encode($mc, JSON_UNESCAPED_UNICODE))) === null, 'manager client card: no money', (string)($x ?? ''));
 
 // ── 13. logs ─────────────────────────────────────────────────────────────
 smoke_server_stop($pid);

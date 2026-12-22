@@ -84,32 +84,16 @@ final class TaskController extends BaseController {
         }
         $columns = $this->columns->listForProject($projectId);
         $members = $this->members->list($projectId);
-        $comments = $this->comments->listFor('task', $id);
+        $thread = $this->comments->page('task', $id, true);
+        $comments = $thread['comments'];
         $attachments = $this->attachments->listFor('task', $id);
-        $commentIds = array_column($comments, 'id');
-        $commentAttachments = [];
-        if ($commentIds) {
-            $placeholders = implode(',', array_fill(0, count($commentIds), '?'));
-            $stmt = $this->db->prepare(
-                "SELECT * FROM attachments WHERE entity_type = 'comment' AND entity_id IN ($placeholders) ORDER BY created_at ASC"
-            );
-            $stmt->execute($commentIds);
-            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $a) {
-                $commentAttachments[(int)$a['entity_id']][] = $a;
-            }
-        }
-        // Files attached on comments — flattened for the "From comments" panel section
-        $commentAttachmentsFlat = [];
-        foreach ($commentAttachments as $cid => $list) {
-            foreach ($list as $a) {
-                $a['comment_id'] = $cid;
-                $commentAttachmentsFlat[] = $a;
-            }
-        }
+        $commentAttachments = $this->attachments->listForComments(array_column($comments, 'id'));
+        // The "From comments" panel covers the whole thread, not just the shown part.
+        $commentAttachmentsFlat = $this->attachments->listForTaskComments($id);
         // Bare URLs inside comment bodies — collected once per URL with first author
         $commentLinks = [];
         $seenUrls = [];
-        foreach ($comments as $c) {
+        foreach ($this->comments->listWithLinks('task', $id) as $c) {
             if (preg_match_all('#https?://[^\s<>"\)\]]+#i', (string)$c['body'], $m)) {
                 foreach ($m[0] as $url) {
                     $url = rtrim($url, '.,;:!?');
@@ -144,6 +128,7 @@ final class TaskController extends BaseController {
         $topbar = $this->view->render('partials/topbar', [
             'user' => $this->user,
             'crumb' => $project['name'],
+            'back' => ['href' => '/projects/' . (int)$project['id'] . '?tab=board', 'label' => t('tasks.back_to_board')],
             'crumbExtra' => '<span class="topbar__title-sub">/ ' . e(t('tasks.crumb_id', ['id' => (int)$id])) . '</span>',
         ]);
         Response::html($this->view->render('layouts/main', [
@@ -154,6 +139,7 @@ final class TaskController extends BaseController {
             'content' => $this->view->render('tasks/show', [
                 'task' => $task, 'project' => $project, 'columns' => $columns,
                 'members' => $members, 'comments' => $comments, 'attachments' => $attachments,
+                'commentsEarlier' => $thread['earlier'],
                 'createdBy' => $createdBy, 'csrfToken' => $csrfToken,
                 'currentUserId' => (int)$this->user['id'], 'isAdmin' => $isAdmin,
                 'canEdit' => true,

@@ -84,7 +84,31 @@ final class ShortLinkRepository
      *
      * @return list<array<string,mixed>>
      */
-    public function listForUser(int $userId, bool $isAdmin, string $query = ''): array
+    public function listForUser(
+        int $userId, bool $isAdmin, string $query = '', ?int $limit = null, int $offset = 0
+    ): array {
+        [$where, $args] = $this->filterSql($userId, $isAdmin, $query);
+        $sql = 'SELECT * FROM short_links' . $where . ' ORDER BY created_at DESC, id DESC';
+        if ($limit !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            array_push($args, $limit, $offset);
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($args);
+        return $stmt->fetchAll();
+    }
+
+    /** Total for listForUser() with the same filters. */
+    public function countForUser(int $userId, bool $isAdmin, string $query = ''): int
+    {
+        [$where, $args] = $this->filterSql($userId, $isAdmin, $query);
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM short_links' . $where);
+        $stmt->execute($args);
+        return (int)$stmt->fetchColumn();
+    }
+
+    /** @return array{0:string, 1:list<int|string>} */
+    private function filterSql(int $userId, bool $isAdmin, string $query): array
     {
         $where = [];
         $args  = [];
@@ -94,10 +118,7 @@ final class ShortLinkRepository
             $needle  = TextSearch::needle($query);
             $args[]  = $needle; $args[] = $needle; $args[] = $query . '%';
         }
-        $sql = 'SELECT * FROM short_links' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY created_at DESC';
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($args);
-        return $stmt->fetchAll();
+        return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $args];
     }
 
     public function update(int $id, array $fields): void

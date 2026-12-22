@@ -63,9 +63,20 @@ test('Platform tab toggles LOGIN_HASH on and surfaces a value', async () => {
   await page.goto('/admin/compass/platform');
   await page.check('input[name=enable_login_hash]');
   await page.click('button[data-action=save-auth]');
+  // The sign-in link is shown once, right after it was created.
+  const link = (await page.locator('[data-login-url]').textContent())!.trim();
+  expect(link).toMatch(/\/login\?hash=[0-9a-f]{16}$/);
+
+  // Saving again keeps the same link: nobody is locked out by a second click.
+  await page.goto('/admin/compass/platform');
+  await page.click('button[data-action=save-auth]');
   await expect(page).toHaveURL(/saved=auth/);
-  // After redirect, the checkbox stays checked (LOGIN_HASH persisted) and
-  // the masked hash indicator becomes visible.
+  await expect(page.locator('[data-login-url]')).toHaveCount(0);
+  const guest = await ctx.browser()!.newContext();
+  expect((await guest.request.get(link)).status()).toBe(200);
+  await guest.close();
+
+  // The checkbox stays checked and the masked value is visible.
   await expect(page.locator('input[name=enable_login_hash]')).toBeChecked();
   await expect(page.locator('[data-login-hash-value]')).toBeVisible();
 });

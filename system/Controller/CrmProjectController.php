@@ -61,7 +61,7 @@ class CrmProjectController extends BaseController
         if (!$this->allowed()) return;
         $id = (int)$params['id'];
         $this->assertCrmProject($id);
-        $html = $this->renderer->panel((array)$this->user, $id);
+        $html = $this->renderer->panel((array)$this->user, $id, (int)($req->query['history'] ?? 0));
         if ($html === null) { $this->crmNotFound(); return; }
         Response::json(['ok' => true, 'html' => $html]);
     }

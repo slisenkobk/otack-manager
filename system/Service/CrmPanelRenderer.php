@@ -24,7 +24,8 @@ use App\View\Renderer;
  */
 final class CrmPanelRenderer
 {
-    public const HISTORY_LIMIT = 50;
+    public const HISTORY_LIMIT = 50; // one step of "show more"
+    private const HISTORY_MAX = 1000;
     public const DONE_REMINDERS = 10;
 
     public function __construct(
@@ -42,11 +43,12 @@ final class CrmPanelRenderer
     ) {}
 
     /** The whole panel, or null when the project is missing or not visible to $viewer. */
-    public function panel(array $viewer, int $projectId): ?string
+    public function panel(array $viewer, int $projectId, int $historyLimit = self::HISTORY_LIMIT): ?string
     {
         $project = $this->projectCrm->findForViewer($projectId, $viewer);
         if (!$project) return null;
-        $tasks = $this->panel->tasks($projectId);
+        $counts = $this->panel->taskCounts($projectId);
+        $history = $this->historyFeed($viewer, $projectId, $limit = max(self::HISTORY_LIMIT, min(self::HISTORY_MAX, $historyLimit)));
         $clientId = (int)($project['client_id'] ?? 0);
         return $this->view->render('crm/panel', [
             'project'     => $project,
@@ -58,10 +60,12 @@ final class CrmPanelRenderer
             'contacts'    => $clientId > 0 ? $this->contacts->listForClient($clientId) : [],
             'owners'      => $this->panel->owners($projectId),
             'currencies'  => ProjectCrmRepository::CURRENCIES,
-            'tasks'       => $tasks,
-            'openTasks'   => count(array_filter($tasks, fn($t) => $t['state'] === 'open')),
+            'tasks'       => $this->panel->tasks($projectId),
+            'openTasks'   => $counts['open'],
+            'allTasks'    => $counts['all'],
             'attachments' => $this->attachments->listFor('project', $projectId),
-            'history'     => $this->historyFeed($viewer, $projectId),
+            'history'     => array_slice($history, 0, $limit),
+            'historyNext' => count($history) > $limit && $limit < self::HISTORY_MAX ? $limit + self::HISTORY_LIMIT : 0,
             'meId'        => (int)($viewer['id'] ?? 0),
             'isAdmin'     => RolePolicy::isAdmin($viewer),
             'paymentsHtml'  => RolePolicy::canSeeCrmFinance($viewer) ? $this->paymentsHtml($viewer, $project) : '',
@@ -138,7 +142,7 @@ final class CrmPanelRenderer
      *
      * @return list<array{at:string, actor:string, text:string}>
      */
-    private function historyFeed(array $viewer, int $projectId): array
+    private function historyFeed(array $viewer, int $projectId, int $limit): array
     {
         $names = [];
         foreach ($this->stages->listAll() as $s) $names[(int)$s['id']] = (string)$s['name'];
@@ -151,14 +155,14 @@ final class CrmPanelRenderer
             $rows[] = ['at' => (string)$h['created_at'], 'actor' => (string)($h['actor_name'] ?? ''), 'text' => $text];
         }
         $finance = RolePolicy::canSeeCrmFinance($viewer);
-        foreach ($this->panel->activity($projectId, $finance, self::HISTORY_LIMIT) as $a) {
+        foreach ($this->panel->activity($projectId, $finance, $limit + 2) as $a) {
             if ($a['event'] === 'crm.project_added') continue;
             $rows[] = ['at' => (string)$a['created_at'], 'actor' => (string)($a['actor_name'] ?? ''), 'text' => $this->eventText($a)];
         }
         $ts = fn(string $iso) => (float)(new \DateTimeImmutable($iso))->format('U.u');
         usort($rows, fn($x, $y) => $ts($y['at']) <=> $ts($x['at'])); // stable: equal times keep newest-first source order
         foreach ($rows as &$r) $r['at'] = (new \DateTimeImmutable($r['at']))->format('c');
-        return array_slice($rows, 0, self::HISTORY_LIMIT);
+        return array_slice($rows, 0, $limit + 1); // one extra row tells that there is more
     }
 
     /** Amounts never reach the text (they live in meta only, D9). */

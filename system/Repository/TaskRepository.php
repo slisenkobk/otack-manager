@@ -61,7 +61,7 @@ final class TaskRepository {
              FROM tasks t
              LEFT JOIN users u ON u.id = t.assignee_id
              WHERE t.column_id = ?
-             ORDER BY t.position ASC
+             ORDER BY t.position ASC, t.id ASC
              LIMIT ? OFFSET ?'
         );
         $stmt->execute([$columnId, $limit, $offset]);
@@ -294,19 +294,32 @@ final class TaskRepository {
         return $byCol;
     }
 
+    /** @return array<int,int> column id => number of tasks; empty columns are absent */
+    public function countByColumn(int $projectId): array {
+        $stmt = $this->pdo->prepare('SELECT column_id, COUNT(*) AS c FROM tasks WHERE project_id = ? GROUP BY column_id');
+        $stmt->execute([$projectId]);
+        $out = [];
+        foreach ($stmt->fetchAll() as $r) $out[(int)$r['column_id']] = (int)$r['c'];
+        return $out;
+    }
+
     /**
-     * Counts of comments + attachments per task in a project.
-     * @return array<int, array{comments: int, attachments: int}>
+     * Counts of comments + attachments + links for the given tasks.
+     *
+     * @param list<int> $taskIds
+     * @return array<int, array{comments: int, attachments: int, links: int}>
      */
-    public function countMetaForProject(int $projectId): array {
+    public function countMetaForTasks(array $taskIds): array {
+        if (!$taskIds) return [];
+        $placeholders = implode(',', array_fill(0, count($taskIds), '?'));
         $stmt = $this->pdo->prepare(
             "SELECT t.id,
                     (SELECT COUNT(*) FROM comments WHERE entity_type='task' AND entity_id = t.id) AS comments,
                     (SELECT COUNT(*) FROM attachments WHERE entity_type='task' AND entity_id = t.id) AS attachments,
                     (SELECT COUNT(*) FROM task_links WHERE task_id = t.id OR linked_task_id = t.id) AS links
-             FROM tasks t WHERE t.project_id = ?"
+             FROM tasks t WHERE t.id IN ($placeholders)"
         );
-        $stmt->execute([$projectId]);
+        $stmt->execute(array_values($taskIds));
         $out = [];
         foreach ($stmt->fetchAll() as $r) {
             $out[(int)$r['id']] = [

@@ -110,19 +110,50 @@ final class FormRepository
         return $stmt->fetch() ?: null;
     }
 
-    /** @return list<array<string,mixed>> */
-    public function listAll(string $query = ''): array {
-        if ($query === '') {
-            return $this->pdo->query('SELECT * FROM forms ORDER BY created_at DESC')->fetchAll();
+    /**
+     * Forms newest first. $ownerId limits to forms that user created (what a
+     * manager may open); null = every form (admin). $kind: ''|form|quiz.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function listAll(
+        string $query = '', ?int $ownerId = null, string $kind = '', ?int $limit = null, int $offset = 0
+    ): array {
+        [$where, $args] = $this->filterSql($query, $ownerId);
+        if ($kind !== '') $where .= ' AND ' . ($kind === 'quiz' ? "kind = 'quiz'" : "(kind IS NULL OR kind <> 'quiz')");
+        $sql = 'SELECT * FROM forms WHERE ' . $where . ' ORDER BY created_at DESC, id DESC';
+        if ($limit !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            array_push($args, $limit, $offset);
         }
-        $stmt = $this->pdo->prepare(
-            'SELECT * FROM forms
-             WHERE title LIKE ? OR description LIKE ?
-             ORDER BY created_at DESC'
-        );
-        $needle = '%' . $query . '%';
-        $stmt->execute([$needle, $needle]);
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($args);
         return $stmt->fetchAll();
+    }
+
+    /** @return array{'':int, form:int, quiz:int} totals of listAll() by kind */
+    public function countByKind(string $query = '', ?int $ownerId = null): array {
+        [$where, $args] = $this->filterSql($query, $ownerId);
+        $stmt = $this->pdo->prepare(
+            "SELECT COUNT(*) AS total, SUM(CASE WHEN kind = 'quiz' THEN 1 ELSE 0 END) AS quizzes FROM forms WHERE " . $where
+        );
+        $stmt->execute($args);
+        $r = $stmt->fetch();
+        $total = (int)$r['total'];
+        $quiz  = (int)$r['quizzes'];
+        return ['' => $total, 'form' => $total - $quiz, 'quiz' => $quiz];
+    }
+
+    /** @return array{0:string, 1:list<int|string>} */
+    private function filterSql(string $query, ?int $ownerId): array {
+        $sql  = '1=1';
+        $args = [];
+        if ($ownerId !== null) { $sql .= ' AND created_by = ?'; $args[] = $ownerId; }
+        if ($query !== '') {
+            $sql .= ' AND (title LIKE ? OR description LIKE ?)';
+            array_push($args, '%' . $query . '%', '%' . $query . '%');
+        }
+        return [$sql, $args];
     }
 
     public function delete(int $id): void {

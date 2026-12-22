@@ -81,22 +81,48 @@ final class TagRepository {
     }
 
     /**
+     * @param list<int> $taskIds
      * @return array<int, array<array{id:int, name:string, color:string}>>
      *   Map of task_id => [tag rows]
      */
-    public function listForProjectTasks(int $projectId): array {
+    public function listForTasks(array $taskIds): array {
+        if (!$taskIds) return [];
+        $placeholders = implode(',', array_fill(0, count($taskIds), '?'));
         $stmt = $this->pdo->prepare(
-            'SELECT m.task_id, t.id AS tag_id, t.name, t.color
+            "SELECT m.task_id, t.id AS tag_id, t.name, t.color
              FROM task_tag_map m
              INNER JOIN tags t ON t.id = m.tag_id
-             WHERE m.task_id IN (SELECT id FROM tasks WHERE project_id = ?)'
+             WHERE m.task_id IN ($placeholders)"
         );
-        $stmt->execute([$projectId]);
+        $stmt->execute(array_values($taskIds));
         $out = [];
         foreach ($stmt->fetchAll() as $r) {
             $out[(int)$r['task_id']][] = ['id' => (int)$r['tag_id'], 'name' => $r['name'], 'color' => $r['color']];
         }
         return $out;
+    }
+
+    /**
+     * Every tag used on a task of the project, in the order of the first task that has it.
+     *
+     * @return list<array{id:int, name:string, color:string}>
+     */
+    public function listUsedOnProjectTasks(int $projectId): array {
+        $stmt = $this->pdo->prepare(
+            'SELECT t.id, t.name, t.color
+             FROM task_tag_map m
+             INNER JOIN tags t ON t.id = m.tag_id
+             INNER JOIN tasks k ON k.id = m.task_id
+             WHERE k.project_id = ?
+             GROUP BY t.id, t.name, t.color
+             ORDER BY MIN(m.task_id), t.id'
+        );
+        $stmt->execute([$projectId]);
+        $byName = [];
+        foreach ($stmt->fetchAll() as $r) {
+            $byName[$r['name']] = ['id' => (int)$r['id'], 'name' => $r['name'], 'color' => $r['color']];
+        }
+        return array_values($byName);
     }
 
     /** @return list<array<string,mixed>> */

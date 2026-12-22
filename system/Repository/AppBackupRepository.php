@@ -77,11 +77,22 @@ final class AppBackupRepository
      *
      * @return list<array<string,mixed>>
      */
-    public function listAll(): array
+    public function listAll(?int $limit = null, int $offset = 0): array
     {
-        return $this->pdo->query(
-            'SELECT * FROM app_backups ORDER BY created_at DESC, id DESC'
-        )->fetchAll();
+        $sql = 'SELECT * FROM app_backups ORDER BY created_at DESC, id DESC';
+        $args = [];
+        if ($limit !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            $args = [$limit, $offset];
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($args);
+        return $stmt->fetchAll();
+    }
+
+    public function count(): int
+    {
+        return (int)$this->pdo->query('SELECT COUNT(*) FROM app_backups')->fetchColumn();
     }
 
     /**

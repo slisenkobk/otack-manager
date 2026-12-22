@@ -38,6 +38,12 @@ function _cl_call(array $s, ?array $user, string $action, array $body = [], arra
     return [$status, $json];
 }
 
+/** The client card (drawer): decoded answer. */
+function _cl_card(array $s, ?array $user, int $clientId): array
+{
+    return _cl_call($s, $user, 'panel', [], ['id' => (string)$clientId]);
+}
+
 /** @return array{0:?array,1:string} captured page + raw output of a GET action */
 function _cl_page(array $s, ?array $user, string $action, array $params = [], array $query = []): array
 {
@@ -62,6 +68,7 @@ it('employee and anonymous get 403 on pages and every endpoint, nothing is writt
                 assert_eq(403, $status, $action);
                 assert_eq('forbidden', $json['code'] ?? null, $action);
             }
+            assert_eq(403, _cl_card($s, $u, $cid)[0], 'card');
             foreach ([['index', []], ['show', ['id' => (string)$cid]]] as [$action, $params]) {
                 [$page, $out] = _cl_page($s, $u, $action, $params);
                 assert_eq(null, $page, "$action renders nothing");
@@ -101,6 +108,7 @@ it('manager cannot read or edit an invisible client or its contacts; a member ca
         [$page, $out] = _cl_page($s, $m, 'show', ['id' => (string)$cid]);
         assert_eq(null, $page);
         assert_true(str_contains($out, '404'));
+        assert_eq(404, _cl_card($s, $m, $cid)[0]);
         assert_eq(404, _cl_call($s, $m, 'update', ['name' => 'Hacked'], ['id' => (string)$cid])[0]);
         assert_eq(404, _cl_call($s, $m, 'contactCreate', ['name' => 'Eve'], ['id' => (string)$cid])[0]);
         assert_eq(404, _cl_call($s, $m, 'contactUpdate', ['name' => 'Eve'], ['id' => (string)$kid])[0]);
@@ -114,8 +122,9 @@ it('manager cannot read or edit an invisible client or its contacts; a member ca
         $s['services']['members']->add($pid, (int)$m['id'], 'member');
         assert_eq(200, _cl_call($s, $m, 'update', ['notes' => 'ok'], ['id' => (string)$cid])[0]);
         assert_eq(200, _cl_call($s, $m, 'contactUpdate', ['role' => 'CEO'], ['id' => (string)$kid])[0]);
-        [$page] = _cl_page($s, $m, 'show', ['id' => (string)$cid]);
-        assert_eq('crm/clients-show', $page['template']);
+        [$st, $card] = _cl_card($s, $m, $cid);
+        assert_eq(200, $st);
+        assert_true(str_contains($card['html'], 'data-crm-client') && str_contains($card['html'], 'CEO'));
     } finally { _de_cleanup($s); }
 });
 
@@ -137,21 +146,18 @@ it('admin gets money (totals, amounts); manager gets none', function () {
         assert_true(str_contains($row['totals'][0], 'PLN') && str_contains($row['totals'][0], '12') , 'largest first, PLN');
         assert_true(str_contains($row['totals'][1], 'EUR'));
 
-        [$page] = _cl_page($s, $s['admin'], 'show', ['id' => (string)$cid]);
-        assert_eq(true, $page['data']['finance']);
-        assert_eq(3, count($page['data']['projects']));
-        assert_true(isset($page['data']['projects'][0]['amount_minor']));
-        assert_eq(2, count($page['data']['totals']));
+        $html = _cl_card($s, $s['admin'], $cid)[1]['html'];
+        assert_eq(3, substr_count($html, 'class="crm-client__project"'));
+        assert_eq(3, substr_count($html, 'class="crm-money"'));
+        assert_true(str_contains($html, 'crm-client__totals'));
 
         [$page] = _cl_page($s, $s['manager'], 'index');
         assert_eq(false, $page['data']['finance']);
         assert_eq(1, (int)$page['data']['clients'][0]['project_count'], 'only his project');
         assert_eq([], $page['data']['clients'][0]['totals']);
-        [$page] = _cl_page($s, $s['manager'], 'show', ['id' => (string)$cid]);
-        assert_eq(false, $page['data']['finance']);
-        assert_eq([], $page['data']['totals']);
-        assert_eq(1, count($page['data']['projects']));
-        assert_true(!array_key_exists('amount_minor', $page['data']['projects'][0]) && !array_key_exists('currency', $page['data']['projects'][0]));
+        $html = _cl_card($s, $s['manager'], $cid)[1]['html'];
+        assert_eq(1, substr_count($html, 'class="crm-client__project"'), 'only his project');
+        foreach (['crm-money', 'crm-client__totals', 'PLN', 'EUR'] as $n) assert_true(!str_contains($html, $n), "manager card has $n");
 
         [$page] = _cl_page($s, $s['admin'], 'index', [], ['q' => 'zzz']);
         assert_eq([], $page['data']['clients']);
@@ -235,4 +241,15 @@ it('CrmClientInput: lengths, email, only sent keys', function () {
     try { CrmClientInput::contact(['name' => 'A', 'email' => 'bad'], true); } catch (CrmFieldError $e) { $threw = $e; }
     assert_eq('email', $threw?->field);
     assert_eq(['email' => ''], CrmClientInput::contact(['email' => ''], false));
+});
+
+it('list goes by 25; a page past the end shows the last one', function () {
+    $s = _crm_setup();
+    try {
+        for ($i = 1; $i <= 27; $i++) $s['clients']->create(['name' => sprintf('Client %02d', $i)], (int)$s['admin']['id']);
+        [$page] = _cl_page($s, $s['admin'], 'index');
+        assert_eq(25, count($page['data']['clients']));
+        [$page] = _cl_page($s, $s['admin'], 'index', [], ['page' => '9']);
+        assert_eq(['Client 26', 'Client 27'], array_column($page['data']['clients'], 'name'));
+    } finally { _de_cleanup($s); }
 });

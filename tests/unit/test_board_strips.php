@@ -47,6 +47,7 @@ function _bs_board_page(array $s): string
         'project' => $s['services']['projects']->findById((int)$s['pid']),
         'columns' => $s['services']['columns']->listForProject((int)$s['pid']),
         'tab' => 'board', 'tasksByCol' => $s['services']['tasks']->listForProject((int)$s['pid']),
+        'columnCounts' => $s['services']['tasks']->countByColumn((int)$s['pid']),
         'taskTags' => [], 'taskMeta' => [], 'allTaskTagsInProject' => [],
         'currentUserId' => (int)$s['admin']['id'], 'csrfToken' => 'x',
     ]);

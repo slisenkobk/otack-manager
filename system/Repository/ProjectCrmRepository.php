@@ -95,6 +95,23 @@ final class ProjectCrmRepository
     }
 
     /**
+     * Projects of the given clients (one page of the client list), archived ones included.
+     *
+     * @param list<int> $clientIds
+     * @return list<array<string,mixed>>
+     */
+    public function listForClients(array $viewer, array $clientIds): array
+    {
+        [$scope, $args] = self::scopeSql($viewer);
+        if ($scope === null || !$clientIds) return [];
+        $where = $scope !== '' ? [$scope] : [];
+        $where[] = 'pc.client_id IN (' . implode(',', array_fill(0, count($clientIds), '?')) . ')';
+        $st = $this->pdo->prepare(self::SELECT . ' WHERE ' . implode(' AND ', $where) . ' ORDER BY pc.project_id ASC');
+        $st->execute([...$args, ...array_map('intval', $clientIds)]);
+        return array_map(fn(array $r) => self::forViewer($r, $viewer), $st->fetchAll(\PDO::FETCH_ASSOC));
+    }
+
+    /**
      * Money view of every client project, archived ones included — archiving
      * instead of deleting (D8) must keep the money in the reports. Rows are
      * shaped for CrmFinance: project_id, phase, amount_minor, currency.

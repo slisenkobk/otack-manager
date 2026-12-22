@@ -57,6 +57,25 @@ final class PollVoteRepository
     }
 
     /**
+     * countTotal() of several polls in one query. Polls without votes are absent.
+     *
+     * @param list<int> $pollIds
+     * @return array<int,int>
+     */
+    public function countByPolls(array $pollIds): array
+    {
+        if (!$pollIds) return [];
+        $in = implode(',', array_fill(0, count($pollIds), '?'));
+        $stmt = $this->pdo->prepare(
+            "SELECT poll_id, COUNT(*) AS c FROM poll_votes WHERE poll_id IN ($in) GROUP BY poll_id"
+        );
+        $stmt->execute($pollIds);
+        $out = [];
+        foreach ($stmt->fetchAll() as $r) { $out[(int)$r['poll_id']] = (int)$r['c']; }
+        return $out;
+    }
+
+    /**
      * Aggregate vote count per choice_key, ordered by count desc. The caller
      * joins this against the poll's fields_json to get human-readable labels
      * — the repo deliberately doesn't know about field schema.

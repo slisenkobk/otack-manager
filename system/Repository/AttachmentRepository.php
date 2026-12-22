@@ -6,6 +6,19 @@ final class AttachmentRepository
 {
     public function __construct(private \PDO $pdo) {}
 
+    /** Files of all comments of a task, each with its `comment_id`. @return list<array<string,mixed>> */
+    public function listForTaskComments(int $taskId): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT a.*, c.id AS comment_id FROM attachments a
+             INNER JOIN comments c ON c.id = a.entity_id
+             WHERE a.entity_type = 'comment' AND c.entity_type = 'task' AND c.entity_id = ?
+             ORDER BY a.created_at ASC, a.id ASC"
+        );
+        $stmt->execute([$taskId]);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     public function create(array $p): int
     {
         $now  = iso_now_utc();

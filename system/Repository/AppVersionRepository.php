@@ -52,7 +52,7 @@ final class AppVersionRepository
      *
      * @return list<array<string,mixed>>
      */
-    public function listRecent(int $limit = 20): array
+    public function listRecent(int $limit = 20, int $offset = 0): array
     {
         $limit = max(1, min(200, $limit));
         $stmt = $this->pdo->prepare(
@@ -60,11 +60,17 @@ final class AppVersionRepository
              FROM app_versions v
              LEFT JOIN users u ON u.id = v.applied_by
              ORDER BY v.installed_at DESC, v.id DESC
-             LIMIT ?'
+             LIMIT ? OFFSET ?'
         );
         $stmt->bindValue(1, $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(2, $offset, \PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll();
+    }
+
+    public function count(): int
+    {
+        return (int)$this->pdo->query('SELECT COUNT(*) FROM app_versions')->fetchColumn();
     }
 
     /**

@@ -16,6 +16,8 @@ use App\Service\Updater;
 use App\View\Renderer;
 
 final class DashboardController extends BaseController {
+    private const MY_TASKS = 6;
+
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -46,6 +48,35 @@ final class DashboardController extends BaseController {
             $html .= $this->view->render('partials/activity-row', ['a' => $item]);
         }
         Response::json(['items' => $items, 'html' => $html, 'has_more' => $hasMore]);
+    }
+
+    /** GET /api/my-tasks?offset=N — the next "My tasks" cards. */
+    public function moreTasks(Request $req, array $params = []): void {
+        $isAdmin = $this->user['role'] === 'admin';
+        $userId  = (int)$this->user['id'];
+        $offset  = max(0, (int)($req->query['offset'] ?? 0));
+        $tasks   = $this->tasks->listForAssignee($userId, self::MY_TASKS, $isAdmin, $offset);
+        $remaining = max(0, $this->tasks->countOpenForAssignee($userId, $isAdmin) - $offset - count($tasks));
+        Response::json([
+            'html'      => $this->view->render('dashboard/my-task-cards', ['myTasks' => $tasks]),
+            'remaining' => $remaining,
+            'label'     => t('common.show_more', ['n' => $remaining]),
+        ]);
+    }
+
+    /** GET /api/crm-reminders?offset=N — the next reminders of the widget. */
+    public function moreReminders(Request $req, array $params = []): void {
+        if (!$this->crmReminders || !RolePolicy::canUseCrm($this->user)) {
+            Response::json(['error' => 'Forbidden'], 403); return;
+        }
+        $offset    = max(0, (int)($req->query['offset'] ?? 0));
+        $reminders = $this->crmReminders->forViewer($this->user, CrmFinance::today(), CrmDashboardReminders::LIMIT, $offset);
+        $remaining = max(0, array_sum($reminders['counts']) - $offset - $reminders['shown']);
+        Response::json([
+            'html'      => $this->view->render('dashboard/crm-reminder-groups', ['reminders' => $reminders]),
+            'remaining' => $remaining,
+            'label'     => t('common.show_more', ['n' => $remaining]),
+        ]);
     }
 
     private function formatActivity(array $row): array {
@@ -96,7 +127,7 @@ final class DashboardController extends BaseController {
             'closed_week'   => $counters['closed_week'],
         ];
 
-        $myTasks        = $this->tasks->listForAssignee($userId, 6, $isAdmin);
+        $myTasks        = $this->tasks->listForAssignee($userId, self::MY_TASKS, $isAdmin);
         $recentProjects = $this->projects->recentForUser($userId, $isAdmin, 3);
         $projectTaskCounts = $this->tasks->countByProject(array_map(fn($p) => (int)$p['id'], $recentProjects));
         $recentActivity = array_map(

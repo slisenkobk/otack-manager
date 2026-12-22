@@ -198,7 +198,7 @@ final class CompassController extends BaseController
      * wizard. Secrets are masked on the way out — the raw token/hash is
      * never echoed back to the form.
      */
-    public function platform(Request $req, array $params = []): void
+    public function platform(Request $req, array $params = [], string $newLoginUrl = ''): void
     {
         $config = new ConfigStore();
         $values = $config->load();
@@ -208,9 +208,8 @@ final class CompassController extends BaseController
             : '';
         // LOGIN_HASH is 16 hex chars (8 random bytes). Exposing the last 4
         // would cut the effective key space of the /login?hash= URL gate
-        // from 16^16 to 16^12 — meaningful against a brute-forcer. Render
-        // a fixed placeholder; the value is shown ONLY on first
-        // generation (one-shot toast) and never again.
+        // from 16^16 to 16^12. Render a fixed placeholder; the value is shown
+        // ONLY in the answer to the save that created it ($newLoginUrl).
         $loginHash = $values['LOGIN_HASH'] ?? '';
         $loginHashMask = $loginHash !== '' ? '••••••••••••••••' : '';
         $driver = Connection::driverFor($this->db)?->name() ?? 'sqlite';
@@ -229,6 +228,7 @@ final class CompassController extends BaseController
                 'UPDATE_BACKUP_KEEP'     => (int)($values['UPDATE_BACKUP_KEEP'] ?? 5),
             ],
             'driver'  => $driver,
+            'newLoginUrl' => $newLoginUrl,
             'saved'   => (string)($req->query['saved'] ?? ''),
             'flash'   => (string)($req->query['flash'] ?? ''),
         ]);
@@ -244,11 +244,15 @@ final class CompassController extends BaseController
     {
         $config = new ConfigStore();
         $section = (string)($req->post['section'] ?? '');
+        $newLoginUrl = '';
         try {
             switch ($section) {
                 case 'auth':
                     if (!empty($req->post['enable_login_hash'])) {
-                        $config->set(['LOGIN_HASH' => bin2hex(random_bytes(8))]);
+                        if ((string)($config->load()['LOGIN_HASH'] ?? \App\App::env('LOGIN_HASH') ?? '') !== '') break; // the link people saved stays valid
+                        $hash = bin2hex(random_bytes(8));
+                        $config->set(['LOGIN_HASH' => $hash]);
+                        $newLoginUrl = \abs_url('/login?hash=' . $hash);
                     } else {
                         $config->unset(['LOGIN_HASH']);
                     }
@@ -307,6 +311,7 @@ final class CompassController extends BaseController
             ['section' => $section],
             $summary,
         );
+        if ($newLoginUrl !== '') { $this->platform($req, [], $newLoginUrl); return; }
         Response::redirect('/admin/compass/platform?saved=' . rawurlencode($section));
     }
 

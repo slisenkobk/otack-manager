@@ -37,7 +37,7 @@ final class Factory
                 App::make('tags'),
                 App::make('comments'),
                 App::make('users'),
-                App::make('activity'),
+                App::make('knowledge_writer'),
                 App::make('events'),
                 App::make('csrf'),
                 App::make('session'),
@@ -232,7 +232,7 @@ final class Factory
                 App::make('projects'),
                 App::make('users'),
                 App::make('domain_events'),
-                App::make('events'),
+                App::make('attachments'),
             ),
             'Form'       => new FormController(
                 $view, $user,
@@ -337,6 +337,7 @@ final class Factory
                 App::make('db'),
                 App::make('columns'),
                 App::make('task_participants'),
+                App::make('tags'),
             ),
             'TaskLink'   => new TaskLinkController(
                 $view, $user,

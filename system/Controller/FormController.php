@@ -15,9 +15,12 @@ use App\Service\FormWriter;
 use App\Service\RolePolicy;
 use App\View\Renderer;
 use App\View\ListMode;
+use App\View\Pager;
 
 final class FormController extends BaseController
 {
+    private const PER_PAGE = 25;
+
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -36,11 +39,11 @@ final class FormController extends BaseController
     public function index(Request $req, array $params = []): void {
         $query = trim((string)($req->query['q'] ?? ''));
         // Managers see only what they can open (canEdit).
-        $list  = array_values(array_filter($this->forms->listAll($query), fn($f) => $this->canEdit($f)));
-        $counts = ['' => count($list), 'form' => 0, 'quiz' => 0];
-        foreach ($list as $f) $counts[self::kindOf($f)]++;
-        $kind = in_array($req->query['kind'] ?? null, ['form', 'quiz'], true) ? $req->query['kind'] : '';
-        if ($kind !== '') $list = array_values(array_filter($list, fn($f) => self::kindOf($f) === $kind));
+        $ownerId = RolePolicy::isAdmin($this->user) ? null : (int)$this->user['id'];
+        $counts  = $this->forms->countByKind($query, $ownerId);
+        $kind    = in_array($req->query['kind'] ?? null, ['form', 'quiz'], true) ? $req->query['kind'] : '';
+        $pager   = Pager::of($counts[$kind], self::PER_PAGE, '/forms', $req->query);
+        $list    = $this->forms->listAll($query, $ownerId, $kind, self::PER_PAGE, $pager['offset']);
         $csrf = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', [
             'user' => $this->user, 'activeNav' => 'forms', 'csrfToken' => $csrf,
@@ -59,12 +62,8 @@ final class FormController extends BaseController
                 'kind'   => $kind,
                 'counts' => $counts,
                 'mode'   => ListMode::forRequest('forms', $req->query, $req->cookies),
-            ]),
+            ] + $pager),
         ]));
-    }
-
-    private static function kindOf(array $form): string {
-        return ($form['kind'] ?? '') === 'quiz' ? 'quiz' : 'form';
     }
 
     public function builder(Request $req, array $params = []): void {

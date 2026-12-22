@@ -75,6 +75,10 @@ final class ProjectController extends BaseController {
         Response::redirect('/projects/' . $id . '?tab=overview');
     }
 
+    /** Cards per board column / backlog rows on first load; the rest comes by scrolling. */
+    private const BOARD_PAGE = 25;
+    private const BACKLOG_PAGE = 30;
+
     public function show(Request $req, array $params): void {
         $id      = (int)$params['id'];
         $project = $this->projects->findById($id);
@@ -82,42 +86,34 @@ final class ProjectController extends BaseController {
         $this->assertAccess($project);
         $columns    = $this->columns->listForProject($id);
         $members    = $this->members->list($id);
-        $tasksByCol = $this->tasks->listForProject($id);
+        // Only the first portion of every list is read; the counters are grouped queries.
+        $columnCounts = $this->tasks->countByColumn($id);
+        $tasksByCol = [];
+        foreach ($columns as $c) {
+            $limit = empty($c['is_backlog']) ? self::BOARD_PAGE : self::BACKLOG_PAGE;
+            $tasksByCol[(int)$c['id']] = isset($columnCounts[(int)$c['id']])
+                ? $this->tasks->listForColumnPaged((int)$c['id'], $limit, 0) : [];
+        }
         // Card rows carry `participants` (kanban "Mine" filter + avatars).
-        $byTask = $this->participants->listForTasks(array_column(array_merge([], ...array_values($tasksByCol)), 'id'));
+        $taskIds = array_column(array_merge([], ...array_values($tasksByCol)), 'id');
+        $byTask = $this->participants->listForTasks($taskIds);
         foreach ($tasksByCol as &$colRows) {
             foreach ($colRows as &$r) $r['participants'] = $byTask[(int)$r['id']] ?? [];
         }
         unset($colRows, $r);
-        $taskTags   = $this->tags->listForProjectTasks($id);
-        $taskMeta   = $this->tasks->countMetaForProject($id);
-        $allTaskTagsInProject = [];
-        foreach ($taskTags as $tags) {
-            foreach ($tags as $t) {
-                $allTaskTagsInProject[$t['name']] = $t;
-            }
-        }
-        $allTaskTagsInProject = array_values($allTaskTagsInProject);
+        $taskTags   = $this->tags->listForTasks($taskIds);
+        $taskMeta   = $this->tasks->countMetaForTasks($taskIds);
+        $allTaskTagsInProject = $this->tags->listUsedOnProjectTasks($id);
         $allUsersRaw = $this->users->listAll();
         $allUsers = array_values(array_filter($allUsersRaw, fn($u) => $u['status'] === 'approved'));
         $canEdit        = ($this->user['role'] === 'admin' || $this->members->isOwner($id, (int)$this->user['id']));
         $isAdmin        = $this->user['role'] === 'admin';
         $currentUserId  = (int)$this->user['id'];
         $canPost        = $isAdmin || $this->members->isMember($id, $currentUserId);
-        $projectComments     = $this->comments->listFor('project', $id);
+        $thread              = $this->comments->page('project', $id, true);
+        $projectComments     = $thread['comments'];
         $projectAttachments  = $this->attachments->listFor('project', $id);
-        $commentIds = array_column($projectComments, 'id');
-        $commentAttachments = [];
-        if ($commentIds) {
-            $placeholders = implode(',', array_fill(0, count($commentIds), '?'));
-            $stmt = $this->db->prepare(
-                "SELECT * FROM attachments WHERE entity_type = 'comment' AND entity_id IN ($placeholders) ORDER BY created_at ASC"
-            );
-            $stmt->execute($commentIds);
-            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $a) {
-                $commentAttachments[(int)$a['entity_id']][] = $a;
-            }
-        }
+        $commentAttachments  = $this->attachments->listForComments(array_column($projectComments, 'id'));
         $projectTags         = $this->tags->listForProject($id);
         // The task this project was made from; hidden from whoever can't open it.
         $sourceTask = !empty($project['source_task_id']) ? $this->tasks->findById((int)$project['source_task_id']) : null;
@@ -146,6 +142,7 @@ final class ProjectController extends BaseController {
                 'csrfToken'      => $csrf,
                 'tab'            => $req->query['tab'] ?? 'board',
                 'tasksByCol'     => $tasksByCol,
+                'columnCounts'   => $columnCounts,
                 'taskTags'       => $taskTags,
                 'taskMeta'       => $taskMeta,
                 'allTaskTagsInProject' => $allTaskTagsInProject,
@@ -155,6 +152,7 @@ final class ProjectController extends BaseController {
                 'currentUserId'  => $currentUserId,
                 'canPost'        => $canPost,
                 'projectComments'     => $projectComments,
+                'commentsEarlier'     => $thread['earlier'],
                 'projectAttachments' => $projectAttachments,
                 'commentAttachments' => $commentAttachments,
                 'projectTags'        => $projectTags,

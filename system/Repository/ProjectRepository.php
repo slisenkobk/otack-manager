@@ -95,6 +95,33 @@ final class ProjectRepository {
         return $stmt->fetchAll();
     }
 
+    /**
+     * API cursor page over every project: id > $afterId, ascending.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function listAfterId(int $afterId, int $limit): array {
+        $stmt = $this->pdo->prepare('SELECT * FROM projects WHERE id > ? ORDER BY id ASC LIMIT ?');
+        $stmt->execute([$afterId, $limit]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * listAfterId() bounded to the projects the user is a member of.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function listVisibleToUserAfterId(int $userId, int $afterId, int $limit): array {
+        $stmt = $this->pdo->prepare(
+            'SELECT p.* FROM projects p
+             INNER JOIN project_members pm ON pm.project_id = p.id
+             WHERE pm.user_id = ? AND p.id > ?
+             ORDER BY p.id ASC LIMIT ?'
+        );
+        $stmt->execute([$userId, $afterId, $limit]);
+        return $stmt->fetchAll();
+    }
+
     // ─── Spun off from a task (TaskPromotion) ────────────────────────────
 
     /** @return array<string,mixed>|null */

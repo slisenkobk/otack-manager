@@ -7,6 +7,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\TagRepository;
 use App\Repository\TaskColumnRepository;
 use App\Repository\TaskParticipantRepository;
 use App\Repository\TaskRepository;
@@ -29,6 +30,7 @@ final class TaskBoardController extends BaseController {
         private PDO $db,
         private TaskColumnRepository $columns,
         private TaskParticipantRepository $participants,
+        private TagRepository $tags,
     ) {
         parent::__construct($view, $user);
     }
@@ -78,36 +80,8 @@ final class TaskBoardController extends BaseController {
         $total  = $this->tasks->countForColumn($columnId);
 
         $taskIds = array_column($rows, 'id');
-        $tagsByTask = [];
-        $metaByTask = [];
-        if ($taskIds) {
-            $placeholders = implode(',', array_fill(0, count($taskIds), '?'));
-            $stmt = $this->db->prepare(
-                "SELECT ttm.task_id, t.id, t.name, t.color
-                 FROM task_tag_map ttm
-                 INNER JOIN tags t ON t.id = ttm.tag_id
-                 WHERE ttm.task_id IN ($placeholders)"
-            );
-            $stmt->execute($taskIds);
-            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $r) {
-                $tagsByTask[(int)$r['task_id']][] = ['id' => (int)$r['id'], 'name' => $r['name'], 'color' => $r['color']];
-            }
-            $stmt = $this->db->prepare(
-                "SELECT t.id,
-                        (SELECT COUNT(*) FROM comments WHERE entity_type='task' AND entity_id = t.id) AS comments,
-                        (SELECT COUNT(*) FROM attachments WHERE entity_type='task' AND entity_id = t.id) AS attachments,
-                        (SELECT COUNT(*) FROM task_links WHERE task_id = t.id OR linked_task_id = t.id) AS links
-                 FROM tasks t WHERE t.id IN ($placeholders)"
-            );
-            $stmt->execute($taskIds);
-            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $r) {
-                $metaByTask[(int)$r['id']] = [
-                    'comments' => (int)$r['comments'],
-                    'attachments' => (int)$r['attachments'],
-                    'links' => (int)$r['links'],
-                ];
-            }
-        }
+        $tagsByTask = $this->tags->listForTasks($taskIds);
+        $metaByTask = $this->tasks->countMetaForTasks($taskIds);
 
         // Same `participants` rows ProjectController::show puts on cards.
         $byTask = $this->participants->listForTasks($taskIds);

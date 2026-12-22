@@ -24,10 +24,14 @@ final class CrmContactRepository
     }
 
     /** @return array<int,array<string,mixed>> client_id → its primary contact (clients without one are absent) */
-    public function primaryByClient(): array
+    public function primaryByClient(array $clientIds): array
     {
         $out = [];
-        foreach ($this->pdo->query('SELECT * FROM crm_contacts WHERE is_primary = 1 ORDER BY id ASC')->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+        if (!$clientIds) return $out;
+        $st = $this->pdo->prepare('SELECT * FROM crm_contacts WHERE is_primary = 1 AND client_id IN ('
+            . implode(',', array_fill(0, count($clientIds), '?')) . ') ORDER BY id ASC');
+        $st->execute(array_map('intval', array_values($clientIds)));
+        foreach ($st->fetchAll(\PDO::FETCH_ASSOC) as $row) {
             $out[(int)$row['client_id']] = $row;
         }
         return $out;

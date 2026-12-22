@@ -142,6 +142,7 @@ test('stage select moves the card on the board', async ({ page }) => {
 test('add a reminder', async ({ page }) => {
   await page.goto(`/crm?project=${projectId}`);
   const form = page.locator('[data-panel-form="reminder-add"]');
+  await page.locator('[data-panel-reminders] .crm-panel__add > summary').click();
   await form.locator('input[name=text]').fill('Call the client');
   await form.locator('button[type=submit]').click();
   await expect(page.locator('[data-panel-reminders] [data-reminder-id]', { hasText: 'Call the client' })).toBeVisible();
@@ -150,6 +151,7 @@ test('add a reminder', async ({ page }) => {
 test('a new payment is expected; receipt is confirmed in a dialog and can be returned to expected', async ({ page }) => {
   await page.goto(`/crm?project=${projectId}`);
   const form = page.locator('[data-panel-form="payment-add"]');
+  await page.locator('[data-panel-payments] .crm-panel__add > summary').click();
   await expect(form.locator('input[name=planned_date]')).toHaveValue('');
   await form.locator('input[name=label]').fill('Prepayment');
   await form.locator('input[name=amount]').fill('1500');

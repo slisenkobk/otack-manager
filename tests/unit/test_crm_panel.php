@@ -174,3 +174,22 @@ it('history shows a stage move and a field change once each, newest first', func
         assert_true($pos('Deadline') < $pos('moved from') && $pos('moved from') < $pos('entered the pipeline'), 'newest first');
     } finally { _de_cleanup($s); }
 });
+
+it('long history goes by 50; the tasks tab counts every task and links to the board', function () {
+    $s = _crm_setup();
+    try {
+        $pid = _crm_project($s, 'Long');
+        $add = $s['pdo']->prepare("INSERT INTO activity_log (event, actor_id, project_id, summary, created_at) VALUES ('crm.updated', ?, ?, '', ?)");
+        for ($i = 0; $i < 60; $i++) $add->execute([(int)$s['admin']['id'], $pid, sprintf('2026-01-01 10:%02d:00', $i)]);
+        $s['services']['columns']->seedDefaults($pid);
+        $col = (int)$s['services']['columns']->listForProject($pid)[1]['id'];
+        for ($i = 0; $i < 103; $i++) $s['services']['tasks']->create($pid, $col, "T$i", (int)$s['admin']['id']);
+        $rows = fn(string $h) => substr_count($h, 'crm-panel__history-item');
+
+        $h = _cp_call($s, $s['admin'], 'panel', [], ['id' => (string)$pid])[1]['html'];
+        assert_eq(50, $rows($h));
+        assert_true(str_contains($h, 'data-history-more="100"'));
+        assert_eq(100, substr_count($h, 'crm-panel__task-title'));
+        assert_true(str_contains($h, 'data-tasks-more') && str_contains($h, '(103)'));
+    } finally { _de_cleanup($s); }
+});

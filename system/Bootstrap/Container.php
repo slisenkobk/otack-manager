@@ -153,6 +153,12 @@ final class Container
             App::make('activity'),
             App::make('events'),
         ));
+        // Saving a wiki page, shared by the web editor and /api/v1.
+        App::singleton('knowledge_writer', fn() => new \App\Service\KnowledgeWriter(
+            App::make('knowledge_pages'),
+            App::make('tags'),
+            App::make('activity'),
+        ));
         App::singleton('project_auto_archive', fn() => new \App\Service\ProjectAutoArchive(
             App::make('db'),
             App::make('projects'),

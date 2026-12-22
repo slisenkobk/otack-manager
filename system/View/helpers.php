@@ -69,6 +69,22 @@ function asset_url(string $path): string
     return $path . (str_contains($path, '?') ? '&' : '?') . 'v=' . rawurlencode($ver);
 }
 
+/**
+ * Import map: every module, also one that another module imports, is loaded
+ * with the ?v= of this release. Without it an update could leave the browser
+ * with a mix of old and new files, and one missing export stops the whole page.
+ */
+function js_import_map(): string
+{
+    $map = [];
+    foreach (glob(APP_ROOT . '/public/assets/js/*.js') ?: [] as $file) {
+        $path = '/assets/js/' . basename($file);
+        $map[$path] = asset_url($path);
+    }
+    return '<script type="importmap" nonce="' . e(csp_nonce()) . '">'
+        . json_encode(['imports' => $map], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
+}
+
 // Format a byte count as human-readable. Used in admin diagnostic views.
 function human_bytes(int $bytes): string
 {

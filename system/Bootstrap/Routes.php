@@ -21,6 +21,8 @@ final class Routes
 
         $router->get('/', 'Dashboard@index');
         $router->get('/api/activity', 'Dashboard@moreActivity');
+        $router->get('/api/my-tasks', 'Dashboard@moreTasks');
+        $router->get('/api/crm-reminders', 'Dashboard@moreReminders');
 
         if (App::env('APP_DEBUG') === 'true') {
             $router->get('/ui-sandbox', 'Smoke@uiSandbox');
@@ -98,6 +100,7 @@ final class Routes
         $router->post('/api/projects/{id}/members', 'Project@addMember');
         $router->post('/api/projects/{id}/members/{userId}/delete', 'Project@removeMember');
 
+        $router->get('/api/comments', 'Comment@index');
         $router->post('/api/comments', 'Comment@create');
         $router->post('/api/comments/{id}/delete', 'Comment@delete');
 
@@ -195,6 +198,7 @@ final class Routes
 
         $router->get ('/crm/clients',                       'CrmClient@index');
         $router->get ('/crm/clients/{id}',                  'CrmClient@show');
+        $router->get ('/crm/api/clients/{id}/panel',        'CrmClient@panel');
         $router->post('/crm/api/clients',                   'CrmClient@create');
         $router->post('/crm/api/clients/{id}',              'CrmClient@update');
         $router->post('/crm/api/clients/{id}/contacts',     'CrmClient@contactCreate');
@@ -230,6 +234,7 @@ final class Routes
         $router->post('/knowledge/{slug}/snapshot',              'Knowledge@snapshot');
         $router->get ('/knowledge/{slug}/versions',              'Knowledge@versionsList');
         $router->get ('/knowledge/{slug}/versions/{vid}',        'Knowledge@versionShow');
+        $router->get ('/knowledge/{slug}/comments',              'KnowledgeComment@commentList');
         $router->post('/knowledge/{slug}/comments',              'KnowledgeComment@commentCreate');
         $router->post('/knowledge/{slug}/comments/{cid}/delete', 'KnowledgeComment@commentDelete');
 

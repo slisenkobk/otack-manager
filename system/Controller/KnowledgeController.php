@@ -6,7 +6,6 @@ use App\Http\AuthGuard;
 use App\Http\Csrf;
 use App\Http\Request;
 use App\Http\Response;
-use App\Repository\ActivityLogRepository;
 use App\Repository\CommentRepository;
 use App\Repository\KnowledgeCategoryRepository;
 use App\Repository\KnowledgePageRepository;
@@ -14,7 +13,10 @@ use App\Repository\KnowledgePageVersionRepository;
 use App\Repository\TagRepository;
 use App\Repository\UserRepository;
 use App\Service\EventBus;
+use App\Service\KnowledgeWriter;
 use App\Service\Markdown;
+use App\Service\RolePolicy;
+use App\View\Pager;
 use App\View\Renderer;
 
 /**
@@ -53,7 +55,7 @@ final class KnowledgeController extends BaseController
         private TagRepository $tags,
         private CommentRepository $comments,
         private UserRepository $users,
-        private ActivityLogRepository $activity,
+        private KnowledgeWriter $writer,
         private EventBus $events,
         private Csrf $csrf,
         private object $session,
@@ -64,8 +66,7 @@ final class KnowledgeController extends BaseController
     /** Editor / snapshot permission — admin or manager. */
     private function requireEditor(): void
     {
-        $role = $this->user['role'] ?? '';
-        if ($role !== 'admin' && $role !== 'manager') {
+        if (!RolePolicy::canEditWiki($this->user ?? [])) {
             http_response_code(403);
             header('Content-Type: text/html; charset=utf-8');
             echo '<h1>403 Forbidden</h1>';
@@ -119,7 +120,7 @@ final class KnowledgeController extends BaseController
                 'categorySlug' => $categorySlug,
                 'tagId'        => $tagId,
                 'q'            => $q,
-                'canEdit'      => in_array($this->user['role'] ?? '', ['admin','manager'], true),
+                'canEdit'      => RolePolicy::canEditWiki($this->user ?? []),
                 'csrfToken'    => $csrfToken,
                 'success'      => $this->consumeFlash('flash_success'),
                 'error'        => $this->consumeFlash('flash_error'),
@@ -138,7 +139,7 @@ final class KnowledgeController extends BaseController
         $csrfToken    = $this->csrfToken();
         $bodyHtml     = Markdown::renderRich((string)($page['body_md'] ?? ''));
         $pageTags     = $this->tags->listForKnowledgePage((int)$page['id']);
-        $pageComments = $this->comments->listFor('knowledge_page', (int)$page['id']);
+        $thread       = $this->comments->page('knowledge_page', (int)$page['id'], false);
         $versionsCount = $this->versions->countForPage((int)$page['id']);
 
         $sidebar = $this->view->render('partials/sidebar', [
@@ -157,9 +158,11 @@ final class KnowledgeController extends BaseController
                 'page'          => $page,
                 'bodyHtml'      => $bodyHtml,
                 'tags'          => $pageTags,
-                'comments'      => $pageComments,
+                'comments'      => $thread['comments'],
+                'commentsEarlier' => $thread['earlier'],
+                'commentsTotal' => $this->comments->countFor('knowledge_page', (int)$page['id']),
                 'versionsCount' => $versionsCount,
-                'canEdit'       => in_array($this->user['role'] ?? '', ['admin','manager'], true),
+                'canEdit'       => RolePolicy::canEditWiki($this->user ?? []),
                 'csrfToken'     => $csrfToken,
                 'success'       => $this->consumeFlash('flash_success'),
                 'error'         => $this->consumeFlash('flash_error'),
@@ -234,20 +237,7 @@ final class KnowledgeController extends BaseController
             $this->flash('flash_error', t('knowledge.error.title_required'));
             Response::redirect('/knowledge/new'); return;
         }
-        $id = $this->pages->create($title, $bodyMd, $catId, (int)$this->user['id']);
-        foreach (array_unique($tagIds) as $tagId) {
-            if ($tagId > 0) $this->tags->attachToKnowledgePage($id, $tagId);
-        }
-
-        $page = $this->pages->findById($id);
-        $this->activity->log([
-            'event'      => 'knowledge.page.created',
-            'actor_id'   => (int)$this->user['id'],
-            'project_id' => null,
-            'task_id'    => null,
-            'summary'    => $title,
-            'meta'       => ['page_id' => $id, 'slug' => $page['slug']],
-        ]);
+        $page = $this->writer->create($this->user, $title, $bodyMd, $catId, $tagIds);
         $this->flash('flash_success', t('knowledge.flash.created'));
         Response::redirect('/knowledge/' . rawurlencode((string)$page['slug']));
     }
@@ -267,34 +257,14 @@ final class KnowledgeController extends BaseController
             $this->flash('flash_error', t('knowledge.error.title_required'));
             Response::redirect('/knowledge/' . rawurlencode($slug) . '/edit'); return;
         }
-        // `base_version` is the page's updated_at when the editor was opened. A
-        // re-submit of what is already stored (double click) is not a conflict.
-        $stored = $title === (string)$page['title'] && $bodyMd === (string)$page['body_md']
-            && $catId === ((int)($page['category_id'] ?? 0) ?: null);
-        $saved = $this->pages->updateIfUnchanged(
-            (int)$page['id'], (string)($req->post['base_version'] ?? ''), $title, $bodyMd, $catId
-        );
-        if (!$saved && !$stored) {
+        // `base_version` is the page's updated_at when the editor was opened.
+        if (!$this->writer->update($page, (string)($req->post['base_version'] ?? ''), $title, $bodyMd, $catId, $tagIds)) {
             $current = $this->pages->findBySlug($slug);
             if (!$current) { Response::notFound(); return; }
             $this->renderEditor($current, [
                 'title' => $title, 'body_md' => $bodyMd, 'category_id' => $catId, 'tag_ids' => $tagIds,
             ]);
             return;
-        }
-
-        // Tag sync: drop everything not in $tagIds, attach anything new.
-        $current  = $this->tags->listForKnowledgePage((int)$page['id']);
-        $currentIds = array_map(fn($t) => (int)$t['id'], $current);
-        foreach ($currentIds as $cid) {
-            if (!in_array($cid, $tagIds, true)) {
-                $this->tags->detachFromKnowledgePage((int)$page['id'], $cid);
-            }
-        }
-        foreach (array_unique($tagIds) as $tid) {
-            if ($tid > 0 && !in_array($tid, $currentIds, true)) {
-                $this->tags->attachToKnowledgePage((int)$page['id'], $tid);
-            }
         }
 
         $this->flash('flash_success', t('knowledge.flash.updated'));
@@ -339,7 +309,11 @@ final class KnowledgeController extends BaseController
         $page = $this->pages->findBySlug($slug);
         if (!$page) { Response::notFound(); return; }
         $csrfToken = $this->csrfToken();
-        $list = $this->versions->listForPage((int)$page['id']);
+        $pager = Pager::of(
+            $this->versions->countForPage((int)$page['id']), 20,
+            '/knowledge/' . rawurlencode($slug) . '/versions', $req->query
+        );
+        $list = $this->versions->listForPage((int)$page['id'], 20, $pager['offset']);
 
         $sidebar = $this->view->render('partials/sidebar', [
             'user' => $this->user, 'activeNav' => 'knowledge', 'csrfToken' => $csrfToken,
@@ -356,7 +330,10 @@ final class KnowledgeController extends BaseController
                 'page'      => $page,
                 'versions'  => $list,
                 'csrfToken' => $csrfToken,
-                'canEdit'   => in_array($this->user['role'] ?? '', ['admin','manager'], true),
+                'canEdit'   => RolePolicy::canEditWiki($this->user ?? []),
+                'pageNo'    => $pager['page'],
+                'pages'     => $pager['pages'],
+                'hrefBuilder' => $pager['hrefBuilder'],
             ]),
         ]));
     }
