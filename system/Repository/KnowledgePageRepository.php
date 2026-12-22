@@ -181,6 +181,7 @@ final class KnowledgePageRepository
     {
         // Transliteration lengthens a title (щ → shch); the column holds 200.
         $base = rtrim(substr(KnowledgeCategoryRepository::baseSlug($title), 0, 190), '-') ?: 'page';
+        if (ctype_digit($base)) $base = 'page-' . $base; // the API reads a number as an id
         $slug = $base;
         $n = 2;
         while ($this->findBySlug($slug)) {

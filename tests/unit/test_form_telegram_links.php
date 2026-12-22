@@ -12,6 +12,8 @@ use App\Service\{NotificationLogger, TelegramNotifier};
 
 it('telegram: form messages link to the builder, a new submission links to itself', function () {
     $s = _fq_setup();
+    $appUrl = $_ENV['APP_URL'] ?? null;
+    $_ENV['APP_URL'] = 'https://manager.test';
     try {
         $logger = new NotificationLogger(new TelegramNotifier('', ''), new NotificationLogRepository($s['pdo']));
         (new TelegramListeners($logger))->register($s['bus']);
@@ -36,5 +38,17 @@ it('telegram: form messages link to the builder, a new submission links to itsel
             ['form.submitted', abs_url("/forms-data/$subId")],
         ], array_map(fn($i) => [$i['event'], $i['url']], $items));
         foreach ($items as $i) assert_true((bool)preg_match('#^https?://[^/]+/#', $i['url']), $i['url']);
-    } finally { _de_cleanup($s); }
+
+        // Anyone can submit a form: without APP_URL their Host header must not become the link.
+        $_ENV['APP_URL'] = '';
+        $_SERVER['HTTP_HOST'] = 'evil.test';
+        assert_eq(null, configured_url('/forms-data/1'));
+        _fq_public($s, $hash, _fq_tokens($hash) + ['name' => 'Eve']);
+        assert_eq([null], array_map(fn($i) => $i['url'], $q->getValue($logger)));
+        $q->setValue($logger, []);
+    } finally {
+        unset($_SERVER['HTTP_HOST'], $_ENV['APP_URL']);
+        if ($appUrl !== null) $_ENV['APP_URL'] = $appUrl;
+        _de_cleanup($s);
+    }
 });

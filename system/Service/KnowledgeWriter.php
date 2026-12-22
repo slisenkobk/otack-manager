@@ -55,11 +55,12 @@ final class KnowledgeWriter
         // A re-submit of what is already stored (double click) is not a conflict.
         $stored = $title === (string)$page['title'] && $bodyMd === (string)$page['body_md']
             && $categoryId === ((int)($page['category_id'] ?? 0) ?: null);
+        $currentIds = array_map(fn($t) => (int)$t['id'], $this->tags->listForKnowledgePage($pageId));
+        $sameTags = !array_diff($currentIds, $tagIds) && !array_diff($tagIds, $currentIds);
         $saved = $this->pages->updateIfUnchanged($pageId, $baseVersion, $title, $bodyMd, $categoryId);
-        if (!$saved && !$stored) return false;
+        if (!$saved && !($stored && ($sameTags || $baseVersion === (string)$page['updated_at']))) return false;
 
         // Tag sync: drop everything not in $tagIds, attach anything new.
-        $currentIds = array_map(fn($t) => (int)$t['id'], $this->tags->listForKnowledgePage($pageId));
         foreach ($currentIds as $cid) {
             if (!in_array($cid, $tagIds, true)) {
                 $this->tags->detachFromKnowledgePage($pageId, $cid);

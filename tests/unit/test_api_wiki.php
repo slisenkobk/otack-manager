@@ -95,6 +95,9 @@ it('partial update keeps other fields, makes no snapshot, and refuses a stale ba
         assert_eq('v2', $s['services']['knowledge_pages']->findById($p['id'])['body_md']);
         assert_eq(422, _wk($s, 'admin', 'update', ['page' => 'guide'], ['body_md' => 'v3'])[0], 'no base_version');
 
+        [$code] = _wk($s, 'admin', 'update', ['page' => 'guide'], ['tags' => [], 'base_version' => $p['updated_at']]);
+        assert_eq([409, 1], [$code, count(_wk($s, 'admin', 'show', ['page' => 'guide'])[1]['tags'])], 'tags alone with a stale version');
+
         $c = _wk($s, 'admin', 'update', ['page' => 'guide'], ['category' => null, 'tags' => [], 'base_version' => $u['updated_at']])[1];
         assert_eq([null, [], 'v2'], [$c['category'], $c['tags'], $c['body_md']]);
     } finally { _de_cleanup($s); }
@@ -105,6 +108,7 @@ it('slugs do not collide and fit the column', function () {
     try {
         $make = fn(string $t) => _wk($s, 'admin', 'create', [], ['title' => $t])[1]['slug'];
         assert_eq(['same', 'same-2'], [$make('Same'), $make('Same')]);
+        assert_eq('page-2026', $make('2026'), 'the API reads a bare number as an id');
         // 240 Cyrillic letters transliterate to ~960 characters; the column holds 200.
         $long = str_repeat('щ', 240);
         foreach ([$make($long), $make($long)] as $slug) assert_true(strlen($slug) <= 200, 'slug length ' . strlen($slug));

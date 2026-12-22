@@ -28,6 +28,15 @@ function abs_url(string $path): string
     return $base . '/' . ltrim($path, '/');
 }
 
+/**
+ * Absolute URL from APP_URL only, null when it is not configured. For messages
+ * an anonymous request triggers: its Host header must not choose where they lead.
+ */
+function configured_url(string $path): ?string
+{
+    return preg_match('#^https?://#i', (string)\App\App::env('APP_URL', '')) ? abs_url($path) : null;
+}
+
 function csrf_field(string $token): string
 {
     return '<input type="hidden" name="_csrf" value="' . e($token) . '">';
