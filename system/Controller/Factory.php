@@ -267,6 +267,14 @@ final class Factory
                 App::make('domain_events'),
                 App::make('db'),
                 App::make('task_participants'),
+            ),
+            'ProjectList' => new ProjectListController(
+                $view, $user,
+                App::make('project_list_query'),
+                App::make('members'),
+                App::make('tasks'),
+                App::make('tags'),
+                App::make('crm_clients'),
                 App::make('project_auto_archive'),
             ),
             'Poll'       => new PollController(

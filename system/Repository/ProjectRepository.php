@@ -147,11 +147,10 @@ final class ProjectRepository {
         }
     }
 
-    public function countAllForUser(int $userId, bool $isAdmin, ?string $status = null, string $query = ''): int {
+    public function countAllForUser(int $userId, bool $isAdmin, ?string $status = null): int {
         $where = '';
         $args  = [];
         if ($status !== null) { $where .= ' AND p.status = ?'; $args[] = $status; }
-        if ($query !== '')    { $where .= ' AND LOWER(p.name) LIKE ?'; $args[] = '%' . mb_strtolower($query) . '%'; }
         if ($isAdmin) {
             $sql = 'SELECT COUNT(*) AS c FROM projects p WHERE 1=1' . $where;
             $stmt = $this->pdo->prepare($sql);
@@ -164,27 +163,6 @@ final class ProjectRepository {
             $stmt->execute(array_merge([$userId], $args));
         }
         return (int)$stmt->fetch()['c'];
-    }
-
-    /** @return list<array<string,mixed>> */
-    public function listForUserPaged(int $userId, bool $isAdmin, ?string $status, int $limit, int $offset, string $query = ''): array {
-        $where = '';
-        $args  = [];
-        if ($status !== null) { $where .= ' AND p.status = ?'; $args[] = $status; }
-        if ($query !== '')    { $where .= ' AND LOWER(p.name) LIKE ?'; $args[] = '%' . mb_strtolower($query) . '%'; }
-        if ($isAdmin) {
-            $sql = 'SELECT * FROM projects p WHERE 1=1' . $where . ' ORDER BY ' . self::LIST_ORDER . ' LIMIT ? OFFSET ?';
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute(array_merge($args, [$limit, $offset]));
-        } else {
-            $sql = 'SELECT p.* FROM projects p
-                    INNER JOIN project_members pm ON pm.project_id = p.id
-                    WHERE pm.user_id = ?' . $where . '
-                    ORDER BY ' . self::LIST_ORDER . ' LIMIT ? OFFSET ?';
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute(array_merge([$userId], $args, [$limit, $offset]));
-        }
-        return $stmt->fetchAll();
     }
 
     public function countOpenForUser(int $userId, bool $isAdmin): int {

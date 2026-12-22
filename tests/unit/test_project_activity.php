@@ -45,12 +45,13 @@ it('last activity: moved by project, task, comment, file and column writes, not 
     } finally { _de_cleanup($s); }
 });
 
-it('last activity: the old project list is ordered by it, pinned first', function () {
+it('last activity: the project list is ordered by it, pinned first', function () {
     $s = _de_setup(); $p = $s['services']['projects']; $uid = (int)$s['admin']['id'];
     try {
         $b = $p->create('B', null, $uid); $c = $p->create('C', null, $uid);
         $s['services']['tasks']->update($s['taskId'], ['title' => 'Touched']);
-        $ids = fn() => array_map(fn($r) => (int)$r['id'], $p->listForUserPaged($uid, true, 'active', 10, 0));
+        $list = new \App\Repository\ProjectListQuery($s['pdo']);
+        $ids = fn() => array_column($list->page($s['admin'], [])['rows'], 'id');
         assert_eq([$s['pid'], $c, $b], $ids());
         $p->setPinned($b, true);
         assert_eq([$b, $s['pid'], $c], $ids());

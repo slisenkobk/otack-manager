@@ -50,6 +50,13 @@ final class ProjectMemberRepository {
         return (bool)$stmt->fetch();
     }
 
+    /** @return list<int> projects the user owns, in one query for list screens */
+    public function ownedProjectIds(int $userId): array {
+        $stmt = $this->pdo->prepare("SELECT project_id FROM project_members WHERE user_id = ? AND role = 'owner'");
+        $stmt->execute([$userId]);
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     /** Removing this member would leave the project without an owner. */
     public function isLastOwner(int $projectId, int $userId): bool {
         if (!$this->isOwner($projectId, $userId)) return false;
