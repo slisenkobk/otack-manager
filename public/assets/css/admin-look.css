@@ -100,3 +100,56 @@ input[type="file"]::file-selector-button {
 .user-avatar-admin__form { flex-wrap: wrap; max-width: 100%; }
 .user-avatar-admin__form input[type="file"] { min-width: 0; max-width: 100%; }
 .submit { justify-content: center; }
+
+/* ─── Dark theme: light edges, pale editor icons, white "Draft" mark ─── */
+:root[data-theme="dark"] {
+  --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 18px 40px -28px rgba(0, 0, 0, 0.5);
+}
+.poll-status--draft { background: var(--paper-3); color: var(--text-2); }
+:root[data-theme="dark"] .wysiwyg-host .ql-toolbar .ql-stroke { stroke: var(--text-2); }
+:root[data-theme="dark"] .wysiwyg-host .ql-toolbar .ql-fill { fill: var(--text-2); }
+:root[data-theme="dark"] .wysiwyg-host .ql-toolbar :is(button:hover, button.ql-active) .ql-stroke { stroke: var(--accent); }
+:root[data-theme="dark"] .wysiwyg-host .ql-toolbar :is(button:hover, button.ql-active) .ql-fill { fill: var(--accent); }
+/* Marks on the dark strips of a file tile take the colour of the strip's text. */
+.attach-item :is(.attach-item__top, .attach-item__foot) i { color: inherit; }
+:root[data-theme="dark"] .attach-item :is(.attach-item__top, .attach-item__foot, .attach-item__action, .attach-item__del) { color: var(--ink); }
+.overview-panel--links .overview-panel__head--linked { padding: 0 0 var(--space-6); }
+
+/* ─── Phones: labels of buttons stay on one line ─── */
+.btn.submit { gap: var(--space-4); }
+@media (max-width: 700px) {
+  .builder-toolbar__right { flex-wrap: nowrap; }
+  .builder-toolbar__right .btn { white-space: nowrap; padding-inline: var(--space-5); }
+  .builder-toolbar__right a.btn[aria-label] { flex: 0 0 44px; padding: 0; font-size: 0; justify-content: center; }
+  .builder-toolbar__right a.btn[aria-label] > i { font-size: 15px; }
+  .overview-panel__head--linked { gap: var(--space-4); }
+  .overview-panel__head--linked .btn { white-space: nowrap; padding-inline: 0; }
+  .overview-panel__head--linked .overview-panel__title { font-size: 15px; white-space: nowrap; }
+  .comment-composer__row .submit { white-space: nowrap; }
+  .comment-composer__attach { flex: 0 0 44px; min-height: 44px; padding: 0; font-size: 0; justify-content: center; }
+  .comment-composer__attach > i { font-size: 16px; }
+
+  /* Users: a row becomes a card. */
+  .data-table-wrap:has(> .users-table) { overflow: visible; background: transparent; border: 0; box-shadow: none; }
+  .users-table, .users-table tbody { display: block; width: 100%; min-width: 0; }
+  .users-table thead { display: none; }
+  .users-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+    padding: var(--space-6);
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+  }
+  .data-table.users-table tbody td { padding: 0; border: 0; }
+  .data-table.users-table tbody td:not(.users-col-extra) { display: block; width: auto; }
+  .users-table td:first-child { grid-column: 1 / -1; }
+  .users-table td:nth-child(2) { grid-column: 2; grid-row: 2; }
+  .users-table td:nth-child(3) { grid-column: 1; grid-row: 2; }
+  .users-table td.data-table__cell--actions { grid-column: 1 / -1; }
+  .users-table .user-actions { display: flex; justify-content: flex-end; }
+}

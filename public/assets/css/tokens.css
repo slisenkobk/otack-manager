@@ -100,6 +100,7 @@
      top-left of .main reads as a single curved cream surface against the
      white shell instead of a hard rectangular topbar covering it. */
   --topbar-bg:         rgba(245, 242, 236, 0.92);
+  --card-edge:         rgba(255, 255, 255, 0.6);
   --surface-soft:      #f8f7f7;
   --auth-page-bg:      #ffffff;
 }
@@ -141,6 +142,7 @@
   --olive:     #99A85A;  --olive-tint:   #1E2410;
   --indigo:    #7A6FC2;  --indigo-tint:  #1A1730;
   --topbar-bg:    rgba(26, 22, 18, 0.85);
+  --card-edge:    rgba(255, 255, 255, 0.04);
   --surface-soft: #221D17;
   --auth-page-bg: #1A1612;
   color-scheme: dark;
