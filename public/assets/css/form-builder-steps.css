@@ -1,0 +1,105 @@
+/* form-builder-steps.css — staged forms and quiz in the builder: kind switch,
+   step cards, show conditions, thank-you fields. Loaded by views/forms/builder.php. */
+
+.form-builder [hidden] { display: none; }
+.form-builder .builder-sentinel { position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; }
+
+/* ─── Form kind switch ─── */
+.kind-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+.seg {
+  display: inline-flex;
+  padding: var(--space-2);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+}
+.seg__opt {
+  min-width: 112px; min-height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--ink-2);
+  font: 600 var(--fz-ui) var(--font-sans);
+  cursor: pointer;
+}
+.seg__opt.is-active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
+.switch-line { display: flex; align-items: center; gap: var(--space-5); }
+.switch-line .toggle { flex: none; }
+.switch-line__text { font-size: var(--fz-ui); color: var(--ink); font-weight: 500; }
+.switch-line__hint { display: block; font-size: var(--fz-small); color: var(--ink-3); font-weight: 400; }
+.form-builder label.switch-line { margin: 0; cursor: pointer; text-transform: none; letter-spacing: normal; }
+
+/* ─── Step cards ─── */
+.step-list { display: flex; flex-direction: column; gap: var(--space-8); }
+.step-card {
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-md);
+  background: var(--paper-2);
+  padding: var(--space-8);
+  display: flex; flex-direction: column; gap: var(--space-6);
+}
+.step-card--contact { border-style: dashed; }
+.step-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-8); }
+.step-card__num {
+  font: 500 var(--fz-xs) var(--font-mono);
+  letter-spacing: var(--ls-mono); text-transform: uppercase;
+  color: var(--paper); background: var(--ink);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+}
+.step-card__title { flex: 1 1 200px; min-width: 0; width: auto; font-weight: 600; }
+.step-card__head > .field__error { order: 5; flex-basis: 100%; margin: 0; }
+.step-card__ctrl { display: flex; gap: var(--space-2); }
+.step-card__ctrl .field-card__btn { width: 32px; height: 32px; background: var(--paper); border-color: var(--rule); }
+.form-builder .field-card__btn:disabled { opacity: .35; cursor: default; }
+.step-card__badge {
+  font-size: var(--fz-xs); font-weight: 600;
+  color: var(--accent); background: var(--accent-tint);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+}
+.step-card__hint { margin: 0; font-size: var(--fz-small); color: var(--ink-3); }
+.step-card .fields-list:empty { min-height: 44px; border: 1px dashed var(--rule-2); border-radius: var(--radius); }
+.step-card__note { margin-top: 0; }
+.step-card__note .textarea { min-height: 0; font-family: var(--font-sans); }
+.step-card__add { align-self: flex-start; }
+.step-list__add { width: 100%; margin-top: var(--space-8); border-style: dashed; }
+
+/* ─── Thank-you screen ─── */
+.thanks-fields { display: flex; flex-direction: column; gap: var(--space-8); }
+.thanks-fields label { display: block; font-size: var(--fz-small); color: var(--ink-3); margin-bottom: var(--space-2); }
+.input--code { font-family: var(--font-mono); letter-spacing: var(--ls-mono); }
+.input--code::placeholder { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }
+
+/* ─── Conditional field ─── */
+.field-when__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-6); }
+.field-when .field-when__row .input { padding: 7px 10px; font-size: var(--fz-ui); min-height: 34px; }
+.field-when__note { margin: var(--space-3) 0 0; font-size: var(--fz-small); color: var(--accent); }
+
+/* ─── Narrow screens ─── */
+@media (max-width: 720px) {
+  .form-builder .public-url-row__url { flex-basis: 100%; }
+  .form-builder .public-url-row .btn,
+  .form-builder .step-card__add,
+  .form-builder .step-list__add,
+  .form-builder .custom-select__btn,
+  .form-builder .input,
+  .form-builder .contact-row__toggle,
+  .form-builder .field-card__required,
+  .form-builder label.switch-line { min-height: 44px; }
+  .seg { width: 100%; }
+  .seg__opt { flex: 1; min-width: 0; min-height: 44px; }
+  .step-card { padding: var(--space-6); }
+  .step-card__title { flex-basis: 100%; order: 3; }
+  .step-card__ctrl { margin-left: auto; }
+  .form-builder .field-card__btn { width: 44px; height: 44px; }
+  .form-builder .field-card__drag { display: inline-grid; place-items: center; width: 44px; height: 44px; }
+  .form-builder .field-card__body { grid-template-columns: minmax(0, 1fr); }
+  .step-card__head > .switch-line { order: 4; }
+}
+/* polish.css turns the toolbar into icon-only thirds; «Save» keeps its label. */
+@media (max-width: 600px) {
+  .form-builder .builder-toolbar__right { display: flex; }
+  .form-builder .builder-toolbar__right .btn { min-height: 44px; }
+  .form-builder .builder-toolbar__right .btn--secondary { flex: 0 0 56px; }
+  .form-builder .builder-toolbar__right .btn--primary { flex: 1; font-size: var(--fz-ui); gap: var(--space-3); }
+}

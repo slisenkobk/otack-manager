@@ -76,12 +76,8 @@ it('no unused i18n keys (modulo documented dynamic prefixes)', function () {
         // (the step list is hidden on /install itself).
         'install.step.',
         // TEMPORARY — remove together with K4 (quiz release 1.11.0). The keys
-        // were added with the server part; the public page (K3) and the form
-        // builder (K4) that use them come next.
-        'forms.kind.',
-        'forms.steps.',
-        'forms.promo.',
-        'js.form_builder.',
+        // were added with the server part; the public page (K3) that uses
+        // them comes next.
         'public_form.step.',
         'public_form.promo.',
         'public_form.not_found_',
