@@ -10,9 +10,15 @@ name: CRM smoke
 
 on:
   push:
-    branches: [main]
+    # Work branches run the full set here instead of on a laptop.
+    branches: [main, 'feat/**', 'fix/**', 'ci/**']
   pull_request:
     branches: [main]
+
+# A newer push to a work branch replaces its running check; main always finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   crm-smoke-mysql:
