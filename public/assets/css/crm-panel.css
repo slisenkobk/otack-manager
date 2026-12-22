@@ -230,7 +230,6 @@
 .crm-panel__payment-meta { grid-column: 1 / -1; font-size: var(--fz-small); color: var(--text-muted); }
 .crm-panel__payment-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
 .crm-panel__payment-actions .btn { border-color: var(--rule); }
-.crm-panel__payment-actions .input { width: auto; flex: 0 1 160px; }
 .crm-panel__payment.is-paid .crm-panel__payment-amount { color: var(--success); }
 
 /* Add forms: every field has a visible label */

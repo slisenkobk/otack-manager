@@ -5,6 +5,7 @@
 import { UI } from './ui.js';
 import { t, withButtonBusy } from './utils.js';
 import { initAttachments } from './attachments.js';
+import { askReceivedDate } from './crm-payment-receipt.js';
 
 const rootOf = host => host.querySelector('[data-crm-panel]');
 const idOf = host => { const r = rootOf(host); return r ? Number(r.dataset.projectId) : 0; };
@@ -186,7 +187,11 @@ async function rowAction(host, btn) {
   let url, body;
   if (row.dataset.paymentId) {
     const base = '/crm/api/payments/' + row.dataset.paymentId;
-    if (action === 'pay') { url = base + '/paid'; body = { paid_date: row.querySelector('[data-pay-date]').value }; }
+    if (action === 'pay') {
+      const date = await askReceivedDate(row);
+      if (!date) return;
+      url = base + '/paid'; body = { paid_date: date };
+    }
     else if (action === 'unpay') { url = base + '/paid'; body = { paid_date: null }; }
     else if (action === 'delete-payment') { url = base + '/delete'; }
   } else {

@@ -19,6 +19,7 @@ $barColor = fn(string $c): string => preg_match('/^#[0-9a-fA-F]{3,8}$/', $c) ? $
   </div>
 
   <div class="crm-an__grid">
+    <?php require __DIR__ . '/analytics-awaiting.php'; ?>
     <?php require __DIR__ . '/analytics-funnel.php'; ?>
     <?php require __DIR__ . '/analytics-stages.php'; ?>
     <?php require __DIR__ . '/analytics-revenue.php'; ?>

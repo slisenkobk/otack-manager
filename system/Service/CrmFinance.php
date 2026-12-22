@@ -27,11 +27,17 @@ final class CrmFinance
 {
     /** Phases whose unpaid payments count as expected / overdue money. */
     private const BILLABLE = ['active', 'won'];
+    /**
+     * Phases of an approved, not yet closed project (awaitingPayment): `active`
+     * starts at the approved offer and ends where `won` (closed) begins. Stage
+     * names are editable, the phase is not derived from them.
+     */
+    private const APPROVED = ['active'];
 
-    /** Today in the app timezone (settings → timezone), 'YYYY-MM-DD'. */
-    public static function today(?\DateTimeZone $tz = null): string
+    /** Today in the app timezone (settings → timezone), 'YYYY-MM-DD'. $now is for tests. */
+    public static function today(?\DateTimeZone $tz = null, ?\DateTimeImmutable $now = null): string
     {
-        return (new \DateTimeImmutable('now', $tz ?? \app_timezone()))->format('Y-m-d');
+        return ($now ?? new \DateTimeImmutable('now'))->setTimezone($tz ?? \app_timezone())->format('Y-m-d');
     }
 
     /**
@@ -58,6 +64,7 @@ final class CrmFinance
      * @return array{
      *   active: array<string,int>, potential: array<string,int>,
      *   on_hold: array{count:int, sums: array<string,int>},
+     *   awaiting_payment: array<string,int>,
      *   expected_this_month: array<string,int>, expected_next_month: array<string,int>,
      *   overdue: array<string,int>, received_this_month: array<string,int>
      * }
@@ -66,6 +73,7 @@ final class CrmFinance
     {
         $out = [
             'active' => [], 'potential' => [], 'on_hold' => ['count' => 0, 'sums' => []],
+            'awaiting_payment' => self::awaitingPayment($projects, $payments),
             'expected_this_month' => [], 'expected_next_month' => [],
             'overdue' => [], 'received_this_month' => [],
         ];
@@ -109,6 +117,40 @@ final class CrmFinance
             ksort($out[$k]);
         }
         ksort($out['on_hold']['sums']);
+        return $out;
+    }
+
+    /**
+     * Approved but not received yet: Σ max(0, budget − received) over the
+     * projects of an APPROVED phase, per budget currency. An overpaid project
+     * gives 0 and never lowers the others; no budget or an archived project —
+     * left out. All received payments count, whatever their date. A payment
+     * row in another currency than the budget is not subtracted (no FX, D1);
+     * today payments inherit the project's currency, so rows from the
+     * repositories always match.
+     *
+     * @param list<array<string,mixed>> $projects
+     * @param list<array<string,mixed>> $payments
+     * @return array<string,int> currencies with nothing left to receive are absent
+     */
+    public static function awaitingPayment(array $projects, array $payments): array
+    {
+        $received = [];
+        foreach ($payments as $pay) {
+            if ((string)($pay['paid_date'] ?? '') === '') continue;
+            $pid = (int)$pay['project_id'];
+            $cur = (string)($pay['currency'] ?? ''); // '' = not carried by the row: the project's currency
+            $received[$pid][$cur] = ($received[$pid][$cur] ?? 0) + (int)$pay['amount_minor'];
+        }
+        $out = [];
+        foreach ($projects as $p) {
+            if (($p['project_status'] ?? '') === 'archived' || !in_array((string)$p['phase'], self::APPROVED, true)) continue;
+            $cur = (string)$p['currency'];
+            $got = $received[(int)$p['project_id']] ?? [];
+            $left = (int)$p['amount_minor'] - ($got[$cur] ?? 0) - ($got[''] ?? 0);
+            if ($cur !== '' && $left > 0) self::add($out, $cur, $left);
+        }
+        ksort($out);
         return $out;
     }
 

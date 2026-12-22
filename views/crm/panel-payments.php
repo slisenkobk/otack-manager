@@ -1,11 +1,12 @@
 <?php
 // Payments + totals section (admin only; re-rendered after every payment write).
-// Inputs: $project, $payments, $locale, $paid, $remaining, $payStatus (expected|partial|paid|null), $today.
+// Inputs: $project, $payments, $locale, $paid, $remaining, $payStatus (expected|partial|paid|null), $today (app timezone).
+// Every payment says its state in words: expected until the receipt is confirmed in a dialog (crm-payment-receipt.js).
 use App\Service\CrmMoney;
 $cur = (string)$project['currency'];
 $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
 ?>
-<div class="crm-panel__block crm-panel__payments" data-panel-payments>
+<div class="crm-panel__block crm-panel__payments" data-panel-payments data-today="<?= e($today) ?>" data-project-name="<?= e((string)$project['project_name']) ?>">
   <div class="crm-panel__summary">
     <dl class="crm-panel__totals">
       <div><dt><?= e(t('crm.panel.payments.amount')) ?></dt><dd class="mono" data-total="amount"><?= e(CrmMoney::format((int)$project['amount_minor'], $cur, $locale)) ?></dd></div>
@@ -29,14 +30,15 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
             $isPaid ? t('crm.panel.payments.paid_on', ['date' => $d($p['paid_date'])]) : '',
         ]); ?>
         <li class="crm-panel__payment<?= $isPaid ? ' is-paid' : '' ?>" data-payment-id="<?= (int)$p['id'] ?>">
-          <span class="crm-panel__payment-label"><?= e((string)$p['label']) ?></span>
-          <span class="crm-panel__payment-amount mono"><?= e(CrmMoney::format((int)$p['amount_minor'], $cur, $locale)) ?></span>
+          <span class="crm-panel__payment-label" data-payment-label><?= e((string)$p['label']) ?></span>
+          <span class="crm-panel__payment-amount mono" data-payment-amount><?= e(CrmMoney::format((int)$p['amount_minor'], $cur, $locale)) ?></span>
+          <span class="crm-paystate crm-paystate--<?= $isPaid ? 'received' : 'expected' ?>" data-payment-state="<?= $isPaid ? 'received' : 'expected' ?>">
+            <i class="fa-solid <?= $isPaid ? 'fa-check' : 'fa-clock' ?>" aria-hidden="true"></i><?= e($isPaid ? t('crm.panel.payments.state_received') : t('crm.panel.payments.state_expected')) ?></span>
           <?php if ($meta): ?><span class="crm-panel__payment-meta"<?= $isPaid ? ' data-paid-date="' . e((string)$p['paid_date']) . '"' : '' ?>><?= e(implode(' · ', $meta)) ?></span><?php endif; ?>
           <span class="crm-panel__payment-actions">
             <?php if ($isPaid): ?>
               <button type="button" class="btn btn--ghost btn--sm" data-action="unpay"><?= e(t('crm.panel.payments.unpay')) ?></button>
             <?php else: ?>
-              <input class="input" type="date" value="<?= e($today) ?>" data-pay-date aria-label="<?= e(t('crm.panel.payments.paid_date')) ?>">
               <button type="button" class="btn btn--secondary btn--sm" data-action="pay"><?= e(t('crm.panel.payments.mark_paid')) ?></button>
             <?php endif; ?>
             <?php if (!$isPaid): ?>

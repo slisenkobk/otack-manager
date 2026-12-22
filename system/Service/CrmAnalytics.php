@@ -11,8 +11,8 @@ namespace App\Service;
  *   history: project_id, from_stage_id ?int, to_stage_id, to_stage_name, to_phase,
  *            created_at (UTC ISO, oldest first) — CrmAnalyticsQuery::history()
  *   stages:  id, name, color, phase, position — CrmStageRepository::listAll()
- *   projects: project_id, phase, amount_minor ?int, currency — CrmAnalyticsQuery::projects()
- *   payments: amount_minor, planned_date, paid_date, currency, phase? — CrmPaymentRepository::listAllForFinance()
+ *   projects: project_id, phase, amount_minor ?int, currency, project_status? — CrmAnalyticsQuery::projects()
+ *   payments: project_id, amount_minor, planned_date, paid_date, currency, phase? — CrmPaymentRepository::listAllForFinance()
  * Money is integer minor units, always per currency, never summed across (D1).
  * All dates are compared in PHP (no SQL date functions).
  */
@@ -234,12 +234,13 @@ final class CrmAnalytics
         return is_string($out) && $out !== '' ? $out : $ym;
     }
 
-    /** Everything the page shows for one period. */
+    /** Everything the page shows for one period; `awaiting` is the state now, whatever the period. */
     public static function build(array $stages, array $history, array $projects, array $payments, string $period, string $today, \DateTimeZone $tz): array
     {
         $b = self::periodBounds($period, $today);
         return [
             'period'   => $b['period'],
+            'awaiting' => CrmFinance::awaitingPayment($projects, $payments),
             'funnel'   => self::funnel($stages, $history, $b, $tz),
             'revenue'  => self::revenue($payments, $b),
             'won'      => self::wonDeals($projects, $history, $b, $tz),

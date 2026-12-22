@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // CRM C5a: panel writes — payments (admin only) and reminders (admin + manager member),
 // each answering with the re-rendered section; records are addressed by their own id.
+// Expected vs received money: test_crm_payment_receipt.php.
 
 require_once __DIR__ . '/crm_panel_helpers.php';
 
@@ -31,7 +32,8 @@ it('payments: add, mark paid, unmark, delete; section totals follow; events writ
         [$st, $j] = _cp_call($s, $s['admin'], 'paymentPaid', ['paid_date' => null], ['pid' => (string)$payId]);
         assert_eq(null, $s['payments']->findById($s['admin'], $payId)['paid_date'], 'unmarked');
         [$st] = _cp_call($s, $s['admin'], 'paymentPaid', [], ['pid' => (string)$payId]);
-        assert_eq(\App\Service\CrmFinance::today(), $s['payments']->findById($s['admin'], $payId)['paid_date'], 'default date is today');
+        assert_eq(422, $st, 'no date given: refused, not replaced with today');
+        assert_eq(null, $s['payments']->findById($s['admin'], $payId)['paid_date']);
 
         // paid payment: delete refused, row stays, panel has no delete button on it
         [$st, $j] = _cp_call($s, $s['admin'], 'paymentPaid', ['paid_date' => '2026-03-02'], ['pid' => (string)$payId]);

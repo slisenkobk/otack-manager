@@ -101,7 +101,7 @@ class CrmProjectController extends BaseController
 
     // ── payments (admin only) ────────────────────────────────────────────
 
-    /** POST /crm/api/projects/{id}/payments {label, amount, planned_date?} */
+    /** POST /crm/api/projects/{id}/payments {label, amount, planned_date?} — always an expected payment: no received date is read here. */
     public function paymentCreate(Request $req, array $params): void
     {
         if (!$this->allowed()) return;
@@ -123,7 +123,11 @@ class CrmProjectController extends BaseController
         $this->respondPayments($id);
     }
 
-    /** POST /crm/api/payments/{pid}/paid {paid_date: 'YYYY-MM-DD' | null (unmark); key absent = today} */
+    /**
+     * POST /crm/api/payments/{pid}/paid {paid_date: 'YYYY-MM-DD' (received) | null (back to expected)}.
+     * The received date is always explicit — an absent or empty one is refused, never
+     * replaced with today — and can't be later than today in the app timezone.
+     */
     public function paymentPaid(Request $req, array $params): void
     {
         if (!$this->allowed() || !$this->finance()) return;
@@ -132,10 +136,14 @@ class CrmProjectController extends BaseController
         $id = (int)$pay['project_id'];
         $this->assertCrmProject($id);
         $d = $req->jsonBody([]);
-        $date = array_key_exists('paid_date', $d) ? $d['paid_date'] : CrmFinance::today();
-        if ($date !== null && (!is_string($date) || trim($date) === '')) $date = CrmFinance::today();
+        $date = array_key_exists('paid_date', $d) ? $d['paid_date'] : '';
         try {
-            $this->payments->setPaid($this->user, (int)$pay['id'], $date === null ? null : trim($date));
+            if ($date !== null) {
+                $date = is_string($date) ? trim($date) : '';
+                if (!ProjectCrmRepository::isDate($date)) throw new CrmFieldError('paid_date', 'invalid_date');
+                if ($date > CrmFinance::today()) throw new CrmFieldError('paid_date', 'paid_date_future');
+            }
+            $this->payments->setPaid($this->user, (int)$pay['id'], $date);
         } catch (\InvalidArgumentException | CrmRuleViolation $e) { $this->crmError($e); return; }
         $this->crmEvents->payment($this->user, $date === null ? 'unpaid' : 'paid', $this->payments->findById($this->user, (int)$pay['id']));
         $this->respondPayments($id);
