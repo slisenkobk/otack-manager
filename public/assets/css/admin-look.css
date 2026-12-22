@@ -1,0 +1,99 @@
+/* admin-look.css — one voice for the admin UI. Loaded last.
+   Text in the interface font and normal case; red only where it warns;
+   corners by size: controls 12, cards 16; every menu is the same surface. */
+
+/* ─── Buttons and links that act as buttons ─── */
+.btn, .btn--primary, .submit, .btn--block-cta, .add-column, .kanban-col__add.kanban-col__add,
+.share-link, .meta--action, a.meta, .attach-item__action, .task-breadcrumb__back {
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: normal; text-transform: none;
+}
+.btn--sm, .share-link, a.meta, .section-head .meta--action, .attach-item__action, .task-breadcrumb__back, .kanban-col__add.kanban-col__add { font-size: 13px; }
+
+/* Deleting is quiet until asked for; the button that confirms it is red. */
+.btn--danger:not(.modal--ask *) { background: transparent; color: var(--danger); border-color: var(--rule-2); }
+.btn--danger:not(.modal--ask *):hover { background: var(--red-tint); color: var(--danger); border-color: var(--danger); }
+
+/* ─── Labels and small captions ─── */
+.field label, .section-label, .crm-label, .field-card__cell label, .field-card__options label, .overview-panel__attach-label,
+.stat-card__label, .stat-card__sub, .card__tasks-caption, .card__tasks-label, .link-stats__label, .link-stats__heading,
+.dashboard-summary-line, .contact-row__toggle, .radio-pill, div.meta, .section-head .meta, .crm-dash .meta, .kanban-sort-toggle, .kanban-sort-toggle span,
+.data-table.data-table thead th, .crm-ltable th, .crm-table th, .knowledge-rail__heading, .nav-group__label, .field-group__legend,
+.pl-col-id.mono, .corner-meta, .task-breadcrumb-line__project {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none;
+}
+.builder-panel__title, .section-strong-label, .comment-thread__title, .submission-card__section-title, .overview-panel__title {
+  font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: normal; text-transform: none; color: var(--text);
+}
+.status.status, .kanban-col__name { font-family: var(--font-sans); font-size: 13px; letter-spacing: normal; text-transform: none; }
+.project-tab__count { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: normal; font-variant-numeric: tabular-nums; }
+
+.sidebar .sidebar__foot, .sidebar .sidebar__foot *, .kanban-card .kanban-card__id, .task-header__id.task-header__id, .compass-last-migration-label.compass-last-migration-label,
+.compass-status-badge, .poll-status, .empty-state .empty-state__sub, .knowledge-editor .knowledge-editor__tab, .submission-answers__label,
+.submission-card__meta, .tag, .kicker, .tag-group__title, .from-comments-block__summary, .member-dropdown__empty, .linked-result__status,
+.card .corner-tag, .card .corner-meta, .comment-meta__time, .data-table__meta-time, .modal .field-label, .modal .meta, .field__label.field__label, .modal .field label, .crm-form .crm-label.crm-label, .crm-form .crm-form__field > span, .user-menu__theme-label.user-menu__theme-label, .crm-table.crm-table tbody td::before {
+  font-family: var(--font-sans); font-size: 12px; letter-spacing: normal; text-transform: none; font-variant-numeric: tabular-nums;
+}
+.field__label.field__label, .modal .field label, .crm-form__field, .user-menu__theme-label, .crm-table.crm-table tbody td::before, .modal .field-label, .modal .meta, .knowledge-editor .knowledge-editor__tab, .empty-state .empty-state__sub { font-size: 13px; }
+
+/* ─── Empty states: a line and an action, no brand tag ─── */
+.empty-state { background: transparent; border: 1px dashed var(--rule-2); }
+.empty-state__tag { display: none; }
+.empty-state.empty-state .empty-state__text { font-family: var(--font-sans); font-size: 15px; letter-spacing: normal; text-transform: none; }
+
+/* ─── Corners: containers ─── */
+.card, .panel, .brief, .overview-panel, .builder-panel, .compass-card, .updates-card, .callout-card, .attachments-section,
+.stat-card, .empty-state, .data-table-wrap, .crm-list__wrap, .kanban-toolbar, .kanban-col, .crm-col, .board-strip,
+.crm-an__card, .crm-fin__tile, .crm-lf__panel, .crm-panel__summary, .step-card, .field-card, .knowledge-tagstrip, .knowledge-list__item,
+.knowledge-article, .knowledge-editor, .knowledge-comments, .knowledge-cats, .wysiwyg-host, .link-stats__cell, .link-stats__bars {
+  border-radius: var(--radius-lg);
+}
+/* ─── Corners: controls that share a row with buttons and inputs ─── */
+.kanban-search, .search-field, .kanban-sort-toggle, .btn-icon, .input--sm, .project-tabs--inline .project-tab, .nav-item,
+.custom-select--compact .custom-select__btn, .linked-task, .form-card__url, .public-url-row {
+  border-radius: var(--radius-md);
+}
+.input--inline.input--inline { border-radius: 0; }
+.task-sidebar, .project-sidebar { border-radius: var(--radius-lg); }
+/* Corner marks and table heads follow the corner of the card they sit in. */
+.card .corner-tag { border-radius: calc(var(--radius-lg) - 1px) 0 var(--radius) 0; }
+.data-table-wrap .data-table thead th:first-child { border-top-left-radius: calc(var(--radius-lg) - 1px); }
+.data-table-wrap .data-table thead th:last-child { border-top-right-radius: calc(var(--radius-lg) - 1px); }
+input[type="file"]::file-selector-button {
+  margin-right: var(--space-5); padding: var(--space-4) var(--space-6);
+  background: var(--paper); border: 1px solid var(--rule-2); border-radius: var(--radius-md);
+  color: var(--text); font: 600 13px/1.3 var(--font-sans); cursor: pointer;
+}
+
+/* ─── Menus and lists that open over the page: one surface ─── */
+.custom-select__pop, .row-menu__pop, .crm-menu, .user-menu__pop, .assignee-picker__pop,
+.member-add__dropdown, .tag-picker__dropdown, .tag-picker .dropdown, .linked-tasks__results {
+  padding: var(--space-3);
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 44px -18px rgba(26, 22, 18, 0.34), 0 4px 12px rgba(26, 22, 18, 0.06);
+}
+.custom-select__opt, .row-menu__item, .crm-menu__item, .user-menu__item, .user-menu__item--form > button,
+.member-dropdown__row, .tag-picker .dropdown .tag-opt, .linked-tasks__results .linked-result {
+  border-bottom: 0;
+  border-radius: var(--radius);
+}
+/* Dark theme: a shadow does not show, so what floats is a step lighter than the page. */
+:root[data-theme="dark"] :is(.modal, .toast, .custom-select__pop, .row-menu__pop, .crm-menu, .user-menu__pop, .assignee-picker__pop,
+  .member-add__dropdown, .tag-picker__dropdown, .linked-tasks__results, .pl-bar.is-open .pl-filters) {
+  background: color-mix(in srgb, var(--paper) 93%, var(--ink));
+  border-color: var(--rule-3);
+}
+:root[data-theme="dark"] :is(.modal-close, .modal--ask .modal-actions .btn--ghost) { background: var(--paper-4); }
+@media (prefers-reduced-motion: no-preference) {
+  .custom-select__pop, .row-menu__pop, .crm-menu, .user-menu__pop, .assignee-picker__pop, .member-add__dropdown, .tag-picker__dropdown {
+    animation: menu-in 160ms var(--ease);
+  }
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+
+/* A quiet "Delete" next to "Save" stands apart from it. */
+.modal-actions > .btn--danger:first-child { margin-right: auto; }
+.user-avatar-admin__form { flex-wrap: wrap; max-width: 100%; }
+.user-avatar-admin__form input[type="file"] { min-width: 0; max-width: 100%; }
+.submit { justify-content: center; }

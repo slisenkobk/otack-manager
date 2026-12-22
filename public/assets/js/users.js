@@ -131,7 +131,7 @@ document.querySelectorAll('[data-user-id]').forEach(card => {
           await api('/users/' + id + '/approve', { method: 'POST' });
           UI.toast(t('js.toast.approved'), 'success');
         } else if (action === 'block') {
-          if (!await UI.confirm(t('js.confirm.block_user'), {danger: true})) return;
+          if (!await UI.confirm(t('js.confirm.block_user'), {danger: true, confirmLabel: t('js.common.block')})) return;
           await api('/users/' + id + '/block', { method: 'POST' });
           UI.toast(t('js.toast.blocked'), 'success');
         } else if (action === 'delete') {

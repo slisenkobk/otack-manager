@@ -148,14 +148,14 @@
 
 /* ─── §2 Tokens — radius, shadow, motion, spacing, z-index ───── */
 :root {
-  /* Radius */
-  --radius-xs:  3px;
-  --radius-sm:  4px;
-  --radius:     6px;
-  --radius-md:  8px;
-  --radius-lg:  12px;
-  --radius-xl:  16px;
-  --radius-2xl: 20px;
+  /* Radius: marks 6, items in menus 8, small controls 10, controls 12, cards 16, dialogs 24 */
+  --radius-xs:  6px;
+  --radius-sm:  8px;
+  --radius:     10px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  20px;
+  --radius-2xl: 24px;
   --radius-full: 9999px;
 
   /* Shadows (warm-tinted) */

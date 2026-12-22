@@ -282,7 +282,7 @@
     right: var(--space-4);
     width: 32px;
     height: 32px;
-    border-radius: 6px;
+    border-radius: var(--radius);
     border: 1px solid var(--rule);
     background: transparent;
     color: var(--text-2);
@@ -456,7 +456,7 @@
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .tag-chip__usage {
   font-size: 11px;
@@ -484,7 +484,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .tag-chip__delete i { font-size: 12px; }
 

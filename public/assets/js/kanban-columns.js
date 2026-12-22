@@ -40,23 +40,23 @@ export async function initColumnSortable(root) {
 export function initAddColumn(root) {
   root.querySelector('.add-column')?.addEventListener('click', async () => {
     const body = document.createElement('div');
-    const nameField = buildField('Name', () => {
+    const nameField = buildField(t('js.kanban.column_name'), () => {
       const i = document.createElement('input');
       i.className = 'input';
-      i.placeholder = 'Column name';
+      i.placeholder = t('js.kanban.column_name_placeholder');
       return i;
     });
     body.appendChild(nameField.wrap);
-    const colorField = buildColorPickerField('Color', '#8B7C68');
+    const colorField = buildColorPickerField(t('js.kanban.column_color'), '#8B7C68');
     colorField.wrap.style.marginTop = '14px';
     body.appendChild(colorField.wrap);
 
     UI.modal({
-      title: 'New column',
+      title: t('js.kanban.column_new'),
       body,
       actions: [
-        { label: 'Cancel', variant: 'btn--ghost', onClick: c => c() },
-        { label: 'Create', variant: 'submit', onClick: async (close) => {
+        { label: t('js.common.cancel'), variant: 'btn--ghost', onClick: c => c() },
+        { label: t('js.common.create'), variant: 'submit', onClick: async (close) => {
             const name = nameField.input.value.trim();
             if (!name) { nameField.input.focus(); return; }
             try {
@@ -98,29 +98,29 @@ async function openColumnSettings(root, columnId) {
   const color = colorMatch ? colorMatch[0] : '#8B7C68';
 
   const body = document.createElement('div');
-  const nameField = buildField('Name', () => {
+  const nameField = buildField(t('js.kanban.column_name'), () => {
     const i = document.createElement('input');
     i.className = 'input';
     i.value = name;
     return i;
   });
   body.appendChild(nameField.wrap);
-  const colorField = buildColorPickerField('Color', color);
+  const colorField = buildColorPickerField(t('js.kanban.column_color'), color);
   colorField.wrap.style.marginTop = '14px';
   body.appendChild(colorField.wrap);
   const nameInput = nameField.input;
 
   UI.modal({
-    title: 'Column settings',
+    title: t('js.kanban.column_settings'),
     body,
     actions: [
-      { label: 'Delete', variant: 'btn--danger', onClick: async (close) => {
+      { label: t('js.common.delete'), variant: 'btn--danger', onClick: async (close) => {
           close();
           await tryDelete(columnId);
         }
       },
-      { label: 'Cancel', variant: 'btn--ghost', onClick: (close) => close() },
-      { label: 'Save', variant: 'submit', onClick: async (close) => {
+      { label: t('js.common.cancel'), variant: 'btn--ghost', onClick: (close) => close() },
+      { label: t('js.common.save'), variant: 'submit', onClick: async (close) => {
           try {
             await api('/api/columns/' + columnId, {
               method: 'POST',
@@ -136,7 +136,7 @@ async function openColumnSettings(root, columnId) {
   });
 
   async function tryDelete(columnId) {
-    if (!await UI.confirm(t('js.confirm.delete_column'), { danger: true, confirmLabel: 'Delete' })) return;
+    if (!await UI.confirm(t('js.confirm.delete_column'), { danger: true, confirmLabel: t('js.common.delete') })) return;
     try {
       await api('/api/columns/' + columnId + '/delete', { method: 'POST' });
       UI.toast(t('js.toast.column_deleted'), 'success');
@@ -164,15 +164,15 @@ async function openColumnSettings(root, columnId) {
         const cs = window.buildCustomSelect(items, items[0].value);
         const body2 = document.createElement('div');
         const p = document.createElement('p');
-        p.textContent = 'Move tasks to:';
+        p.textContent = t('js.kanban.column_move_to');
         body2.appendChild(p);
         body2.appendChild(cs.root);
         UI.modal({
-          title: 'Move tasks first',
+          title: t('js.kanban.column_move_title'),
           body: body2,
           actions: [
-            { label: 'Cancel', variant: 'btn--ghost', onClick: c => c() },
-            { label: 'Move and delete', variant: 'btn--danger', onClick: async (close) => {
+            { label: t('js.common.cancel'), variant: 'btn--ghost', onClick: c => c() },
+            { label: t('js.kanban.column_move_delete'), variant: 'btn--danger', onClick: async (close) => {
                 try {
                   await api('/api/columns/' + columnId + '/delete', {
                     method: 'POST',

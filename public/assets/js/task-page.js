@@ -323,7 +323,7 @@ const taskLabel = id => t('js.task.id').replace(':id', id);
       const row = btn.closest('.linked-task');
       const otherId = row?.dataset.linkedId;
       if (!otherId) return;
-      if (!await UI.confirm(t('js.confirm.remove_link'))) return;
+      if (!await UI.confirm(t('js.confirm.remove_link'), { danger: true, confirmLabel: t('js.common.remove') })) return;
       try {
         await api('/api/tasks/' + taskId + '/links/' + otherId + '/delete', { method: 'POST' });
         row.remove();
