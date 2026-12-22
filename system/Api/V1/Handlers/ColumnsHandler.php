@@ -4,6 +4,8 @@ namespace App\Api\V1\Handlers;
 
 use App\Api\V1\ApiResponse;
 use App\Api\V1\JsonRequest;
+use App\Repository\TaskColumnRepository;
+use App\Service\ColumnRuleViolation;
 use App\Service\RolePolicy;
 use App\Http\Request;
 
@@ -36,9 +38,11 @@ final class ColumnsHandler extends BaseHandler
         catch (\InvalidArgumentException $e) {
             return ApiResponse::error(422, 'validation_failed', 'name is required', ['name' => 'required']);
         }
-        if (trim($name) === '') {
+        $name = trim($name);
+        if ($name === '') {
             return ApiResponse::error(422, 'validation_failed', 'name is required', ['name' => 'required']);
         }
+        if ($err = $this->tooLong('name', $name, TaskColumnRepository::NAME_MAX)) return $err;
 
         $id = $this->svc('columns')->create($projectId, $name);
 
@@ -72,15 +76,20 @@ final class ColumnsHandler extends BaseHandler
         $patch = [];
         $name = JsonRequest::optionalString($body, 'name');
         if ($name !== null) {
-            if (trim($name) === '') {
+            $name = trim($name);
+            if ($name === '') {
                 return ApiResponse::error(422, 'validation_failed', 'name cannot be empty', ['name' => 'required']);
             }
+            if ($err = $this->tooLong('name', $name, TaskColumnRepository::NAME_MAX)) return $err;
             $patch['name'] = $name;
         }
         $position = JsonRequest::optionalInt($body, 'position');
         if ($position !== null) $patch['position'] = $position;
         $color = JsonRequest::optionalString($body, 'color');
-        if ($color !== null) $patch['color'] = $color;
+        if ($color !== null) {
+            if ($err = $this->tooLong('color', $color, TaskColumnRepository::COLOR_MAX)) return $err;
+            $patch['color'] = $color;
+        }
 
         if ($patch) $this->svc('columns')->update($id, $patch);
         return ApiResponse::ok($this->serialize($this->svc('columns')->findById($id)));
@@ -99,16 +108,16 @@ final class ColumnsHandler extends BaseHandler
             return $this->forbidden();
         }
 
-        $count = $this->svc('tasks')->countForColumn($id);
-        $force = ($req->query['force'] ?? '') === 'true';
-        if ($count > 0 && !$force) {
-            return ApiResponse::error(409, 'conflict', 'Column is not empty', ['tasks' => (string)$count]);
-        }
-
-        if ($count > 0) {
-            $this->svc('columns')->deleteWithTasks($id);
-        } else {
-            $this->svc('columns')->delete($id);
+        // Rules and the task detaches are shared with ColumnController::delete.
+        try {
+            $this->lifecycle()->deleteColumn($col, null, ($req->query['force'] ?? '') === 'true');
+        } catch (ColumnRuleViolation $e) {
+            return match ($e->reason) {
+                'has_tasks'    => ApiResponse::error(409, 'conflict', 'Column is not empty',
+                    ['tasks' => (string)$this->svc('tasks')->countForColumn($id)]),
+                'last_done'    => ApiResponse::error(409, 'conflict', 'The last done column of a project cannot be deleted', ['column' => 'last_done']),
+                default        => ApiResponse::error(409, 'conflict', 'The last backlog column of a project cannot be deleted', ['column' => 'last_backlog']),
+            };
         }
         return ApiResponse::noContent();
     }

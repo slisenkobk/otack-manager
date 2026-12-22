@@ -40,13 +40,16 @@
   </div>
 <?php else: ?>
   <div class="cards-row">
+    <?php $viewer = \App\View\ViewerAccess::current(); ?>
     <?php foreach ($projects as $i => $p): ?>
       <a class="card<?= !empty($p['pinned_at']) ? ' is-pinned' : '' ?> no-underline-inherit" href="/projects/<?= (int)$p['id'] ?>" data-project-id="<?= (int)$p['id'] ?>">
         <span class="corner-tag"><?= e(t('projects.label.id', ['id' => (int)$p['id']])) ?></span>
         <span class="corner-meta"><?= fmt_date($p['updated_at']) ?></span>
+        <?php if ($viewer->canEditProject($p)): ?>
         <button type="button" class="card-pin<?= !empty($p['pinned_at']) ? ' is-on' : '' ?>" data-action="toggle-pin" aria-label="<?= e(t('projects.pin_aria')) ?>">
           <i class="fa-solid fa-thumbtack"></i>
         </button>
+        <?php endif; ?>
         <div class="card-head">
           <div class="ini" data-bg="<?= e($p['color'] ?? '#1A1612') ?>"><?= e(mb_strtoupper(mb_substr($p['name'], 0, 2))) ?></div>
           <div>

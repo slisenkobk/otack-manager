@@ -31,24 +31,19 @@ use App\View\Renderer;
  *   GET  /knowledge/{slug}/versions          — version journal
  *   GET  /knowledge/{slug}/versions/{vid}    — single version
  *   POST /knowledge/preview                  — render markdown → HTML (JSON)
- *   POST /knowledge/{slug}/comments          — add a comment
- *   POST /knowledge/{slug}/comments/{cid}/delete — delete comment
  *
- *   GET  /admin/knowledge/categories         — manage categories (admin)
- *   POST /admin/knowledge/categories         — create
- *   POST /admin/knowledge/categories/{id}    — rename
- *   POST /admin/knowledge/categories/{id}/delete — delete
+ * Comments live in KnowledgeCommentController, categories admin
+ * (/admin/knowledge/categories) in KnowledgeCategoryController.
  *
  * Permissions:
  *   Read              — any approved user
  *   Create/edit/snapshot — admin + manager
  *   Delete page        — admin only
- *   Comment            — any approved user
- *   Delete comment     — author or admin
- *   Manage categories  — admin
  */
 final class KnowledgeController extends BaseController
 {
+    use Concerns\FlashesToSession;
+
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -64,20 +59,6 @@ final class KnowledgeController extends BaseController
         private object $session,
     ) {
         parent::__construct($view, $user);
-    }
-
-    private function &session(): array { return $this->session->store; }
-
-    private function flash(string $key, string $value): void {
-        $s = &$this->session();
-        $s[$key] = $value;
-    }
-
-    private function consumeFlash(string $key): ?string {
-        $s = &$this->session();
-        $v = $s[$key] ?? null;
-        unset($s[$key]);
-        return $v;
     }
 
     /** Editor / snapshot permission — admin or manager. */
@@ -203,12 +184,19 @@ final class KnowledgeController extends BaseController
         $this->renderEditor($page);
     }
 
-    private function renderEditor(?array $page): void
+    /**
+     * $draft — the user's unsaved input after a failed save, shown instead of
+     * the stored page, which is then rendered next to it as the current version.
+     *
+     * @param array{title:string,body_md:string,category_id:?int,tag_ids:list<int>}|null $draft
+     */
+    private function renderEditor(?array $page, ?array $draft = null): void
     {
         $csrfToken  = $this->csrfToken();
         $cats       = $this->categories->listAll();
         $allTags    = $this->tags->listForScope('knowledge_page');
         $pageTags   = $page ? $this->tags->listForKnowledgePage((int)$page['id']) : [];
+        $pageTagIds = $draft['tag_ids'] ?? array_map(fn($t) => (int)$t['id'], $pageTags);
 
         $sidebar = $this->view->render('partials/sidebar', [
             'user' => $this->user, 'activeNav' => 'knowledge', 'csrfToken' => $csrfToken,
@@ -224,14 +212,15 @@ final class KnowledgeController extends BaseController
             'topbar'    => $topbar,
             'content'   => $this->view->render('knowledge/edit', [
                 'user'       => $this->user,
-                'page'       => $page,
+                'page'       => $draft ? array_replace($page, $draft) : $page,
+                'conflict'   => $draft ? $page : null,
                 'categories' => $cats,
                 'allTags'    => $allTags,
-                'pageTags'   => $pageTags,
+                'pageTagIds' => $pageTagIds,
                 'csrfToken'  => $csrfToken,
                 'error'      => $this->consumeFlash('flash_error'),
             ]),
-        ]));
+        ]), $draft ? 409 : 200);
     }
 
     public function create(Request $req, array $params = []): void
@@ -278,7 +267,21 @@ final class KnowledgeController extends BaseController
             $this->flash('flash_error', t('knowledge.error.title_required'));
             Response::redirect('/knowledge/' . rawurlencode($slug) . '/edit'); return;
         }
-        $this->pages->update((int)$page['id'], $title, $bodyMd, $catId);
+        // `base_version` is the page's updated_at when the editor was opened. A
+        // re-submit of what is already stored (double click) is not a conflict.
+        $stored = $title === (string)$page['title'] && $bodyMd === (string)$page['body_md']
+            && $catId === ((int)($page['category_id'] ?? 0) ?: null);
+        $saved = $this->pages->updateIfUnchanged(
+            (int)$page['id'], (string)($req->post['base_version'] ?? ''), $title, $bodyMd, $catId
+        );
+        if (!$saved && !$stored) {
+            $current = $this->pages->findBySlug($slug);
+            if (!$current) { Response::notFound(); return; }
+            $this->renderEditor($current, [
+                'title' => $title, 'body_md' => $bodyMd, 'category_id' => $catId, 'tag_ids' => $tagIds,
+            ]);
+            return;
+        }
 
         // Tag sync: drop everything not in $tagIds, attach anything new.
         $current  = $this->tags->listForKnowledgePage((int)$page['id']);
@@ -399,131 +402,5 @@ final class KnowledgeController extends BaseController
             'ok'        => true,
             'body_html' => Markdown::renderRich($md),
         ]);
-    }
-
-    // ─── Comments ────────────────────────────────────────────────────
-
-    public function commentCreate(Request $req, array $params): void
-    {
-        $data     = $req->jsonBody([]);
-        $slug     = (string)($params['slug'] ?? '');
-        $body     = trim((string)($data['body'] ?? ''));
-        $parentId = isset($data['parent_id']) && $data['parent_id'] ? (int)$data['parent_id'] : null;
-
-        $page = $this->pages->findBySlug($slug);
-        if (!$page) { Response::json(['error' => 'Not found'], 404); return; }
-        if ($body === '') { Response::json(['error' => 'Empty body'], 422); return; }
-
-        // Reply parent must belong to the same page; collapse to root.
-        if ($parentId !== null) {
-            $parent = $this->comments->findById($parentId);
-            if (!$parent
-                || (string)$parent['entity_type'] !== 'knowledge_page'
-                || (int)$parent['entity_id'] !== (int)$page['id']
-            ) {
-                $parentId = null;
-            } elseif (!empty($parent['parent_id'])) {
-                $parentId = (int)$parent['parent_id'];
-            }
-        }
-
-        $id = $this->comments->create('knowledge_page', (int)$page['id'], (int)$this->user['id'], $body, $parentId);
-        Response::json([
-            'ok'      => true,
-            'comment' => [
-                'id'            => $id,
-                'body_html'     => Markdown::render($body),
-                'author_name'   => $this->user['name'],
-                'author_avatar' => $this->user['avatar'] ?? null,
-                'user_id'       => (int)$this->user['id'],
-                'parent_id'     => $parentId,
-                'created_at'    => iso_now_utc(),
-                'can_delete'    => true,
-            ],
-        ]);
-    }
-
-    public function commentDelete(Request $req, array $params): void
-    {
-        $cid = (int)($params['cid'] ?? 0);
-        $c   = $this->comments->findById($cid);
-        if (!$c || (string)$c['entity_type'] !== 'knowledge_page') {
-            Response::json(['error' => 'Not found'], 404); return;
-        }
-        $isAuthor = (int)$c['user_id'] === (int)$this->user['id'];
-        $isAdmin  = ($this->user['role'] ?? '') === 'admin';
-        if (!$isAuthor && !$isAdmin) {
-            Response::json(['error' => 'Forbidden'], 403); return;
-        }
-        $this->comments->delete($cid);
-        Response::json(['ok' => true]);
-    }
-
-    // ─── Categories admin ────────────────────────────────────────────
-
-    public function categoriesIndex(Request $req, array $params = []): void
-    {
-        AuthGuard::requireAdmin($this->user);
-        $csrfToken = $this->csrfToken();
-        $cats = $this->categories->listAll();
-
-        $sidebar = $this->view->render('partials/sidebar', [
-            'user' => $this->user, 'activeNav' => 'knowledge', 'csrfToken' => $csrfToken,
-        ]);
-        $topbar = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => t('knowledge.categories.title'),
-        ]);
-        Response::html($this->view->render('layouts/main', [
-            'title'     => t('knowledge.categories.title'),
-            'csrfToken' => $csrfToken,
-            'sidebar'   => $sidebar,
-            'topbar'    => $topbar,
-            'content'   => $this->view->render('knowledge/categories', [
-                'categories' => $cats,
-                'csrfToken'  => $csrfToken,
-                'success'    => $this->consumeFlash('flash_success'),
-                'error'      => $this->consumeFlash('flash_error'),
-            ]),
-        ]));
-    }
-
-    public function categoryCreate(Request $req, array $params = []): void
-    {
-        AuthGuard::requireAdmin($this->user);
-        $name = trim((string)($req->post['name'] ?? ''));
-        if ($name === '') {
-            $this->flash('flash_error', t('knowledge.error.category_name_required'));
-        } else {
-            try {
-                $this->categories->create($name);
-                $this->flash('flash_success', t('knowledge.flash.category_created'));
-            } catch (\InvalidArgumentException $e) {
-                $this->flash('flash_error', $e->getMessage());
-            }
-        }
-        Response::redirect('/admin/knowledge/categories');
-    }
-
-    public function categoryRename(Request $req, array $params): void
-    {
-        AuthGuard::requireAdmin($this->user);
-        $id = (int)($params['id'] ?? 0);
-        $name = trim((string)($req->post['name'] ?? ''));
-        try {
-            $this->categories->rename($id, $name);
-            $this->flash('flash_success', t('knowledge.flash.category_renamed'));
-        } catch (\InvalidArgumentException $e) {
-            $this->flash('flash_error', $e->getMessage());
-        }
-        Response::redirect('/admin/knowledge/categories');
-    }
-
-    public function categoryDelete(Request $req, array $params): void
-    {
-        AuthGuard::requireAdmin($this->user);
-        $id = (int)($params['id'] ?? 0);
-        $this->categories->delete($id);
-        $this->flash('flash_success', t('knowledge.flash.category_deleted'));
-        Response::redirect('/admin/knowledge/categories');
     }
 }

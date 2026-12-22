@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Api\V1\Handlers;
 
 use App\Api\V1\ApiResponse;
+use App\Repository\TagRepository;
 use App\Service\RolePolicy;
 use App\Http\Request;
 
@@ -38,6 +39,8 @@ final class TagsHandler extends BaseHandler
             return ApiResponse::error(422, 'validation_failed', 'name is required', ['name' => 'required']);
         }
         $color = isset($body['color']) && $body['color'] !== '' ? (string)$body['color'] : '#8B7C68';
+        if ($err = $this->tooLong('name', $name, TagRepository::NAME_MAX)
+            ?? $this->tooLong('color', $color, TagRepository::COLOR_MAX)) return $err;
         // Scope defaults to 'task' since both project_tag_map and task_tag_map
         // reference tags by id regardless of scope, and the admin catalogue is
         // mixed. Mirror TagController by accepting an optional scope override.

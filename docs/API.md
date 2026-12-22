@@ -757,8 +757,8 @@ Create a column in a project.
 { "name": "In review", "position": 2 }
 ```
 
-Only `name` is required. `position` is optional — if omitted, the new column
-goes to the end.
+Only `name` is required (up to 255 characters). `position` is optional — if
+omitted, the new column goes to the end.
 
 **Response 201:** column shape.
 
@@ -797,6 +797,9 @@ Delete a column.
 
 - `409 conflict` with `fields: {tasks: "<count>"}` when the column has tasks
   and `force` is not set.
+- `409 conflict` with `fields: {column: "last_done"}` or
+  `{column: "last_backlog"}` when it is the project's only done or only backlog
+  column. `force` does not override this.
 
 ---
 
@@ -1060,6 +1063,7 @@ Create a task in a project.
   "description": "<p>Sanitised HTML body</p>, optional",
   "column_id": 101,
   "assignee_id": 12,
+  "due_date": "2026-06-30",
   "priority": "high",
   "sub_status": null,
   "tag_ids": [3, 7],
@@ -1071,6 +1075,8 @@ Only `title` is required. Defaults:
 
 - `column_id` → first non-backlog column by position
 - `priority` → `none` (any unknown value is normalised to `none`)
+- `due_date` → none. A value must be a real `YYYY-MM-DD` date, otherwise
+  `422 validation_failed` with `fields: {due_date: "invalid"}`.
 
 `description` is sanitised before it is stored, through the wider (task)
 allow-list — see the [`GET /tasks/{id}`](#get-tasksid) entry above for the
@@ -1440,6 +1446,7 @@ Create a new tag in the global catalogue (admin only).
 { "name": "design", "color": "#A8C8E8", "scope": "task" }
 ```
 
+- `name` — up to 64 characters.
 - `color` defaults to `"#8B7C68"`.
 - `scope` is `"task"` or `"project"`; defaults to `"task"`.
 

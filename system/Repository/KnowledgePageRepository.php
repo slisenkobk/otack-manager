@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Database\TextSearch;
+
 /**
  * Knowledge-base pages — flat list, addressable by slug, with optional
  * category. Tags and comments live in the existing polymorphic tables
@@ -60,19 +62,24 @@ final class KnowledgePageRepository
         return $stmt->fetch() ?: null;
     }
 
-    public function update(int $id, string $title, string $bodyMd, ?int $categoryId): void
+    /**
+     * Save the page only while it is still at $version (its `updated_at` as
+     * the editor loaded it). False = someone saved in between and nothing was
+     * written.
+     */
+    public function updateIfUnchanged(int $id, string $version, string $title, string $bodyMd, ?int $categoryId): bool
     {
         $title = trim($title);
         if ($title === '') {
             throw new \InvalidArgumentException('Title is required');
         }
-        $now = iso_now_utc();
         $stmt = $this->pdo->prepare(
             'UPDATE knowledge_pages
                 SET title = ?, body_md = ?, category_id = ?, updated_at = ?
-              WHERE id = ?'
+              WHERE id = ? AND updated_at = ?'
         );
-        $stmt->execute([$title, $bodyMd, $categoryId, $now, $id]);
+        $stmt->execute([$title, $bodyMd, $categoryId, iso_now_utc(), $id, $version]);
+        return $stmt->rowCount() > 0;
     }
 
     public function delete(int $id): void
@@ -105,16 +112,8 @@ final class KnowledgePageRepository
         $args  = [];
         if ($categoryId !== null) { $where[] = 'p.category_id = ?'; $args[] = $categoryId; }
         if ($q !== '') {
-            // Unicode-aware case-insensitive substring match. On SQLite we
-            // use the mb_lower() UDF registered in SqliteDriver::postConnect;
-            // built-in LOWER() folds only ASCII so Cyrillic/Polish-diacritic
-            // searches would silently miss case-variant hits. On MySQL we
-            // fall back to LOWER() which handles utf8mb4 correctly via the
-            // table's collation.
-            $driver = \App\Database\Connection::driverFor($this->pdo);
-            $lower  = ($driver?->name() === 'sqlite') ? 'mb_lower' : 'LOWER';
-            $where[] = "($lower(p.title) LIKE ? OR $lower(p.body_md) LIKE ?)";
-            $needle = '%' . mb_strtolower($q, 'UTF-8') . '%';
+            $where[] = TextSearch::anyLike($this->pdo, ['p.title', 'p.body_md']);
+            $needle = TextSearch::needle($q);
             $args[] = $needle;
             $args[] = $needle;
         }

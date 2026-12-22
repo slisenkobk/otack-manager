@@ -230,13 +230,13 @@ final class Routes
         $router->post('/knowledge/{slug}/snapshot',              'Knowledge@snapshot');
         $router->get ('/knowledge/{slug}/versions',              'Knowledge@versionsList');
         $router->get ('/knowledge/{slug}/versions/{vid}',        'Knowledge@versionShow');
-        $router->post('/knowledge/{slug}/comments',              'Knowledge@commentCreate');
-        $router->post('/knowledge/{slug}/comments/{cid}/delete', 'Knowledge@commentDelete');
+        $router->post('/knowledge/{slug}/comments',              'KnowledgeComment@commentCreate');
+        $router->post('/knowledge/{slug}/comments/{cid}/delete', 'KnowledgeComment@commentDelete');
 
-        $router->get ('/admin/knowledge/categories',             'Knowledge@categoriesIndex');
-        $router->post('/admin/knowledge/categories',             'Knowledge@categoryCreate');
-        $router->post('/admin/knowledge/categories/{id}',        'Knowledge@categoryRename');
-        $router->post('/admin/knowledge/categories/{id}/delete', 'Knowledge@categoryDelete');
+        $router->get ('/admin/knowledge/categories',             'KnowledgeCategory@categoriesIndex');
+        $router->post('/admin/knowledge/categories',             'KnowledgeCategory@categoryCreate');
+        $router->post('/admin/knowledge/categories/{id}',        'KnowledgeCategory@categoryRename');
+        $router->post('/admin/knowledge/categories/{id}/delete', 'KnowledgeCategory@categoryDelete');
 
         $router->post('/api/columns', 'Column@create');
         $router->post('/api/columns/{id}', 'Column@update');

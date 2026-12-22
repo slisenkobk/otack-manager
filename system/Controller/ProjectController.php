@@ -292,8 +292,8 @@ final class ProjectController extends BaseController {
         $id      = (int)$params['id'];
         $project = $this->projects->findById($id);
         if (!$project) { Response::json(['error' => 'Not found'], 404); return; }
-        $isAdmin = $this->user['role'] === 'admin';
-        if (!$isAdmin && !$this->members->isMember($id, (int)$this->user['id'])) {
+        // The pin is shared by everyone who sees the project; same right as in the API.
+        if (!\App\Service\RolePolicy::canEditProject($this->user, $project, $this->members)) {
             Response::json(['error' => 'Forbidden'], 403); return;
         }
         $shouldPin = empty($project['pinned_at']);

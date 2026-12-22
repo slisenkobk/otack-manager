@@ -11,7 +11,8 @@ if ($canFormsSb) {
     // Badge counts only untouched leads (status 'new'). Once a submission is
     // moved to in_progress / converted / closed it's being handled, so it
     // drops off the badge — no point flagging work already underway.
-    $newSubmissionsCount = \App\App::make('form_submissions')->countNew();
+    // Managers count only their own forms, like the list behind the link.
+    $newSubmissionsCount = \App\App::make('form_submissions')->countNew($isAdminSb ? null : (int)$user['id']);
 }
 ?>
 <aside class="sidebar">

@@ -16,6 +16,8 @@ use App\View\Renderer;
 
 final class FormDataController extends BaseController
 {
+    private const PER_PAGE = 50;
+
     public function __construct(
         Renderer $view,
         ?array $user,
@@ -38,9 +40,17 @@ final class FormDataController extends BaseController
             ? (int)$req->query['form_id'] : null;
         $status = (string)($req->query['status'] ?? '');
         $query  = trim((string)($req->query['q'] ?? ''));
-        $rows  = $this->subs->listAll($formId, $status !== '' ? $status : null, $query);
-        $forms = $this->forms->listAll();
-        $byStatus = $this->subs->countByStatus();
+        $page   = max(1, (int)($req->query['page'] ?? 1));
+        // Managers list, count and filter only what they can open (canManage).
+        $ownerId = RolePolicy::isAdmin($this->user) ? null : (int)$this->user['id'];
+        $total = $this->subs->countAll($formId, $status, $query, $ownerId);
+        $pages = max(1, (int)ceil($total / self::PER_PAGE));
+        $page  = min($page, $pages);
+        $rows  = $this->subs->listAll($formId, $status, $query, $ownerId, self::PER_PAGE, ($page - 1) * self::PER_PAGE);
+        $forms = array_values(array_filter(
+            $this->forms->listAll(), fn($f) => $ownerId === null || (int)$f['created_by'] === $ownerId
+        ));
+        $byStatus = $this->subs->countByStatus($ownerId);
 
         $csrf = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', [
@@ -61,6 +71,8 @@ final class FormDataController extends BaseController
                 'currentStatus' => $status,
                 'query'       => $query,
                 'byStatus'    => $byStatus,
+                'page'        => $page,
+                'pages'       => $pages,
             ]),
         ]));
     }

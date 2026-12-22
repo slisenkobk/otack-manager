@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace App\Repository;
 
+use App\Database\TextSearch;
+
 final class ShortLinkRepository
 {
     public function __construct(private \PDO $pdo) {}
@@ -88,8 +90,8 @@ final class ShortLinkRepository
         $args  = [];
         if (!$isAdmin) { $where[] = 'created_by = ?'; $args[] = $userId; }
         if ($query !== '') {
-            $where[] = '(LOWER(title) LIKE ? OR LOWER(target_url) LIKE ? OR slug LIKE ?)';
-            $needle  = '%' . mb_strtolower($query) . '%';
+            $where[] = '(' . TextSearch::anyLike($this->pdo, ['title', 'target_url']) . ' OR slug LIKE ?)';
+            $needle  = TextSearch::needle($query);
             $args[]  = $needle; $args[] = $needle; $args[] = $query . '%';
         }
         $sql = 'SELECT * FROM short_links' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY created_at DESC';

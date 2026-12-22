@@ -41,10 +41,19 @@ final class TagAdminController extends BaseController {
         if (isset($data['name'])) {
             $name = trim((string)$data['name']);
             if ($name === '') { Response::json(['error' => 'Name cannot be empty'], 422); return; }
+            if (mb_strlen($name) > TagRepository::NAME_MAX) {
+                Response::json(['error' => t('tags.error.name_too_long', ['max' => TagRepository::NAME_MAX])], 422); return;
+            }
+            if ($this->tags->nameTaken((string)$tag['scope'], $name, $id)) {
+                Response::json(['error' => t('tags.error.duplicate', ['name' => $name])], 422); return;
+            }
             $fields['name'] = $name;
         }
         if (isset($data['color'])) {
             $fields['color'] = (string)$data['color'];
+            if (mb_strlen($fields['color']) > TagRepository::COLOR_MAX) {
+                Response::json(['error' => t('tags.error.color_invalid')], 422); return;
+            }
         }
         $this->tags->update($id, $fields);
         Response::json(['ok' => true]);

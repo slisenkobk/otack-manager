@@ -75,6 +75,13 @@ abstract class BaseHandler
     protected function notFound(): array { return ApiResponse::error(404, 'not_found', 'Not found'); }
     protected function forbidden(): array { return ApiResponse::error(403, 'forbidden', 'Action not permitted'); }
 
+    /** 422 when $value doesn't fit its DB column, null when it does. */
+    protected function tooLong(string $field, string $value, int $max): ?array
+    {
+        if (mb_strlen($value) <= $max) return null;
+        return ApiResponse::error(422, 'validation_failed', "$field is longer than $max characters", [$field => 'too_long']);
+    }
+
     /**
      * Visibility helper shared across handlers that gate on project access.
      * Admins see all projects; everyone else needs a membership row or to be

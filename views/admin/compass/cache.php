@@ -2,7 +2,7 @@
 // Inputs: $sessions{total,stale,stale_bytes,lifetime_seconds},
 //         $uploads{total,orphan,orphan_bytes,scan_error},
 //         $assetVersion, $csrfToken
-$hours = (int)round($sessions['lifetime_seconds'] / 3600);
+$days = (int)ceil($sessions['lifetime_seconds'] / 86400);
 ?>
 <?php include APP_ROOT . '/views/partials/compass-tabs.php'; ?>
 <div class="brief brief--wide">
@@ -21,7 +21,7 @@ $hours = (int)round($sessions['lifetime_seconds'] / 3600);
             'bytes' => '<span class="muted">' . e(human_bytes((int)$sessions['stale_bytes'])) . '</span>',
         ]) ?>
       </p>
-      <p class="muted fz-12 m-0"><?= e(t('compass.cache.sessions.hint', ['hours' => $hours])) ?></p>
+      <p class="muted fz-12 m-0"><?= e(t('compass.cache.sessions.hint', ['days' => $days])) ?></p>
       <div>
         <button class="btn btn--danger" type="button"
                 data-compass-action="clear-sessions"
