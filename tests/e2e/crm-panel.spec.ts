@@ -83,6 +83,13 @@ test('the panel covers the page, header included, without moving it; a click bes
   await page.mouse.click(300, 30);
   await expect(host).toBeHidden();
   await expect(page).not.toHaveURL(/project=/);
+
+  // The same on a page that scrolls: in Linux CI the scrollbar takes 15px.
+  await page.evaluate(() => { document.body.style.minHeight = '3000px'; });
+  const tall = (await board.boundingBox())!.width;
+  await page.locator(`[data-card][data-project-id="${projectId}"] [data-open]`).click();
+  await expect(host.locator('[data-crm-panel]')).toBeVisible();
+  expect((await board.boundingBox())!.width).toBe(tall);
 });
 
 test('deep link /crm?project=ID opens the panel', async ({ page }) => {

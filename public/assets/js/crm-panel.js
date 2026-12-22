@@ -172,7 +172,9 @@ function open(id, card) {
   current = { id, card: keep || card || null };
   host.hidden = false;
   scrim.hidden = false;
-  document.documentElement.classList.add('crm-panel-open');
+  const root = document.documentElement;
+  if (!root.classList.contains('crm-panel-open')) root.classList.toggle('had-scrollbar', window.innerWidth > root.clientWidth);
+  root.classList.add('crm-panel-open');
   setUrl(id);
   load();
 }

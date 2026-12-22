@@ -35,7 +35,9 @@
 }
 .crm-panel-scrim[hidden] { display: none; }
 /* The gutter keeps the page from moving where the scrollbar takes space. */
-html.crm-panel-open { overflow: hidden; scrollbar-gutter: stable; }
+html.crm-panel-open { overflow: hidden; }
+/* Only when the page had a scrollbar: its width stays reserved, so nothing moves. */
+html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 
 @media (max-width: 1023.98px) {
   .crm-panel-host {
