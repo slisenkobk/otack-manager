@@ -10,7 +10,7 @@ use App\Controller\FormController;
 use App\Controller\PublicFormController;
 use App\Http\Request;
 use App\Repository\{ActivityLogRepository, FormRepository, SettingsRepository};
-use App\Service\{EventBus, FormSpamGuard};
+use App\Service\{EventBus, FormSpamGuard, FormWriter};
 
 /** @return array<string,mixed> _de_setup() + forms, settings, fired form events */
 function _fq_setup(): array
@@ -25,8 +25,9 @@ function _fq_setup(): array
 function _fq_admin(array $s): FormController
 {
     $x = $s['services'];
-    return new FormController(_de_view(), $s['admin'], $s['forms'], $x['projects'], $x['members'],
-        $s['settings'], new ActivityLogRepository($s['pdo']), $s['bus']);
+    $log = new ActivityLogRepository($s['pdo']);
+    $writer = new FormWriter($s['forms'], $x['projects'], $x['members'], $s['settings'], $log, $s['bus']);
+    return new FormController(_de_view(), $s['admin'], $s['forms'], $x['projects'], $writer, $log, $s['bus']);
 }
 
 /** Save through the controller like the builder does; returns the JSON answer. */

@@ -144,6 +144,15 @@ final class Container
             App::make('entity_lifecycle'),
             App::make('domain_events'),
         ));
+        // Saving a form or quiz, shared by the builder and /api/v1.
+        App::singleton('form_writer', fn() => new \App\Service\FormWriter(
+            App::make('forms'),
+            App::make('projects'),
+            App::make('members'),
+            App::make('settings'),
+            App::make('activity'),
+            App::make('events'),
+        ));
         App::singleton('project_auto_archive', fn() => new \App\Service\ProjectAutoArchive(
             App::make('db'),
             App::make('projects'),
