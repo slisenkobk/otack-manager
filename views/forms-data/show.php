@@ -6,7 +6,6 @@ foreach (['new', 'in_progress', 'rejected', 'done', 'converted_task', 'converted
 $converted = in_array($sub['status'], ['converted_task', 'converted_project'], true);
 ?>
 <div class="page-actions page-actions--inline u-mb-space-8">
-  <a href="/forms-data" class="submission-back-link"><i class="fa-solid fa-arrow-left"></i> <?= e(t('forms_data.all_submissions')) ?></a>
   <span class="status status--<?= e($sub['status']) ?>"><?= e($statusLabels[$sub['status']] ?? $sub['status']) ?></span>
 </div>
 
@@ -150,4 +149,4 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
   </aside>
 </div>
 
-<script type="module" src="/assets/js/forms-data-show.js"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/forms-data-show.js')) ?>"></script>

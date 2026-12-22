@@ -1,11 +1,5 @@
 <?php // Inputs: page, version, bodyHtml ?>
 
-<div class="page-actions">
-  <a class="btn btn--ghost knowledge-back" href="/knowledge/<?= e(rawurlencode((string)$page['slug'])) ?>/versions">
-    <i class="fa-solid fa-arrow-left"></i> <?= e(t('knowledge.versions')) ?>
-  </a>
-</div>
-
 <article class="knowledge-article u-mt-space-6">
   <header class="knowledge-article__head">
     <div class="muted fz-13 u-mb-space-2">

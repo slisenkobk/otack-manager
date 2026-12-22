@@ -57,7 +57,10 @@ export function openClientModal({ onCreated } = {}) {
       const res = await post('/crm/api/clients', { name: name.value, kind: kind.value, tax_id: taxId.value });
       close();
       if (onCreated) onCreated({ id: res.id, name: res.name });
-      else location.assign('/crm/clients/' + res.id);
+      else {
+        document.dispatchEvent(new CustomEvent('crm:client-updated', { detail: { id: res.id } }));
+        document.dispatchEvent(new CustomEvent('crm:open-client', { detail: { id: res.id } }));
+      }
     } catch { busy = false; /* api() already toasted the reason */ }
   }
 
@@ -83,3 +86,17 @@ document.querySelectorAll('[data-crm-clients]').forEach(() => {
     openClientModal();
   });
 });
+
+// The list follows the card: a changed or new client re-reads the same page of the list.
+const listRoot = document.querySelector('[data-client-list]');
+if (listRoot) {
+  document.addEventListener('crm:client-updated', async e => {
+    try {
+      const res = await fetch(location.pathname + location.search, { headers: { Accept: 'text/html' } });
+      const fresh = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('[data-client-list]');
+      if (!res.ok || !fresh) return;
+      listRoot.replaceChildren(...Array.from(fresh.childNodes, n => document.importNode(n, true)));
+      if (document.activeElement === document.body) listRoot.querySelector('[data-open-client="' + e.detail.id + '"]')?.focus();
+    } catch { /* the next page load shows it */ }
+  });
+}

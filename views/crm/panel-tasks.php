@@ -1,5 +1,5 @@
 <?php
-// Tasks tab. Inputs: $tasks (CrmPanelQuery::tasks(): open first), $openTasks.
+// Tasks tab. Inputs: $tasks (CrmPanelQuery::tasks(): open first, up to 100), $openTasks, $allTasks, $pid.
 ?>
 <ul class="crm-panel__list crm-panel__tasks" data-panel-tasks data-open-count="<?= (int)$openTasks ?>">
   <?php foreach ($tasks as $tk): ?>
@@ -11,3 +11,6 @@
   <?php endforeach; ?>
   <?php if (!$tasks): ?><li class="crm-panel__empty" data-empty><?= e(t('crm.panel.tasks.empty')) ?></li><?php endif; ?>
 </ul>
+<?php if ($allTasks > count($tasks)): ?>
+  <a class="btn btn--secondary btn--sm crm-panel__more" href="/projects/<?= $pid ?>?tab=board" data-tasks-more><?= e(t('crm.panel.tasks.all', ['n' => (string)$allTasks])) ?></a>
+<?php endif; ?>

@@ -9,7 +9,7 @@ $tabs = [
     'platform'   => ['label' => t('compass.tab.platform'),   'href' => '/admin/compass/platform',   'icon' => 'fa-sliders'],
 ];
 ?>
-<div class="page-head">
+<div class="page-head compass-tabs">
   <div class="project-tabs project-tabs--scroll">
     <?php foreach ($tabs as $key => $tab): ?>
       <a href="<?= e($tab['href']) ?>"
@@ -19,8 +19,4 @@ $tabs = [
       </a>
     <?php endforeach; ?>
   </div>
-  <a href="/admin/settings" class="btn btn--secondary page-head__btn">
-    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    <?= e(t('compass.back_to_settings')) ?>
-  </a>
 </div>

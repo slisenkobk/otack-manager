@@ -9,6 +9,7 @@
 import { api, UI } from './ui.js';
 import { t, loadSortable, logSilent, withButtonBusy } from './utils.js';
 import { dispatchOpenProject } from './crm-open.js';
+import { leave } from './closing.js';
 import { initStrips, syncStrips, setTotal, bumpTotals, stripDrag } from './board-strips.js';
 
 const root = document.querySelector('[data-crm-board]');
@@ -158,7 +159,7 @@ function init() {
   function closeMenu(refocus) {
     if (!menu) return;
     const { el, btn } = menu;
-    el.remove();
+    leave(el);
     btn.setAttribute('aria-expanded', 'false');
     document.removeEventListener('keydown', onMenuKey, true);
     document.removeEventListener('pointerdown', onOutside, true);

@@ -14,7 +14,8 @@ $themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-cyrillic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jetbrainsmono-latin.woff2" crossorigin>
 <?php // See views/layouts/main.php for the no-flash rationale. ?>
-<script src="/assets/js/theme-init.js"></script>
+<script src="<?= e(asset_url('/assets/js/theme-init.js')) ?>"></script>
+<?= js_import_map() ?>
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/base.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/layout.css')) ?>">
@@ -58,6 +59,6 @@ $themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
 <?php // No `?v=` query: matches the URL page-level modules use when they
       // `import './ui.js'`, so ES-module dedup gives us one execution per page.
       // See views/layouts/main.php for the same canonicalisation rationale. ?>
-<script type="module" src="/assets/js/ui.js"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/ui.js')) ?>"></script>
 </body>
 </html>

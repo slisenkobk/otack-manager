@@ -6,11 +6,11 @@
 
 /* ─── Buttons and links that act as buttons ─── */
 .btn, .btn--primary, .submit, .btn--block-cta, .add-column, .kanban-col__add.kanban-col__add,
-.share-link, .meta--action, a.meta, .attach-item__action, .task-breadcrumb__back {
+.share-link, .meta--action, a.meta, .attach-item__action {
   font-family: var(--font-sans); font-weight: 600; line-height: 1.3; letter-spacing: normal; text-transform: none;
 }
-.share-link, .meta--action, a.meta, .attach-item__action, .task-breadcrumb__back, .kanban-col__add.kanban-col__add { font-size: 14px; }
-.share-link, a.meta, .section-head .meta--action, .attach-item__action, .task-breadcrumb__back, .kanban-col__add.kanban-col__add { font-size: 13px; }
+.share-link, .meta--action, a.meta, .attach-item__action, .kanban-col__add.kanban-col__add { font-size: 14px; }
+.share-link, a.meta, .section-head .meta--action, .attach-item__action, .kanban-col__add.kanban-col__add { font-size: 13px; }
 
 /* Deleting is quiet until asked for; the button that confirms it is red. */
 .btn--danger:not(.modal--ask *) { background: transparent; color: var(--danger); border-color: var(--rule-2); }
@@ -20,7 +20,7 @@
 .field label, .section-label, .crm-label, .field-card__cell label, .field-card__options label, .overview-panel__attach-label,
 .stat-card__label, .stat-card__sub, .card__tasks-caption, .card__tasks-label, .link-stats__label, .link-stats__heading,
 .dashboard-summary-line, .contact-row__toggle, .radio-pill, div.meta, .section-head .meta, .crm-dash .meta,
-.data-table.data-table thead th, .crm-ltable th, .crm-table th, .knowledge-rail__heading, .nav-group__label, .field-group__legend,
+.knowledge-rail__heading, .nav-group__label, .field-group__legend,
 .pl-col-id.mono, .corner-meta, .task-breadcrumb-line__project {
   font-family: var(--font-sans); font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none;
 }
@@ -45,13 +45,10 @@
 
 /* ─── Corners: containers ─── */
 .card, .panel, .brief, .overview-panel, .builder-panel, .compass-card, .updates-card, .callout-card, .attachments-section,
-.stat-card, .empty-state, .data-table-wrap, .crm-list__wrap, .kanban-toolbar, .kanban-col, .crm-col, .board-strip,
+.stat-card, .empty-state, .kanban-toolbar, .kanban-col, .crm-col, .board-strip,
 .crm-an__card, .crm-fin__tile, .crm-lf__panel, .crm-panel__summary, .step-card, .field-card, .knowledge-tagstrip, .knowledge-list__item,
-.knowledge-article, .knowledge-editor, .knowledge-comments, .knowledge-cats, .wysiwyg-host, .link-stats__cell, .link-stats__bars {
+.knowledge-article, .knowledge-editor, .knowledge-cats, .wysiwyg-host, .link-stats__cell, .link-stats__bars {
   border-radius: var(--radius-lg);
-}
-@media (max-width: 640px) { /* rows are cards here */
-  .crm-list__wrap .crm-ltable tbody tr, .crm-table-wrap .crm-table tbody tr, .data-table.pl-table tbody tr { border-radius: var(--radius-lg); }
 }
 /* ─── Corners: controls that share a row with buttons and inputs ─── */
 .project-tabs--inline .project-tab, .nav-item, .linked-task, .form-card__url, .public-url-row {

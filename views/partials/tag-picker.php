@@ -22,4 +22,4 @@
   <?php endif; ?>
 </div>
 
-<script type="module" src="/assets/js/tags.js"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/tags.js')) ?>"></script>

@@ -7,12 +7,6 @@ $action   = $isNew ? '/knowledge' : '/knowledge/' . rawurlencode((string)$page['
 echo !empty($error) ? flash_meta($error, 'error') : '';
 ?>
 
-<div class="page-actions">
-  <a class="btn btn--ghost knowledge-back" href="<?= $isNew ? '/knowledge' : '/knowledge/' . e(rawurlencode((string)$page['slug'])) ?>">
-    <i class="fa-solid fa-arrow-left"></i> <?= e(t('common.cancel')) ?>
-  </a>
-</div>
-
 <?php if (!empty($conflict)): ?>
   <div class="callout-card" role="alert" data-knowledge-conflict>
     <h2 class="page-section-title"><?= e(t('knowledge.conflict.title')) ?></h2>

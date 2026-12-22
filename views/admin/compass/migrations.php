@@ -4,9 +4,9 @@
 $total = count($status);
 ?>
 <?php include APP_ROOT . '/views/partials/compass-tabs.php'; ?>
-<div class="brief brief--wide">
+<div class="compass-page">
 
-  <div class="split-head">
+  <div class="compass-head">
     <div>
       <h2 class="fz-20 fw-600 u-mb-space-2"><?= e(t('compass.migrations.heading')) ?></h2>
       <p class="muted fz-13 m-0">
@@ -39,12 +39,12 @@ $total = count($status);
       </thead>
       <tbody>
       <?php foreach ($status as $row): ?>
-        <tr class="border-rule-bottom">
-          <td><code class="fz-12 table-cell"><?= e($row['name']) ?></code></td>
-          <td class="muted table-cell">
+        <tr>
+          <td><code class="fz-12"><?= e($row['name']) ?></code></td>
+          <td class="muted">
             <?= $row['applied'] && isset($appliedAt[$row['name']]) ? e($appliedAt[$row['name']]) : '—' ?>
           </td>
-          <td class="table-cell text-right">
+          <td class="text-right">
             <?php if ($row['applied']): ?>
               <span class="compass-status-badge"><?= e(t('compass.migrations.applied_badge')) ?></span>
             <?php else: ?>

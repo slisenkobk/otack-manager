@@ -45,7 +45,7 @@ use App\Http\{Csrf, Request, Response};
 // matcher live in App\Http\FrameEmbed. No X-Frame-Options is sent by the app.
 $nonce = csp_nonce();
 $frameAncestors = \App\Http\FrameEmbed::frameAncestors(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src-elem 'self' 'nonce-$nonce'; style-src-attr 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors $frameAncestors; form-action 'self'; base-uri 'self'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src-elem 'self' 'nonce-$nonce'; style-src-attr 'unsafe-inline'; script-src 'self' 'nonce-$nonce'; font-src 'self'; connect-src 'self'; frame-ancestors $frameAncestors; form-action 'self'; base-uri 'self'");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: strict-origin-when-cross-origin");
 
@@ -210,6 +210,10 @@ if (str_starts_with($req->path, '/api/v1/')) {
         'entity_lifecycle' => App::make('entity_lifecycle'),
         'task_promotion'   => App::make('task_promotion'),
         'form_writer'      => App::make('form_writer'),
+        'knowledge_pages'      => App::make('knowledge_pages'),
+        'knowledge_categories' => App::make('knowledge_categories'),
+        'knowledge_versions'   => App::make('knowledge_versions'),
+        'knowledge_writer'     => App::make('knowledge_writer'),
     ];
     $kernel = new \App\Api\V1\ApiKernel(
         new \App\Api\V1\TokenAuthenticator(App::make('api_tokens'), App::make('users')),

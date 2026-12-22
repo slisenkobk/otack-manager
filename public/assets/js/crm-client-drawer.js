@@ -1,14 +1,21 @@
-// CRM → client page: requisites saved inline (blur / Enter, Esc reverts) and
-// contacts CRUD (inline edit, primary, add by modal, delete with confirm).
+// CRM → client card in a side drawer (drawer.js): contacts first, projects,
+// requisites. Fields save on blur / Enter, Esc puts the saved value back.
+// Any link with [data-open-client="ID"] opens it; /crm/clients/ID stays the
+// address for a new tab. Changes are announced once, on closing, by
+// `crm:client-updated`: the project panel and the client list refresh then.
 import { UI } from './ui.js';
 import { t } from './utils.js';
 import { post, crmField, crmInput } from './crm-clients.js';
+import { createDrawer } from './drawer.js';
 
-const root = document.querySelector('[data-crm-client]');
-const clientId = root ? root.dataset.id : '';
+let root = null;
+let clientId = '';
+let changed = false;
 
 function flashSaved(scope) {
   const el = scope.closest('[data-section]')?.querySelector('[data-saved]');
+  if (drawer.isOpen()) changed = true;
+  else announce(Number(clientId)); // the last field saved while the drawer was closing
   if (!el) return;
   el.textContent = t('js.crm_clients.saved');
   el.classList.add('is-visible');
@@ -29,6 +36,7 @@ function bindInlineSave(input, url) {
       input.value = stored ?? value.trim();
       input.dataset.original = input.value;
       flashSaved(input);
+      syncShown(input);
     } catch {
       // api() already toasted the reason. Typed text stays (Esc reverts);
       // a select has nothing typed, so it shows the saved choice again.
@@ -37,8 +45,42 @@ function bindInlineSave(input, url) {
   }
   input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'blur', save);
   input.addEventListener('keydown', e => {
+    // Esc in a changed field only puts the value back; the next one closes the drawer.
+    if (e.key === 'Escape' && input.tagName !== 'SELECT' && input.value !== input.dataset.original) e.preventDefault();
     if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); input.blur(); }
-    if (e.key === 'Escape' && input.tagName !== 'SELECT') { input.value = input.dataset.original; input.blur(); }
+    if (e.key === 'Escape' && e.defaultPrevented) input.value = input.dataset.original;
+  });
+}
+
+const dial = phone => 'tel:' + phone.replace(/[^+0-9]/g, '');
+
+/** The text beside the fields follows a saved value: contact line, title, kind, quick actions. */
+function syncShown(input) {
+  const row = input.closest('[data-contact]');
+  const field = input.dataset.field;
+  if (row) paintContact(row);
+  else if (field === 'name') root.querySelector('[data-panel-title]').textContent = input.value;
+  else if (field === 'kind') root.querySelector('[data-client-kind]').textContent = input.selectedOptions[0].textContent;
+  paintQuick();
+}
+
+function paintContact(row) {
+  row.querySelectorAll('[data-show]').forEach(el => {
+    const value = row.querySelector('[data-field="' + el.dataset.show + '"]').dataset.original;
+    el.textContent = value;
+    if (el.dataset.show === 'phone') el.href = dial(value);
+    if (el.dataset.show === 'email') el.href = 'mailto:' + value;
+  });
+}
+
+function paintQuick() {
+  const main = root.querySelector('[data-contact]');
+  const of = (scope, f) => (scope && scope.querySelector('[data-field="' + f + '"]').dataset.original) || '';
+  const values = { phone: of(main, 'phone'), email: of(main, 'email'), website: of(root.querySelector('[data-section="details"]'), 'website') };
+  root.querySelectorAll('[data-quick]').forEach(a => {
+    const v = values[a.dataset.quick];
+    a.hidden = !v;
+    a.href = a.dataset.quick === 'phone' ? dial(v) : a.dataset.quick === 'email' ? 'mailto:' + v : v;
   });
 }
 
@@ -72,8 +114,9 @@ function initContacts() {
       const icon = btn.querySelector('i');
       icon.classList.toggle('fa-solid', on);
       icon.classList.toggle('fa-regular', !on);
-      if (on) list.querySelector('.crm-contacts__head').after(row);
+      if (on) list.prepend(row);
     });
+    paintQuick();
   }
 
   function bindRow(row) {
@@ -89,6 +132,7 @@ function initContacts() {
       input.value = contact[input.dataset.field] || '';
       input.dataset.original = input.value;
     });
+    paintContact(row);
     bindRow(row);
     list.appendChild(row);
     refresh();
@@ -99,6 +143,14 @@ function initContacts() {
   list.addEventListener('click', async e => {
     const row = e.target.closest('[data-contact]');
     if (!row) return;
+    const edit = e.target.closest('[data-edit]');
+    if (edit) {
+      const fields = row.querySelector('[data-edit-fields]');
+      fields.hidden = !fields.hidden;
+      edit.setAttribute('aria-expanded', fields.hidden ? 'false' : 'true');
+      if (!fields.hidden) fields.querySelector('input').focus();
+      return;
+    }
     if (e.target.closest('[data-primary]')) {
       if (row.classList.contains('is-primary')) return;
       try {
@@ -114,6 +166,7 @@ function initContacts() {
       try {
         const res = await post('/crm/api/contacts/' + row.dataset.id + '/delete');
         row.remove();
+        changed = true;
         setPrimary(res.primary_id);
         refresh();
       } catch { /* toasted */ }
@@ -169,7 +222,34 @@ function initContacts() {
   }
 }
 
-if (root) {
-  initDetails();
-  initContacts();
-}
+const announce = id => document.dispatchEvent(new CustomEvent('crm:client-updated', { detail: { id } }));
+
+const drawer = createDrawer({
+  param: 'client',
+  url: id => '/crm/api/clients/' + id + '/panel',
+  root: '[data-crm-client]',
+  bind() {},
+  init(host) {
+    root = host.querySelector('[data-crm-client]');
+    clientId = root.dataset.id;
+    initDetails();
+    initContacts();
+  },
+  returnTo: id => document.querySelector('.crm-table [data-open-client="' + id + '"]'),
+  onClose(id) {
+    if (!changed) return;
+    changed = false;
+    announce(id);
+  },
+});
+
+document.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return; // a new tab stays a new tab
+  const link = e.target.closest('[data-open-client]');
+  const row = link || (e.target.closest('a, button') ? null : e.target.closest('[data-client-row]'));
+  const id = Number(row && (row.dataset.openClient || row.dataset.clientRow));
+  if (!id) return;
+  e.preventDefault();
+  drawer.open(id, link || row.querySelector('[data-open-client]'));
+});
+document.addEventListener('crm:open-client', e => drawer.open(Number(e.detail.id)));

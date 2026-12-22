@@ -116,4 +116,4 @@ $localeNames = locale_display_names();
 ?>
 <?php endif; ?>
 
-<script type="module" src="/assets/js/users.js"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/users.js')) ?>"></script>

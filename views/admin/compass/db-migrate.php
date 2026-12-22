@@ -2,13 +2,11 @@
 // Inputs: $currentTab, $csrfToken, $currentDriver, $plan
 ?>
 <?php include APP_ROOT . '/views/partials/compass-tabs.php'; ?>
-<div class="brief brief--wide" data-db-migrate-wizard data-current-driver="<?= e($currentDriver) ?>">
-  <h2 class="fz-20 fw-600 u-mb-space-2">
-    <?= e(t('compass.db_migrate.heading')) ?>
-  </h2>
-  <p class="muted db-migrate-subtitle">
-    <?= e(t('compass.db_migrate.subtitle')) ?>
-  </p>
+<div class="compass-page" data-db-migrate-wizard data-current-driver="<?= e($currentDriver) ?>">
+  <div>
+    <h2 class="fz-20 fw-600 u-mb-space-2"><?= e(t('compass.db_migrate.heading')) ?></h2>
+    <p class="muted fz-13 m-0"><?= e(t('compass.db_migrate.subtitle')) ?></p>
+  </div>
 
   <?php if ($currentDriver !== 'sqlite'): ?>
     <p class="db-migrate-callout">
@@ -17,18 +15,18 @@
   <?php else: ?>
 
     <?php if ($plan): ?>
-      <div class="db-migrate-plan">
-        <h3 class="section-strong-label--alt">
+      <section class="compass-section">
+        <h3 class="compass-card__title">
           <?= e(t('compass.db_migrate.plan_heading')) ?>
         </h3>
-        <p class="muted text-13-mb-10">
+        <p class="muted fz-13 m-0">
           <?= e(t('compass.db_migrate.plan_summary', [
             'tables' => (string)count($plan['tables']),
             'rows'   => (string)$plan['total_rows'],
             'size'   => human_bytes((int)$plan['file_bytes']),
           ])) ?>
         </p>
-        <div class="data-table-wrap mt-8">
+        <div class="data-table-wrap">
           <table class="data-table data-table--fit">
             <thead>
               <tr class="table-head-row">
@@ -38,18 +36,19 @@
             </thead>
             <tbody>
               <?php foreach ($plan['tables'] as $row): ?>
-                <tr class="border-rule-bottom">
-                  <td><code class="fz-12 table-cell"><?= e($row['name']) ?></code></td>
+                <tr>
+                  <td><code class="fz-12"><?= e($row['name']) ?></code></td>
                   <td class="table-cell--num-right"><?= number_format((int)$row['rows']) ?></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     <?php endif; ?>
 
-    <h3 class="db-migrate-target-heading">
+    <section class="compass-card">
+    <h3 class="compass-card__title">
       <?= e(t('compass.db_migrate.target_heading')) ?>
     </h3>
     <form data-form="connect" class="form-grid form-grid--2 m-0">
@@ -92,13 +91,14 @@
       </button>
     </div>
 
-    <div data-test-result class="mt-14"></div>
+    <div data-test-result></div>
+    </section>
 
-    <div data-run-result class="db-migrate-run-result">
-      <h3 class="section-strong-label--alt">
+    <section data-run-result class="compass-card db-migrate-run-result">
+      <h3 class="compass-card__title">
         <?= e(t('compass.db_migrate.next_steps_heading')) ?>
       </h3>
-      <p class="muted text-13-mb-10"><?= e(t('compass.db_migrate.next_steps_body')) ?></p>
+      <p class="muted fz-13 m-0"><?= e(t('compass.db_migrate.next_steps_body')) ?></p>
       <pre data-env-block class="db-migrate-env-block"></pre>
       <div class="db-migrate-verify-row">
         <button type="button" class="btn btn--secondary" data-action="verify">
@@ -107,7 +107,7 @@
         </button>
         <span data-verify-result class="muted db-migrate-verify-result"></span>
       </div>
-    </div>
+    </section>
 
   <?php endif; ?>
 </div>

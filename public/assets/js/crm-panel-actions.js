@@ -82,14 +82,14 @@ async function saveField(host, input) {
   const r = await call('/crm/api/projects/' + id + '/field', { field, value: input.value });
   input.removeAttribute('aria-busy');
   if (!r.ok) {
-    // A click beside the panel saves and closes at once: then only a toast can tell.
-    if (r.status === 422 && r.data && wrap.isConnected) setError(wrap, r.data.error);
+    // A click beside the panel saves and closes at once (it may still be sliding out): then only a toast can tell.
+    if (r.status === 422 && r.data && wrap.isConnected && !host.hidden) setError(wrap, r.data.error);
     else fail(r);
     return; // the typed value stays
   }
   remember(input);
   flashSaved(wrap);
-  if (field === 'client_id') applyClient(host, r.data);
+  if (field === 'client_id') { applyClient(host, r.data); syncClientLink(host, input.value); }
   if (/^url_/.test(field)) syncLink(wrap, input.value);
   if (field === 'amount' || field === 'currency') refreshPart(host, '[data-panel-section="payments"]');
   if (r.data.board) boardSync({ board: r.data.board });
@@ -109,6 +109,14 @@ function applyClient(host, data) {
   const reset = data.reset || {};
   sel.value = reset.contact_id ? String(reset.contact_id) : '';
   remember(sel);
+}
+
+function syncClientLink(host, value) {
+  const a = host.querySelector('[data-open-client]');
+  if (!a) return;
+  a.hidden = !value;
+  a.href = '/crm/clients/' + value;
+  a.dataset.openClient = value;
 }
 
 function syncLink(wrap, value) {
@@ -176,8 +184,8 @@ async function submitForm(host, form) {
     }
     const sec = replaceSection(host, form, r.data.html);
     if (r.data.board) boardSync({ board: r.data.board });
-    const first = sec && sec.querySelector('[data-panel-form] input');
-    if (first) first.focus();
+    const add = sec && sec.querySelector('.crm-panel__add > summary'); // the form is folded again
+    if (add) add.focus();
   });
 }
 

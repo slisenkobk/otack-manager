@@ -22,7 +22,7 @@ $cols = [
         $aria = $sorted ? ($f['dir'] === 'desc' ? 'descending' : 'ascending') : 'none'; ?>
         <th scope="col" class="pl-col-<?= $mod ?>"<?= $key !== null ? ' aria-sort="' . $aria . '"' : '' ?>>
           <?php if ($key !== null): ?>
-            <a class="pl-th" href="<?= e($links->url(['sort' => $key] + ($sorted ? ['dir' => $f['dir'] === 'asc' ? 'desc' : 'asc'] : []))) ?>">
+            <a class="data-table__sort" href="<?= e($links->url(['sort' => $key] + ($sorted ? ['dir' => $f['dir'] === 'asc' ? 'desc' : 'asc'] : []))) ?>">
               <?= e($label) ?><i class="fa-solid <?= $sorted ? ($f['dir'] === 'desc' ? 'fa-arrow-down' : 'fa-arrow-up') : 'fa-sort' ?>" aria-hidden="true"></i>
             </a>
           <?php else: ?><?= e($label) ?><?php endif; ?>

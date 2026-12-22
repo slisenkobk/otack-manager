@@ -177,11 +177,6 @@
 
 /* ─── Comments ──────────────────────────────────────────────────── */
 .knowledge-comments {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  padding: var(--space-10) var(--space-12);
-  margin-top: var(--space-6);
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -191,9 +186,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-@media (max-width: 720px) {
-  .knowledge-comments { padding: var(--space-5); }
 }
 .knowledge-comments__title { font-size: 18px; font-weight: 600; }
 .knowledge-comment-form textarea { width: 100%; resize: vertical; padding: var(--space-4); }
@@ -228,15 +220,6 @@
    .page-actions__right which is already a flex row, so we just want
    the form to be an inline-flex with zero default margin. */
 .knowledge-inline-form { display: inline-flex; margin: 0; }
-
-/* Back-link button when it's the first element on the row — strip the
-   left padding visually so the arrow icon aligns with the body-wrap
-   content edge (where the cards' borders start). Doesn't apply when
-   the button sits inside .page-actions__right, because the selector
-   only matches direct first-children of .page-actions. */
-.page-actions > .knowledge-back:first-child {
-  margin-left: calc(-1 * var(--space-8));
-}
 
 /* Comment-form submit row — right-aligned single primary button. */
 .knowledge-comment-form__actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
@@ -339,4 +322,11 @@
   min-width: 18px;
   text-align: center;
   vertical-align: middle;
+}
+
+/* Page actions on a phone: three buttons share one line, nothing is cut off. */
+@media (max-width: 700px) {
+  .knowledge-actions { width: 100%; gap: var(--space-3); }
+  .knowledge-actions > * { flex: 1 1 auto; }
+  .knowledge-actions .btn { width: 100%; padding-inline: var(--space-4); justify-content: center; font-size: 13px; }
 }

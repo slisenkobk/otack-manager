@@ -40,9 +40,6 @@ foreach (($projects ?? []) as $p) {
 <div class="poll-builder" data-poll-builder data-poll-id="<?= $poll ? (int)$poll['id'] : '' ?>">
 
   <div class="builder-toolbar" data-builder-toolbar>
-    <div class="builder-toolbar__left">
-      <a href="/polls" class="builder-toolbar__back"><i class="fa-solid fa-arrow-left"></i> <?= e(t('polls.all_polls_link')) ?></a>
-    </div>
     <div class="builder-toolbar__right">
       <?php if ($poll): ?>
         <button type="button" class="btn btn--secondary" data-action="activate-poll"

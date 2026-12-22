@@ -9,10 +9,10 @@
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
-  max-width: 560px;
-  margin-left: auto;
-  margin-right: auto;
 }
+/* Discussion under a card: straight on the page, no frame, apart from the card above. */
+.page-comments { margin: var(--space-16) 0 var(--space-12); }
+.overview-panel + .page-comments { margin-top: 0; } /* the panel has its own margin */
 .comment-thread__title {
   font-weight: 600;
   font-size: 13px;
@@ -61,15 +61,15 @@
   line-height: 1.25;
 }
 .comment-meta__name { font-weight: 600; color: var(--ink-2); }
-.comment-reply-btn { margin-left: auto; }
 .comment-meta__time {
   font-family: var(--font-mono);
   font-size: 10px;
   color: color-mix(in srgb, var(--ink-3) 65%, transparent);
   letter-spacing: var(--ls-mono);
 }
-/* When Reply is absent (no canPost), still push time to the right */
-.comment-meta:not(:has(.comment-reply-btn)) .comment-meta__time { margin-left: auto; }
+/* Name and Reply together on the left; the bin and the time on the right. */
+.comment-meta__name + .comment-delete-btn, .comment-reply-btn + .comment-delete-btn,
+.comment-meta:not(:has(.comment-delete-btn)) .comment-meta__time { margin-left: auto; }
 .comment-body {
   font-family: var(--font-sans);
   font-size: 14px;

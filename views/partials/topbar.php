@@ -10,11 +10,15 @@ if (!empty($user['role']) && $user['role'] === 'admin' && \App\Service\Updater::
         $updateBadgeVersion = (string)$payload['available'];
     }
 }
+$back = $back ?? \App\View\BackLink::forPath((string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'));
 ?>
 <header class="topbar">
   <button type="button" class="topbar__nav-toggle" data-mobile-nav-toggle aria-label="<?= e(t('nav.menu')) ?>">
     <i class="fa-solid fa-bars" aria-hidden="true"></i>
   </button>
+  <?php if ($back): ?>
+    <a class="topbar__back" href="<?= e($back['href']) ?>" aria-label="<?= e(t('common.back_to', ['name' => $back['label']])) ?>" title="<?= e($back['label']) ?>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+  <?php endif; ?>
   <?php if (!empty($crumbSub)): ?><div class="topbar__heading"><?php endif; ?>
   <h1 class="topbar__title">
     <?php if (!empty($crumbNum)): ?>

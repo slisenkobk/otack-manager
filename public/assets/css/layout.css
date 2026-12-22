@@ -56,7 +56,6 @@
   color: inherit;
 }
 .brand:hover { text-decoration: none; }
-.brand:hover .brand__word-b { color: var(--accent); transition: color var(--duration) var(--ease); }
 
 .brand__mark {
   width: 32px;
@@ -295,6 +294,21 @@
   align-items: center;
   gap: var(--space-5);
 }
+/* One level up (BackLink); stays in the sticky bar while the page scrolls. */
+.topbar__back {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  margin-left: calc(-1 * var(--space-5));
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.topbar__back + * { margin-right: auto; } /* the title stands right after the arrow, not in the middle */
+.topbar__back:hover { background: var(--paper-2); color: var(--text); }
+.topbar__back:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring-alpha); }
 .topbar__title-num {
   font-family: var(--font-mono);
   font-size: var(--fz-xs);
@@ -318,6 +332,8 @@
 .topbar__heading { min-width: 0; }
 .topbar__heading .topbar__title { line-height: 1.15; }
 .topbar__sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.1; color: var(--text-muted); }
+/* A phone gives the title all the room: number and status are on the page itself. */
+@media (max-width: 640px) { .topbar__back ~ .topbar__title :is(.topbar__title-num, .status) { display: none; } }
 @media (max-width: 960px) { .topbar__heading { text-align: center; } .topbar__heading .topbar__title { justify-content: center; } }
 
 /* Action bar for index/list pages — replaces the section-head when only actions remain */

@@ -33,8 +33,6 @@ $tabs = [
 
   <section class="crm-panel__pane" role="tabpanel" id="crm-panel-pane-overview" aria-labelledby="crm-panel-tab-overview" data-panel-pane="overview">
     <?php require __DIR__ . '/panel-overview.php'; ?>
-    <?php if ($money): ?><div data-panel-section="payments"><?= $paymentsHtml ?></div><?php endif; ?>
-    <div data-panel-section="reminders"><?= $remindersHtml ?></div>
   </section>
 
   <section class="crm-panel__pane" role="tabpanel" id="crm-panel-pane-tasks" aria-labelledby="crm-panel-tab-tasks" data-panel-pane="tasks" hidden>

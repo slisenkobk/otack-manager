@@ -21,6 +21,7 @@
 import { UI } from './ui.js';
 import { api } from './ui-fetch.js';
 import { t } from './utils.js';
+import { initEarlier } from './comment-earlier.js';
 
 /**
  * Single audited XSS sink. Caller MUST guarantee `html` was produced by
@@ -197,6 +198,8 @@ function initComments() {
   const form  = root.querySelector('[data-knowledge-comment-form]');
   const list  = root.querySelector('[data-comment-list]');
   if (!form || !list) return;
+  // Delete works on added rows too: it is delegated to the list below.
+  initEarlier({ root, list, url: `/knowledge/${encodeURIComponent(slug)}/comments`, item: '.knowledge-comment' });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

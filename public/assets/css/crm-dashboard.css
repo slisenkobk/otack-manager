@@ -16,7 +16,8 @@
   background: var(--surface, transparent);
   border: 1px solid var(--border, transparent);
 }
-.crm-dash__row { border-left-width: 3px; }
+.crm-dash__row.crm-dash__row { border-left-width: 3px; background: var(--bg-elevated); }
+.crm-dash .section-head__actions { flex-wrap: wrap; justify-content: flex-end; }
 .crm-dash__row.crm-urgency--overdue { border-left-color: var(--danger); }
 .crm-dash__row.crm-urgency--today { border-left-color: var(--warning); }
 .crm-dash__project { color: var(--text); font-weight: 500; text-decoration: none; }

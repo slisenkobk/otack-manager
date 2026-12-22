@@ -5,7 +5,7 @@
 $days = (int)ceil($sessions['lifetime_seconds'] / 86400);
 ?>
 <?php include APP_ROOT . '/views/partials/compass-tabs.php'; ?>
-<div class="brief brief--wide">
+<div class="compass-page">
 
   <div class="compass-cards-grid">
 

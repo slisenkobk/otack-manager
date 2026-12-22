@@ -27,4 +27,4 @@
   <?php endif; ?>
 </div>
 
-<script type="module" src="/assets/js/members.js"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/members.js')) ?>"></script>

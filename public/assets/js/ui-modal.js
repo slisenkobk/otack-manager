@@ -8,6 +8,7 @@
 // and silently breaks the shell on whatever page does it.
 
 import { t } from './utils.js';
+import { leave } from './closing.js';
 
 const ROOT_MODAL = () => document.getElementById('modal-root');
 const ROOT_TOAST = () => document.getElementById('toast-root');
@@ -21,14 +22,6 @@ function el(html) {
 
 function escapeText(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-// Closing plays a short exit; the node is inert meanwhile, so callers may
-// treat close() as immediate.
-function leave(node) {
-  if (node.classList.contains('is-closing')) return;
-  node.classList.add('is-closing');
-  setTimeout(() => node.remove(), 150);
 }
 
 let modalSeq = 0;

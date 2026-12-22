@@ -11,9 +11,9 @@ $displayCap = 50; // controller already caps the tail at 100; we show at most 50
 $entries    = array_slice($entries, 0, $displayCap);
 ?>
 <?php include APP_ROOT . '/views/partials/compass-tabs.php'; ?>
-<div class="brief brief--wide">
+<div class="compass-page">
 
-  <div class="compass-logs-head">
+  <div class="compass-head">
     <div>
       <h2 class="fz-20 fw-600 u-mb-space-2"><?= e(t('compass.logs.heading')) ?></h2>
       <p class="muted fz-13 m-0">
@@ -45,7 +45,7 @@ $entries    = array_slice($entries, 0, $displayCap);
   </div>
 
   <?php if (!$entries): ?>
-    <p class="muted compass-logs-empty"><?= e(t('compass.logs.empty')) ?></p>
+    <p class="muted compass-card compass-logs-empty"><?= e(t('compass.logs.empty')) ?></p>
   <?php else: ?>
     <ol class="compass-log-list">
     <?php foreach ($entries as $entry):

@@ -104,13 +104,14 @@
 }
 .modal--danger .modal-ico { background: var(--red-tint); color: var(--red); }
 
-.modal-backdrop.is-closing { pointer-events: none; animation: fade-out 150ms var(--ease) forwards; }
-.modal-backdrop.is-closing .modal { animation: dialog-out 150ms var(--ease) forwards; }
+/* Closing is the opening played backwards: same time, mirrored curve. */
+.modal-backdrop.is-closing { pointer-events: none; animation: fade-out 200ms 120ms var(--ease-back) both; }
+.modal-backdrop.is-closing .modal { animation: dialog-out 320ms cubic-bezier(0.5, 0, 0.7, -0.35) forwards; }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(0.95); } }
-@keyframes dialog-out { to { opacity: 0; transform: scale(0.97); } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(14px) scale(0.95); } }
 @keyframes dialog-ico { from { opacity: 0; transform: scale(0.6); } }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
@@ -125,7 +126,7 @@
     padding-bottom: env(safe-area-inset-bottom);
     animation: sheet-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
   }
-  .modal-backdrop.is-closing .modal { animation: sheet-out 150ms var(--ease-in) forwards; }
+  .modal-backdrop.is-closing .modal { animation: sheet-out 320ms cubic-bezier(0.7, 0, 0.8, 0.1) forwards; }
   .modal-head { padding: var(--space-10) var(--space-8) 0; }
   .modal-body { padding-inline: var(--space-8); }
   .modal-actions { padding: var(--space-8); }
@@ -179,7 +180,8 @@
 .toast--success { --tone: var(--success); }
 .toast--warning { --tone: var(--warning); }
 .toast--error { --tone: var(--danger); }
-.toast.is-closing { animation: fade-out 150ms var(--ease) forwards; }
+.toast.is-closing { animation: toast-out 340ms cubic-bezier(0.5, 0, 0.7, -0.35) forwards; }
+@keyframes toast-out { to { opacity: 0; transform: translateY(16px) scale(0.96); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
 
 /* Phones: messages come from the top, the bottom edge belongs to sheets and buttons. */

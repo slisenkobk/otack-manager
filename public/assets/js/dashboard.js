@@ -22,3 +22,19 @@ if (btn) {
     } catch (e) { logSilent(e, 'dashboard.loadMoreActivity'); }
   }));
 }
+
+const moreTasks = document.querySelector('.load-more-tasks');
+if (moreTasks) {
+  moreTasks.addEventListener('click', () => withButtonBusy(moreTasks, async () => {
+    const list = document.getElementById('my-tasks');
+    try {
+      const res = await api('/api/my-tasks?offset=' + list.children.length);
+      // A task touched meanwhile moves up the order and may come again.
+      const shown = new Set([...list.children].map(a => a.getAttribute('href')));
+      const doc = new DOMParser().parseFromString(res.html, 'text/html');
+      list.append(...[...doc.body.children].filter(a => !shown.has(a.getAttribute('href'))));
+      if (res.remaining > 0) moreTasks.textContent = res.label;
+      else moreTasks.parentElement?.remove();
+    } catch (e) { logSilent(e, 'dashboard.loadMoreTasks'); }
+  }));
+}

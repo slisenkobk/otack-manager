@@ -69,26 +69,14 @@ $sparkClosed = $spark($trend['closed'] ?? []);
       <p class="empty-state__text"><?= e(t('dashboard.empty.my_tasks')) ?></p>
     </div>
   <?php else: ?>
-    <div class="cards-row cards-row--auto">
-      <?php foreach ($myTasks as $i => $tk): ?>
-        <a class="card card--link" href="/tasks/<?= (int)$tk['id'] ?>">
-          <span class="corner-tag"><?= e(t('tasks.id_prefix', ['id' => (int)$tk['id']])) ?></span>
-          <span class="corner-meta"><?= e($tk['column_name']) ?></span>
-          <div class="mt-24">
-            <div class="my-task-card__title"><?= e($tk['title']) ?></div>
-            <div class="mono my-task-card__project"><?= e($tk['project_name']) ?></div>
-          </div>
-          <div class="card-row">
-            <?php if (!empty($tk['due_date'])): ?>
-              <span class="mono fz-10 text-ink-3"><?= fmt_date($tk['due_date']) ?></span>
-            <?php else: ?>
-              <span></span>
-            <?php endif; ?>
-            <span class="share-link"><?= e(t('common.open')) ?> <span class="arr">&#8594;</span></span>
-          </div>
-        </a>
-      <?php endforeach; ?>
+    <div class="cards-row cards-row--auto" id="my-tasks">
+      <?php require __DIR__ . '/my-task-cards.php'; ?>
     </div>
+    <?php if (($more = (int)$stats['my_tasks'] - count($myTasks)) > 0): ?>
+      <div class="activity-load-more">
+        <button class="btn btn--secondary load-more-tasks" type="button"><?= e(t('common.show_more', ['n' => $more])) ?></button>
+      </div>
+    <?php endif; ?>
   <?php endif; ?>
 </section>
 

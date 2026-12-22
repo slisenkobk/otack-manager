@@ -39,11 +39,11 @@ if (root && root.dataset.currentDriver === 'sqlite') {
       const data = await res.json();
       if (data.ok) {
         testResult.textContent = 'MySQL ' + (data.version || '') + ' OK';
-        testResult.style.color = '#1e6f3a';
+        testResult.style.color = 'var(--success)';
         runBtn.disabled = false;
       } else {
         testResult.textContent = data.error || t('js.compass.connection_failed');
-        testResult.style.color = '#b00020';
+        testResult.style.color = 'var(--danger)';
         runBtn.disabled = true;
       }
     } catch (e) {
@@ -83,7 +83,7 @@ if (root && root.dataset.currentDriver === 'sqlite') {
         return;
       }
       envBlock.textContent = data.env || '';
-      runResult.style.display = '';
+      runResult.classList.add('is-shown');
       UI.toast(t('js.toast.migration_complete'), 'success');
     } catch (e) {
       UI.toast(t('js.toast.migration_failed'), 'error');
@@ -96,7 +96,7 @@ if (root && root.dataset.currentDriver === 'sqlite') {
     try {
       const data = await api('/admin/compass/db-migrate/verify');
       verifyResult.textContent = data.message || '';
-      verifyResult.style.color = data.ok ? '#1e6f3a' : '#b00020';
+      verifyResult.style.color = data.ok ? 'var(--success)' : 'var(--danger)';
     } catch (e) { logSilent(e, 'compass.dbMigrate.verify'); } finally { verifyBtn.disabled = false; }
   });
 }

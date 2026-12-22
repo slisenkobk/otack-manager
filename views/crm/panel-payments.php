@@ -22,7 +22,7 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
     <?php endif; ?>
   </div>
   <div class="crm-panel__paybody">
-    <h3 class="crm-panel__h"><?= e(t('crm.panel.payments.title')) ?></h3>
+    <h4 class="crm-panel__h crm-panel__h--sub"><?= e(t('crm.panel.payments.title')) ?></h4>
     <ul class="crm-panel__list" data-payment-list>
       <?php foreach ($payments as $p): $isPaid = (string)($p['paid_date'] ?? '') !== '';
         $meta = array_filter([
@@ -53,15 +53,18 @@ $d = fn(?string $iso) => $iso ? date('d.m.Y', strtotime($iso)) : '';
       <?php endforeach; ?>
       <?php if (!$payments): ?><li class="crm-panel__empty" data-empty><?= e(t('crm.panel.payments.empty')) ?></li><?php endif; ?>
     </ul>
-    <form class="crm-panel__form" data-panel-form="payment-add" novalidate>
-      <label class="crm-panel__fl crm-panel__fl--wide"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.label')) ?></span>
-        <input class="input" type="text" name="label" maxlength="200"></label>
-      <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.amount')) ?></span>
-        <input class="input" type="text" name="amount" inputmode="decimal" autocomplete="off"></label>
-      <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.planned_date')) ?></span>
-        <input class="input" type="date" name="planned_date"></label>
-      <button type="submit" class="btn btn--secondary"><?= e(t('crm.panel.payments.add')) ?></button>
-      <span class="crm-panel__error" data-panel-error hidden></span>
-    </form>
+    <details class="crm-panel__add">
+      <summary class="btn btn--secondary btn--sm"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('crm.panel.payments.add')) ?></summary>
+      <form class="crm-panel__form" data-panel-form="payment-add" novalidate>
+        <label class="crm-panel__fl crm-panel__fl--wide"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.label')) ?></span>
+          <input class="input" type="text" name="label" maxlength="200"></label>
+        <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.amount')) ?></span>
+          <input class="input" type="text" name="amount" inputmode="decimal" autocomplete="off"></label>
+        <label class="crm-panel__fl"><span class="crm-panel__label field__label"><?= e(t('crm.panel.payments.planned_date')) ?></span>
+          <input class="input" type="date" name="planned_date"></label>
+        <button type="submit" class="btn btn--secondary"><?= e(t('crm.panel.payments.add')) ?></button>
+        <span class="crm-panel__error" data-panel-error hidden></span>
+      </form>
+    </details>
   </div>
 </div>

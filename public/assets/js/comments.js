@@ -1,6 +1,7 @@
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
 import { uploadAttachments, showFailedUploads } from './comment-uploads.js';
+import { initEarlier } from './comment-earlier.js';
 
 function avatarBg(userId) {
   // Mirrors PHP helper user_color(): hsl((id*47) % 360, 55%, 30%)
@@ -171,6 +172,16 @@ document.querySelectorAll('.comment-thread').forEach(thread => {
 
   if (rootForm) wireComposer(rootForm, null);
   list.querySelectorAll('.comment').forEach(c => wireCommentActions(c));
+  initEarlier({
+    root: thread,
+    list,
+    url: '/api/comments?entity_type=' + encodeURIComponent(entityType) + '&entity_id=' + encodeURIComponent(entityId),
+    item: '.comment-group',
+    onInsert: group => {
+      group.querySelectorAll('.comment').forEach(c => wireCommentActions(c));
+      updateTreeLine(group);
+    },
+  });
 
   async function postComment(body, parentId) {
     return api('/api/comments', {

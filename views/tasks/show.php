@@ -1,8 +1,3 @@
-<div class="task-breadcrumb">
-  <a class="task-breadcrumb__back" href="/projects/<?= (int)$project['id'] ?>?tab=board">
-    <i class="fa-solid fa-arrow-left"></i> <?= e(t('tasks.back_to_board')) ?>
-  </a>
-</div>
 <?php
   $currentTab     = 'board';
   $boardOpenCount = $tabCounts['board_open'] ?? 0;
@@ -150,14 +145,15 @@
         </div>
       </div>
 
-      <div class="overview-panel__section">
+    </section>
+    <section class="page-comments">
         <?php
           $entityType = 'task';
           $entityId = (int)$task['id'];
           $canPost = $canEdit;
+          $earlier = $commentsEarlier ?? 0;
           require APP_ROOT . '/views/partials/comment-thread.php';
         ?>
-      </div>
     </section>
   </main>
 

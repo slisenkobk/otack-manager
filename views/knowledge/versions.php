@@ -1,9 +1,6 @@
-<?php // Inputs: page, versions, csrfToken, canEdit ?>
+<?php // Inputs: page, versions (one page of them), csrfToken, canEdit, pageNo, pages, hrefBuilder ?>
 
 <div class="page-actions">
-  <a class="btn btn--ghost knowledge-back" href="/knowledge/<?= e(rawurlencode((string)$page['slug'])) ?>">
-    <i class="fa-solid fa-arrow-left"></i> <?= e($page['title']) ?>
-  </a>
   <?php if (!empty($canEdit)): ?>
     <div class="page-actions__right">
       <form method="post" action="/knowledge/<?= e(rawurlencode((string)$page['slug'])) ?>/snapshot" class="knowledge-inline-form">
@@ -50,7 +47,7 @@
       <tbody>
         <?php foreach ($versions as $v): ?>
           <tr>
-            <td><code class="fz-12 table-cell">#<?= (int)$v['id'] ?></code></td>
+            <td><code class="fz-12">#<?= (int)$v['id'] ?></code></td>
             <td><?= e((string)($v['note'] ?? '') !== '' ? (string)$v['note'] : '—') ?></td>
             <td class="data-table__meta-time"><?= e(fmt_datetime_full($v['snapshot_at'])) ?></td>
             <td><?= e((string)($v['snapshot_by_name'] ?? '—')) ?></td>
@@ -66,3 +63,7 @@
     </table>
   </div>
 <?php endif; ?>
+<?php
+$page = $pageNo ?? 1; // the pager's $page; the wiki page is not used below
+require APP_ROOT . '/views/partials/pagination.php';
+?>

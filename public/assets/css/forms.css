@@ -89,6 +89,9 @@ select.input {
   transition: border-color var(--duration) var(--ease),
               box-shadow var(--duration) var(--ease);
 }
+/* The editor loads later: hold its place, so the blocks below do not jump. */
+.wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 42px; }
+.wysiwyg-host:not(:has(.ql-toolbar)) > .wysiwyg-editor { min-height: 120px; padding: var(--space-5) var(--space-6); }
 .wysiwyg-host .ql-toolbar.ql-snow {
   border: 0;
   border-bottom: 1px solid var(--rule);
@@ -107,6 +110,8 @@ select.input {
 }
 .wysiwyg-host .ql-editor { min-height: 120px; padding: var(--space-5) var(--space-6); }
 .wysiwyg-host .ql-editor.ql-blank::before { color: var(--text-placeholder); font-style: normal; }
+
+@media (max-width: 600px) { .wysiwyg-host:not(:has(.ql-toolbar)) { padding-top: 66px; } } /* two rows of buttons */
 
 /* ─── §6 Toggle ──────────────────────────────────────────────── */
 .toggle {

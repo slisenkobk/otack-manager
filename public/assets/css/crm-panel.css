@@ -2,7 +2,7 @@
    A modal layer over the whole page, header included; the page below keeps its
    width and is dimmed. >=1024: right side panel. <1024: full-screen sheet. */
 
-:root { --crm-panel-w: clamp(360px, 32vw, 480px); }
+:root { --crm-panel-w: clamp(400px, 38vw, 560px); }
 
 .crm-panel-host {
   position: fixed;
@@ -86,6 +86,7 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 }
 .crm-panel__title {
   flex: 1 1 auto;
+  margin: 0;
   min-width: 0;
   min-height: 44px;
   display: flex;
@@ -145,12 +146,12 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 .crm-panel__tab:hover { color: var(--text); }
 .crm-panel__tab.is-active { color: var(--text); border-bottom-color: var(--accent); }
 
-.crm-panel__pane { padding: var(--space-8); display: grid; gap: var(--space-8); align-content: start; min-width: 0; }
+.crm-panel__pane { padding: var(--space-8); display: grid; gap: var(--space-10); align-content: start; min-width: 0; }
 .crm-panel__pane[hidden] { display: none; }
 
 /* Fields */
 .crm-panel__fields { display: grid; gap: var(--space-6); }
-.crm-panel__field { position: relative; display: grid; gap: var(--space-2); min-width: 0; }
+.crm-panel__field { position: relative; display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
 .crm-panel__label { display: block; }
 .crm-panel .input { width: 100%; }
 .crm-panel__saved {
@@ -193,6 +194,26 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 .crm-panel__task-title { flex: 1 1 100%; min-height: 24px; overflow-wrap: anywhere; }
 .crm-panel__task.is-done .crm-panel__task-title { color: var(--text-muted); text-decoration: line-through; }
 
+/* Groups: what belongs together sits together, a hairline between groups */
+.crm-panel__group { display: grid; gap: var(--space-6); min-width: 0; }
+.crm-panel__group + .crm-panel__group { padding-top: var(--space-10); border-top: 1px solid var(--rule); }
+.crm-panel__group-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.crm-panel__group-head .crm-panel__h { margin-right: auto; }
+.crm-panel__h { font-size: var(--fz-h3); font-weight: 700; line-height: 1.3; }
+.crm-panel__h--sub { font-size: var(--fz-ui); font-weight: 600; }
+
+/* Add form folded under its button: the list is read far more often than added to */
+.crm-panel__add > summary { width: fit-content; list-style: none; cursor: pointer; }
+.crm-panel__add > summary::-webkit-details-marker { display: none; }
+.crm-panel__add > summary .fa-plus { transition: transform var(--duration) var(--ease); }
+.crm-panel__add[open] > summary .fa-plus { transform: rotate(45deg); }
+.crm-panel__add > .crm-panel__form {
+  margin-top: var(--space-5);
+  padding: var(--space-6);
+  background: var(--paper-2);
+  border-radius: var(--radius-md);
+}
+
 /* ── C5b visual QA ── */
 /* Programmatic focus on open (title has tabindex=-1) draws no box; keyboard focus-visible stays. */
 .crm-panel__title:focus:not(:focus-visible) { outline: none; box-shadow: none; }
@@ -207,11 +228,8 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 }
 .crm-panel__field--url { gap: var(--space-2); }
 
-/* Money summary sits first in Overview; the payments partial is flattened into the pane grid */
-.crm-panel__pane > [data-panel-section="payments"],
-.crm-panel__payments { display: contents; }
+/* Money totals */
 .crm-panel__summary {
-  order: -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -280,3 +298,5 @@ html.crm-panel-open.had-scrollbar { scrollbar-gutter: stable; }
 .crm-panel__pane:not(:has(.attach-item)) .crm-panel__files-empty { display: block; }
 .crm-panel__open-link { font-size: 13px; color: var(--text-muted); text-decoration: none; }
 .crm-panel__open-link:hover, .crm-panel__open-link:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.crm-panel__more { justify-self: center; }

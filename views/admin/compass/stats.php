@@ -4,9 +4,9 @@ $totalRows = 0;
 foreach ($db['tables'] as $t) if ($t['rows'] >= 0) $totalRows += $t['rows'];
 ?>
 <?php include APP_ROOT . '/views/partials/compass-tabs.php'; ?>
-<div class="brief brief--wide">
+<div class="compass-page">
 
-  <div class="split-head">
+  <div class="compass-head">
     <div>
       <h2 class="fz-20 fw-600 u-mb-space-2"><?= e(t('compass.db.heading')) ?></h2>
       <p class="muted fz-13 m-0">
@@ -37,8 +37,8 @@ foreach ($db['tables'] as $t) if ($t['rows'] >= 0) $totalRows += $t['rows'];
       </thead>
       <tbody>
       <?php foreach ($db['tables'] as $tb): ?>
-        <tr class="border-rule-bottom">
-          <td><code class="fz-12 table-cell"><?= e($tb['name']) ?></code></td>
+        <tr>
+          <td><code class="fz-12"><?= e($tb['name']) ?></code></td>
           <td class="table-cell--num-right">
             <?php if ($tb['rows'] < 0): ?>
               <span class="muted"><?= e(t('compass.db.error')) ?></span>

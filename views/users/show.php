@@ -34,12 +34,6 @@ foreach ($apiTokens as $tok) {
 }
 ?>
 
-<div class="page-actions u-mb-space-8">
-  <a class="btn btn--secondary" href="/users">
-    <i class="fa-solid fa-arrow-left"></i> <?= e(t('nav.users')) ?>
-  </a>
-</div>
-
 <section class="brief brief--wide profile-card">
   <h2 class="profile-card__title"><?= e($user['name']) ?></h2>
   <div class="profile-card__body profile-card__body--user-summary">

@@ -1,6 +1,7 @@
 /* Public form and quiz pages (views/public/form*.php). Ported from the approved
    mockup; loads after tokens.css and base.css only. Thank-you screen: public-form-thanks.css. */
 html{color-scheme:light;scroll-padding-bottom:88px}
+@media(min-width:900px){html{scrollbar-gutter:stable}} /* long step, short step: the bar must not shift sideways */
 body.pf-body{background:var(--paper)}
 body.pf-body::before{content:none}
 .pf{--soft:linear(0,.06 5%,.22 12%,.6 26%,.85 38%,.97 49%,1.02 59%,1.03 68%,1.01 82%,1);--pop:linear(0,.14 6%,.72 18%,1.08 29%,1.16 37%,1.12 46%,1 60%,.98 70%,1);container:pf/inline-size;--field:color-mix(in srgb,var(--ink-3) 78%,var(--paper));--r:14px;--h:100dvh;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font-sans);text-align:left}
@@ -90,7 +91,7 @@ body.pf-body::before{content:none}
 @container pf (min-width:600px){
 .pf-tiles[data-n="4"]{grid-template-columns:1fr 1fr}
 .pf-back{width:auto;padding:12px 20px}.pf-back span{display:inline}
-.pf-next{flex:0 1 auto;min-width:180px}
+.pf-next{flex:0 1 auto;min-width:180px;white-space:nowrap} /* a label that wraps while the width animates makes the bar jump */
 .pf-go .pf-skip{margin-left:auto;padding-inline:16px;font-size:16px}
 .pf .pf-go .pf-skip.is-off{padding-inline:0}
 .pf-tile{min-height:60px}

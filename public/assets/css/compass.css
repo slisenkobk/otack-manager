@@ -1,0 +1,199 @@
+/* compass.css — the /admin/compass/* tabs. Cards, tables and log entries sit
+   straight on the page, each in its own single frame. */
+
+.compass-page { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.compass-page code { overflow-wrap: anywhere; }
+
+/* One 1px line under the tabs and the button, the active marker over it. */
+.compass-tabs .project-tabs--scroll:not(.project-tabs--inline) { box-shadow: none; margin-bottom: -1px; padding-bottom: 0; }
+@media (max-width: 600px) {
+  /* The button drops under the tabs here, so the tabs carry their own line. */
+  .page-head.compass-tabs { border-bottom: 0; }
+  .compass-tabs .project-tabs--scroll:not(.project-tabs--inline) { box-shadow: inset 0 -1px 0 var(--rule); margin-bottom: 0; }
+}
+
+/* Heading with its action button, above the table or list. */
+.compass-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.compass-section { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.compass-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.compass-card__title {
+  font-size: var(--fz-h3);
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.compass-card form:not(.form-grid) { display: flex; flex-direction: column; gap: var(--space-8); }
+/* A second, separate action inside the same card. */
+.compass-card .compass-card__part {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-8);
+  margin-top: var(--space-4);
+}
+.compass-page .field,
+.compass-page .form-grid .field { gap: var(--space-4); }
+.compass-page .form-grid { gap: var(--space-8); }
+.field--full { grid-column: 1 / -1; }
+
+/* Checkbox + label in one row, the hint under the label text. */
+.compass-check { display: flex; flex-direction: column; gap: var(--space-2); }
+.compass-check__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-h);
+  font-size: var(--fz-body);
+  cursor: pointer;
+}
+.compass-check__row input { flex: none; width: var(--space-8); height: var(--space-8); margin: 0; accent-color: var(--accent); }
+.compass-check__hint {
+  margin: 0;
+  padding-left: calc(var(--space-8) + var(--space-4));
+  font-size: var(--fz-small);
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .compass-page .tech-details summary { min-height: var(--control-h); line-height: var(--control-h); }
+}
+@media (max-width: 600px) {
+  .compass-card { padding: var(--space-8); }
+}
+
+.compass-page .alert { padding: var(--space-6) var(--space-8); border: 1px solid; border-radius: var(--radius-md); }
+.compass-page .alert--success { background: var(--success-bg); border-color: var(--success); }
+.compass-page .alert--danger  { background: var(--danger-bg);  border-color: var(--danger); }
+
+.table-cell--num-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cache */
+.compass-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-8);
+}
+/* `--alert` colours the counter when there are stale rows to act on. */
+.cache-stat--alert { color: var(--accent); }
+.cache-stat--ok    { color: var(--text-2); }
+
+/* Logs */
+.compass-logs-toolbar,
+.compass-logs-filter-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.compass-level-select { min-width: 160px; }
+.compass-logs-empty   { padding: var(--space-16) var(--space-10); text-align: center; margin: 0; }
+.compass-log-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.compass-log-entry {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--paper);
+}
+.compass-log-entry__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--rule);
+}
+.compass-log-entry__time { font-size: 11px; font-family: var(--font-mono); }
+.compass-log-entry__level {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.compass-log-entry__level--error { color: var(--accent); }
+.compass-log-entry__body {
+  margin: 0;
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--text-2);
+}
+
+/* Migrations */
+.compass-meta-strong         { color: var(--text-2); font-weight: 600; }
+.compass-meta-strong--accent { color: var(--accent);  font-weight: 600; }
+.compass-status-badge {
+  color: var(--text-2);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.compass-status-badge--accent { color: var(--accent); font-weight: 600; }
+
+/* DB stats — "last migration" metadata. */
+.compass-last-migration-label {
+  font-size: 11px;
+  margin: 0 0 var(--space-2);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.compass-last-migration-time { font-size: 12px; margin: var(--space-2) 0 0; }
+
+/* Move to MySQL */
+.db-migrate-callout {
+  margin: 0;
+  padding: var(--space-6) var(--space-8);
+  background: var(--success-bg);
+  border: 1px solid var(--success);
+  border-radius: var(--radius);
+}
+.compass-card [data-test-result]:empty,
+.db-migrate-verify-result:empty { display: none; }
+.db-migrate-actions,
+.db-migrate-verify-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+/* Shown by compass-db-migrate.js after a successful copy. */
+.db-migrate-run-result:not(.is-shown) { display: none; }
+.db-migrate-env-block {
+  margin: 0;
+  background: var(--paper-2);
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius);
+  overflow: auto;
+  font-size: 12px;
+}
+.db-migrate-verify-result { font-size: 13px; }

@@ -29,9 +29,6 @@ foreach (($projects ?? []) as $p) {
 <div class="form-builder" data-form-builder data-form-id="<?= $form ? (int)$form['id'] : '' ?>">
 
   <div class="builder-toolbar" data-builder-toolbar>
-    <div class="builder-toolbar__left">
-      <a href="/forms" class="builder-toolbar__back"><i class="fa-solid fa-arrow-left"></i> <?= e(t('forms.all_forms_link')) ?></a>
-    </div>
     <div class="builder-toolbar__right">
       <button type="button" class="btn btn--secondary" data-action="add-field" data-show="page" aria-label="<?= e(t('forms.add_field')) ?>"<?= $staged ? ' hidden' : '' ?>><i class="fa-solid fa-plus"></i> <?= e(t('forms.add_field')) ?></button>
       <button type="button" class="btn btn--secondary" data-action="add-step" data-show="staged" aria-label="<?= e(t('forms.steps.add')) ?>"<?= $staged ? '' : ' hidden' ?>><i class="fa-solid fa-plus"></i> <?= e(t('forms.steps.add')) ?></button>
@@ -119,7 +116,7 @@ foreach (($projects ?? []) as $p) {
     <h2 class="builder-panel__title" data-show="staged"<?= $staged ? '' : ' hidden' ?>><?= e(t('forms.steps.title')) ?></h2>
     <p class="muted field-hint" data-show="quiz"<?= $isQuiz ? '' : ' hidden' ?>><?= e(t('forms.steps.links_hint')) ?></p>
     <div data-builder-list class="<?= $staged ? 'step-list' : 'fields-list' ?>"></div>
-    <p class="muted builder-hint" data-show="empty" hidden><?= t('forms.no_fields', ['button' => '<strong>' . e(t('forms.add_field_inline')) . '</strong>']) ?></p>
+    <p class="muted builder-hint" data-show="empty"<?= $staged || !empty($definition['fields']) ? ' hidden' : '' ?>><?= t('forms.no_fields', ['button' => '<strong>' . e(t('forms.add_field_inline')) . '</strong>']) ?></p>
     <button type="button" class="btn btn--secondary step-list__add" data-action="add-step" data-show="staged"<?= $staged ? '' : ' hidden' ?>><i class="fa-solid fa-plus" aria-hidden="true"></i> <?= e(t('forms.steps.add')) ?></button>
   </section>
 

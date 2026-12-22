@@ -1,123 +1,42 @@
 // Pipeline project side panel (C5b). Opens on the cancelable `crm:open-project`
-// event from crm-board.js: GET /crm/api/projects/{id}/panel returns the one
-// trusted server-escaped partial, inserted via DOMParser (no string concat of
-// user text). A modal drawer over a dimmed page (full-screen sheet below 1024)
-// with a focus trap; Esc, the cross and a click on the dimmed page close it.
-// Saving, payments, reminders, stage move and board sync: crm-panel-actions.js.
-import { t } from './utils.js';
+// event from crm-board.js / crm-list.js. The drawer itself: drawer.js. Saving,
+// payments, reminders, stage move and board sync: crm-panel-actions.js.
+import { api } from './ui.js';
+import { createDrawer } from './drawer.js';
 import { bindPanel, initPanel } from './crm-panel-actions.js';
+import './crm-client-drawer.js'; // the client card opens over the panel
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
-let host = null;
-let scrim = null;
-let current = null; // {id, card}
 let lastTab = 'overview'; // this session only, no storage
-let seq = 0;
 
-const isOpen = () => !!host && !host.hidden;
-
-function setUrl(id) {
-  const u = new URL(window.location.href);
-  if (id) u.searchParams.set('project', String(id)); else u.searchParams.delete('project');
-  window.history.replaceState(window.history.state, '', u);
-}
-
-function ensureHost() {
-  if (host) return host;
-  scrim = document.createElement('div');
-  scrim.className = 'crm-panel-scrim';
-  scrim.hidden = true;
-  scrim.addEventListener('click', close);
-  document.body.appendChild(scrim);
-  host = document.createElement('aside');
-  host.className = 'crm-panel-host';
-  host.setAttribute('role', 'dialog');
-  host.setAttribute('aria-modal', 'true');
-  host.hidden = true;
-  document.body.appendChild(host);
-  host.addEventListener('click', e => {
-    if (e.target.closest('[data-panel-close]')) close();
-    else if (e.target.closest('[data-panel-retry]')) load();
-  });
-  host.addEventListener('click', onTabClick);
-  host.addEventListener('keydown', onTabKey);
-  bindPanel(host);
-  document.addEventListener('keydown', onDocKey);
-  return host;
-}
-
-function stateNode(kind, message) {
-  const box = document.createElement('div');
-  box.className = 'crm-panel-state';
-  box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-  const row = document.createElement('div');
-  row.className = 'crm-panel-state__row';
-  if (kind === 'loading') {
-    const sp = document.createElement('span');
-    sp.className = 'crm-panel-state__spinner';
-    sp.setAttribute('aria-hidden', 'true');
-    row.appendChild(sp);
-  }
-  const text = document.createElement('span');
-  text.textContent = message;
-  row.appendChild(text);
-  box.appendChild(row);
-  const actions = document.createElement('div');
-  actions.className = 'crm-panel-state__row';
-  const mk = (attr, label, variant) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn ' + variant;
-    b.setAttribute(attr, '');
-    b.textContent = label;
-    return b;
-  };
-  if (kind === 'error') actions.appendChild(mk('data-panel-retry', t('js.crm_panel.retry'), 'btn--secondary'));
-  actions.appendChild(mk('data-panel-close', t('js.crm_panel.close'), 'btn--ghost'));
-  box.appendChild(actions);
-  return box;
-}
-
-function showState(kind, message) {
-  host.replaceChildren(stateNode(kind, message));
-  host.setAttribute('aria-label', message);
-}
-
-async function load() {
-  const my = ++seq;
-  const id = current.id;
-  showState('loading', t('js.crm_panel.loading'));
-  let html = null, err = t('js.crm_panel.load_failed');
-  try {
-    const res = await fetch('/crm/api/projects/' + id + '/panel', { headers: { Accept: 'application/json' } });
-    const data = await res.json().catch(() => null);
-    if (res.ok && data && data.html) html = data.html;
-    else if (data && data.error) err = data.error;
-  } catch (e) { /* network: generic message */ }
-  if (my !== seq || !isOpen()) return;
-  if (html === null) { showState('error', err); host.querySelector('[data-panel-retry]').focus(); return; }
-  insert(html);
-}
-
-function insert(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  doc.querySelectorAll('script').forEach(s => s.remove());
-  const root = doc.querySelector('[data-crm-panel]');
-  if (!root) { showState('error', t('js.crm_panel.load_failed')); return; }
-  host.replaceChildren(document.importNode(root, true));
-  host.scrollTop = 0;
-  initPanel(host);
-  showTab(lastTab);
-  const title = host.querySelector('[data-panel-title]');
-  host.setAttribute('aria-label', title ? title.textContent : '');
-  if (title) title.focus({ preventScroll: true, focusVisible: false });
-}
+const drawer = createDrawer({
+  param: 'project',
+  url: id => '/crm/api/projects/' + id + '/panel',
+  root: '[data-crm-panel]',
+  bind(host) {
+    host.addEventListener('click', e => {
+      const b = e.target.closest('[data-panel-tab]');
+      if (b) showTab(host, b.dataset.panelTab);
+      const more = e.target.closest('[data-history-more]');
+      if (more) moreHistory(host, more);
+    });
+    host.addEventListener('keydown', e => onTabKey(host, e));
+    bindPanel(host);
+  },
+  init(host) {
+    initPanel(host);
+    showTab(host, lastTab);
+  },
+  returnTo(id) {
+    const card = document.querySelector('[data-card][data-project-id="' + id + '"]');
+    return card && (card.querySelector('[data-open]') || card);
+  },
+});
 
 // ── tabs ──────────────────────────────────────────────────────────────────
-const tabsOf = () => Array.from(host.querySelectorAll('[data-panel-tab]'));
+const tabsOf = host => Array.from(host.querySelectorAll('[data-panel-tab]'));
 
-function showTab(key) {
-  const tabs = tabsOf();
+function showTab(host, key) {
+  const tabs = tabsOf(host);
   if (!tabs.some(b => b.dataset.panelTab === key)) key = 'overview';
   tabs.forEach(b => {
     const on = b.dataset.panelTab === key;
@@ -129,15 +48,21 @@ function showTab(key) {
   lastTab = key;
 }
 
-function onTabClick(e) {
-  const b = e.target.closest('[data-panel-tab]');
-  if (b) showTab(b.dataset.panelTab);
+// The same panel with a longer history; only that tab is replaced.
+async function moreHistory(host, btn) {
+  const id = host.querySelector('[data-crm-panel]').dataset.projectId;
+  btn.disabled = true;
+  try {
+    const data = await api('/crm/api/projects/' + id + '/panel?history=' + btn.dataset.historyMore);
+    const pane = new DOMParser().parseFromString(data.html, 'text/html').querySelector('[data-panel-pane="history"]');
+    if (btn.isConnected) btn.closest('[data-panel-pane]').replaceChildren(...document.importNode(pane, true).childNodes);
+  } catch { btn.disabled = false; } // api() showed the reason
 }
 
-function onTabKey(e) {
+function onTabKey(host, e) {
   const cur = e.target.closest('[data-panel-tab]');
   if (!cur) return;
-  const tabs = tabsOf();
+  const tabs = tabsOf(host);
   const i = tabs.indexOf(cur);
   let n = -1;
   if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
@@ -146,64 +71,16 @@ function onTabKey(e) {
   else if (e.key === 'End') n = tabs.length - 1;
   if (n < 0) return;
   e.preventDefault();
-  showTab(tabs[n].dataset.panelTab);
+  showTab(host, tabs[n].dataset.panelTab);
   tabs[n].focus();
-}
-
-// ── keyboard: Esc closes, Tab stays inside ─────────────────────
-function onDocKey(e) {
-  if (!isOpen()) return;
-  if (document.querySelector('.modal-backdrop, .crm-menu')) return; // a modal or menu owns the key
-  if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); close(); return; }
-  if (e.key !== 'Tab') return;
-  const items = Array.from(host.querySelectorAll(FOCUSABLE)).filter(el => el.offsetParent !== null);
-  if (!items.length) return;
-  const first = items[0], last = items[items.length - 1];
-  if (!host.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-}
-
-// ── open / close ──────────────────────────────────────────────────────────
-function open(id, card) {
-  ensureHost();
-  if (isOpen() && current && current.id === id) { const t0 = host.querySelector('[data-panel-title]'); if (t0) t0.focus(); return; }
-  const keep = isOpen() && current ? current.card : null; // switching between cards keeps the first return target
-  current = { id, card: keep || card || null };
-  host.hidden = false;
-  scrim.hidden = false;
-  const root = document.documentElement;
-  if (!root.classList.contains('crm-panel-open')) root.classList.toggle('had-scrollbar', window.innerWidth > root.clientWidth);
-  root.classList.add('crm-panel-open');
-  setUrl(id);
-  load();
-}
-
-function close() {
-  if (!isOpen()) return;
-  const id = current && current.id;
-  seq++;
-  host.hidden = true;
-  scrim.hidden = true;
-  host.replaceChildren();
-  document.documentElement.classList.remove('crm-panel-open');
-  setUrl(null);
-  const card = id && document.querySelector('[data-card][data-project-id="' + id + '"]');
-  const target = card ? (card.querySelector('[data-open]') || card) : (current && current.card);
-  current = null;
-  if (target && target.isConnected && typeof target.focus === 'function') target.focus();
 }
 
 document.addEventListener('crm:open-project', e => {
   const id = Number(e.detail && e.detail.projectId);
   if (!id) return;
   e.preventDefault();
-  open(id, e.detail.card);
+  drawer.open(id, e.detail.card);
 });
 
-// Deep link to a project whose card is not on the board (beyond the first page of its column):
-// if ?project=ID is present and the board's own init did not open it, open it here.
-requestAnimationFrame(() => {
-  const id = Number(new URL(location.href).searchParams.get('project'));
-  if (id && !isOpen()) open(id);
-});
+// The client card changed the client's name or contacts: the selects here follow.
+document.addEventListener('crm:client-updated', () => drawer.reload());

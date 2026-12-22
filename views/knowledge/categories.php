@@ -4,12 +4,6 @@ echo !empty($success) ? flash_meta($success, 'success') : '';
 echo !empty($error)   ? flash_meta($error,   'error')   : '';
 ?>
 
-<div class="page-actions">
-  <a class="btn btn--ghost knowledge-back" href="/knowledge">
-    <i class="fa-solid fa-arrow-left"></i> <?= e(t('knowledge.title')) ?>
-  </a>
-</div>
-
 <section class="knowledge-cats">
   <h2 class="knowledge-cats__title"><?= e(t('knowledge.categories.title')) ?></h2>
   <p class="knowledge-cats__lede"><?= e(t('knowledge.categories.lede')) ?></p>

@@ -24,3 +24,46 @@
   .is-entering :nth-child(8):nth-child(n) { --n: 7; }
   .is-entering :nth-child(9):nth-child(n) { --n: 8; }
 }
+
+/* Closing = opening backwards, for what is shown and hidden in place. (Dialogs, toasts and
+   the card menu leave the page through closing.js, with *-out keyframes.) */
+@keyframes menu-out { to { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@media (prefers-reduced-motion: no-preference) {
+  .crm-menu.is-closing { animation: menu-out 160ms var(--ease-back) forwards; }
+}
+@supports (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.custom-select__pop, .user-menu__pop, .assignee-picker__pop, .member-add__dropdown, .tag-picker__dropdown, .row-menu__pop) {
+      animation: none;
+      transition: opacity 160ms var(--ease), transform 160ms var(--ease), display 160ms allow-discrete;
+    }
+    :is(.custom-select__pop, .user-menu__pop, .assignee-picker__pop)[hidden],
+    :is(.member-add__dropdown, .tag-picker__dropdown)[style*="display: none"],
+    .row-menu:not([open]) > .row-menu__pop {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition-timing-function: var(--ease-back);
+    }
+    .row-menu::details-content { transition: content-visibility 160ms allow-discrete; }
+    @starting-style {
+      :is(.custom-select__pop, .user-menu__pop, .assignee-picker__pop):not([hidden]),
+      :is(.member-add__dropdown, .tag-picker__dropdown):not([style*="display: none"]),
+      .row-menu[open] > .row-menu__pop { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    }
+    :is(.crm-panel-scrim, .mobile-nav-backdrop) {
+      animation: none;
+      transition: opacity 200ms var(--ease), display 200ms allow-discrete;
+    }
+    :is(.crm-panel-scrim, .mobile-nav-backdrop)[hidden] { opacity: 0; pointer-events: none; transition-timing-function: var(--ease-back); }
+    @starting-style { :is(.crm-panel-scrim, .mobile-nav-backdrop):not([hidden]) { opacity: 0; } }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .crm-panel-host {
+      animation: none;
+      transition: opacity var(--duration-slow) var(--ease), transform var(--duration-slow) var(--ease), display var(--duration-slow) allow-discrete;
+    }
+    .crm-panel-host[hidden] { opacity: 0; transform: translateX(24px); pointer-events: none; transition-timing-function: var(--ease-back); }
+    @starting-style { .crm-panel-host:not([hidden]) { opacity: 0; transform: translateX(24px); } }
+  }
+}

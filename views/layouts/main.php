@@ -22,7 +22,8 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-cyrillic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jetbrainsmono-latin.woff2" crossorigin>
 <?php // Synchronous in <head> so data-theme is stamped on <html> BEFORE the CSS below evaluates — prevents a light/dark flash for users with cookie=auto. See public/assets/js/theme-init.js. ?>
-<script src="/assets/js/theme-init.js"></script>
+<script src="<?= e(asset_url('/assets/js/theme-init.js')) ?>"></script>
+<?= js_import_map() ?>
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/base.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/layout.css')) ?>">
@@ -41,8 +42,10 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/utilities.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/polish.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/tables.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sidebar-touch.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/compass.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/knowledge.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/knowledge-editor.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/participants.css')) ?>">
@@ -115,9 +118,9 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
       // lets us drop the old `window.__otack*Init` guards. These files change
       // rarely; production deploys that touch them should bust browser cache
       // via the HTTP layer (nginx ETag / Cache-Control) rather than `?v=`. ?>
-<script type="module" src="/assets/js/ui.js"></script>
-<script type="module" src="/assets/js/wysiwyg.js"></script>
-<script type="module" src="/assets/js/sidebar-groups.js"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/ui.js')) ?>"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/wysiwyg.js')) ?>"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/sidebar-groups.js')) ?>"></script>
 <script type="module" src="<?= e(asset_url('/assets/js/tabs-scroll.js')) ?>"></script>
 </body>
 </html>

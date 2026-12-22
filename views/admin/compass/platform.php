@@ -5,7 +5,7 @@
 // /admin/compass/platform with a `section` discriminator.
 ?>
 <?php include APP_ROOT . '/views/partials/compass-tabs.php'; ?>
-<div class="brief brief--wide">
+<div class="compass-page">
 
   <?php if (!empty($saved)): ?>
     <div class="alert alert--success">
@@ -40,26 +40,31 @@
     <form method="post" action="/admin/compass/platform">
       <?= csrf_field($csrfToken) ?>
       <input type="hidden" name="section" value="auth">
-      <label class="checkbox-row">
-        <input type="checkbox" name="enable_login_hash" value="1" <?= $config['LOGIN_HASH_SET'] ? 'checked' : '' ?>>
-        <span>
-          <strong><?= e(t('install.security.login_hash_label')) ?></strong>
-          <small class="muted"><?= e(t('install.security.login_hash_hint')) ?></small>
-        </span>
-      </label>
-      <?php if ($config['LOGIN_HASH_SET']): ?>
-        <p class="muted fz-12 m-0">
-          <?= e(t('platform.auth.login_hash_current')) ?>:
-          <code data-login-hash-value><?= e($config['LOGIN_HASH_MASK']) ?></code>
-        </p>
-      <?php endif; ?>
+      <div class="compass-check">
+        <label class="compass-check__row">
+          <input type="checkbox" name="enable_login_hash" value="1" aria-describedby="f-login-hash-hint" <?= $config['LOGIN_HASH_SET'] ? 'checked' : '' ?>>
+          <span><?= e(t('install.security.login_hash_label')) ?></span>
+        </label>
+        <p class="compass-check__hint" id="f-login-hash-hint"><?= e(t('platform.auth.login_hash_hint')) ?></p>
+        <?php if (($newLoginUrl ?? '') !== ''): ?>
+          <div class="alert alert--success compass-check__hint" role="status">
+            <p class="m-0"><?= e(t('platform.auth.login_hash_new')) ?></p>
+            <code data-login-url><?= e($newLoginUrl) ?></code>
+          </div>
+        <?php elseif ($config['LOGIN_HASH_SET']): ?>
+          <p class="compass-check__hint">
+            <?= e(t('platform.auth.login_hash_current')) ?>:
+            <code data-login-hash-value><?= e($config['LOGIN_HASH_MASK']) ?></code>
+          </p>
+        <?php endif; ?>
+      </div>
       <div>
         <button type="submit" class="btn btn--primary" data-action="save-auth">
           <?= e(t('platform.action.save')) ?>
         </button>
       </div>
     </form>
-    <form method="post" action="/admin/compass/platform" class="mt-12">
+    <form method="post" action="/admin/compass/platform" class="compass-card__part">
       <?= csrf_field($csrfToken) ?>
       <input type="hidden" name="section" value="rotate-app-secret">
       <p class="muted fz-12 m-0"><?= e(t('platform.warn.app_secret_rotation')) ?></p>
@@ -85,15 +90,15 @@
     <form method="post" action="/admin/compass/platform">
       <?= csrf_field($csrfToken) ?>
       <input type="hidden" name="section" value="urls">
-      <label>
-        <span><?= e(t('platform.urls.app_url')) ?></span>
-        <input class="input" name="app_url" type="url" value="<?= e($config['APP_URL']) ?>">
-      </label>
-      <label>
-        <span><?= e(t('platform.urls.trusted_proxies')) ?></span>
-        <input class="input" name="trusted_proxies" value="<?= e($config['TRUSTED_PROXIES']) ?>">
-        <small class="muted"><?= e(t('platform.urls.trusted_proxies_hint')) ?></small>
-      </label>
+      <div class="field">
+        <label for="f-app-url"><?= e(t('platform.urls.app_url')) ?></label>
+        <input id="f-app-url" class="input" name="app_url" type="url" value="<?= e($config['APP_URL']) ?>">
+      </div>
+      <div class="field">
+        <label for="f-trusted-proxies"><?= e(t('platform.urls.trusted_proxies')) ?></label>
+        <input id="f-trusted-proxies" class="input" name="trusted_proxies" value="<?= e($config['TRUSTED_PROXIES']) ?>">
+        <span class="field__hint"><?= e(t('platform.urls.trusted_proxies_hint')) ?></span>
+      </div>
       <div>
         <button type="submit" class="btn btn--primary" data-action="save-urls">
           <?= e(t('platform.action.save')) ?>
@@ -110,16 +115,16 @@
     <form method="post" action="/admin/compass/platform">
       <?= csrf_field($csrfToken) ?>
       <input type="hidden" name="section" value="telegram">
-      <label>
-        <span><?= e(t('platform.telegram.bot_token')) ?></span>
-        <input class="input" type="text" name="tg_bot_token"
+      <div class="field">
+        <label for="f-tg-bot-token"><?= e(t('platform.telegram.bot_token')) ?></label>
+        <input id="f-tg-bot-token" class="input" type="text" name="tg_bot_token"
                value="<?= e($config['TG_BOT_TOKEN_MASK']) ?>" autocomplete="off">
-        <small class="muted"><?= e(t('platform.telegram.bot_token_hint')) ?></small>
-      </label>
-      <label>
-        <span><?= e(t('platform.telegram.chat_id')) ?></span>
-        <input class="input" name="tg_chat_id" value="<?= e($config['TG_CHAT_ID']) ?>" pattern="-?\d*">
-      </label>
+        <span class="field__hint"><?= e(t('platform.telegram.bot_token_hint')) ?></span>
+      </div>
+      <div class="field">
+        <label for="f-tg-chat-id"><?= e(t('platform.telegram.chat_id')) ?></label>
+        <input id="f-tg-chat-id" class="input" name="tg_chat_id" value="<?= e($config['TG_CHAT_ID']) ?>" pattern="-?\d*">
+      </div>
       <div>
         <button type="submit" class="btn btn--primary" data-action="save-telegram">
           <?= e(t('platform.action.save')) ?>
@@ -136,20 +141,20 @@
     <form method="post" action="/admin/compass/platform">
       <?= csrf_field($csrfToken) ?>
       <input type="hidden" name="section" value="updates">
-      <label class="checkbox-row">
+      <label class="compass-check__row">
         <input type="checkbox" name="update_enabled" value="1" <?= $config['UPDATE_ENABLED'] ? 'checked' : '' ?>>
         <span><?= e(t('platform.updates.enabled')) ?></span>
       </label>
-      <label>
-        <span><?= e(t('platform.updates.check_interval')) ?></span>
-        <input class="input" type="number" name="update_check_interval"
+      <div class="field">
+        <label for="f-update-check-interval"><?= e(t('platform.updates.check_interval')) ?></label>
+        <input id="f-update-check-interval" class="input" type="number" name="update_check_interval"
                value="<?= (int)$config['UPDATE_CHECK_INTERVAL'] ?>" min="0">
-      </label>
-      <label>
-        <span><?= e(t('platform.updates.backup_keep')) ?></span>
-        <input class="input" type="number" name="update_backup_keep"
+      </div>
+      <div class="field">
+        <label for="f-update-backup-keep"><?= e(t('platform.updates.backup_keep')) ?></label>
+        <input id="f-update-backup-keep" class="input" type="number" name="update_backup_keep"
                value="<?= (int)$config['UPDATE_BACKUP_KEEP'] ?>" min="0">
-      </label>
+      </div>
       <div>
         <button type="submit" class="btn btn--primary" data-action="save-updates">
           <?= e(t('platform.action.save')) ?>

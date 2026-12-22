@@ -6,19 +6,21 @@ foreach ($columns as $c) {
     if ((int)($c['is_backlog'] ?? 0) === 1) { $backlogCol = $c; }
     else { $boardColumns[] = $c; }
 }
+// $tasksByCol holds only the first portion of each column; totals come from $columnCounts.
 $backlogTasks = $backlogCol ? ($tasksByCol[(int)$backlogCol['id']] ?? []) : [];
+$backlogTotal = $backlogCol ? ($columnCounts[(int)$backlogCol['id']] ?? 0) : 0;
 
 // Count open tasks on the board (every non-Done, non-Backlog column).
 $openBoardTasks = 0;
 foreach ($boardColumns as $c) {
     if ((int)($c['is_done'] ?? 0) === 1) continue;
-    $openBoardTasks += count($tasksByCol[(int)$c['id']] ?? []);
+    $openBoardTasks += $columnCounts[(int)$c['id']] ?? 0;
 }
 
 ?>
 <?php
   $boardOpenCount = $openBoardTasks;
-  $backlogCount   = count($backlogTasks);
+  $backlogCount   = $backlogTotal;
   require APP_ROOT . '/views/partials/project-tabs.php';
 ?>
 
@@ -48,21 +50,20 @@ foreach ($boardColumns as $c) {
     </button>
     <?php $search = ['placeholder' => t('projects.kanban.task_search'), 'attrs' => 'data-task-search', 'button' => 'data-task-search-submit']; require APP_ROOT . '/views/partials/search-field.php'; ?>
   </div>
-  <?php $anyTasks = (bool)array_filter($boardColumns, fn($c) => !empty($tasksByCol[$c['id']])); // all empty → no strips ?>
+  <?php $anyTasks = (bool)array_filter($boardColumns, fn($c) => !empty($columnCounts[$c['id']])); // all empty → no strips ?>
   <?php $canEditColumns = \App\View\ViewerAccess::current()->canEditProject($project); ?>
   <div class="kanban" data-project-id="<?= (int)$project['id'] ?>" data-current-user-id="<?= (int)$currentUserId ?>">
     <?php foreach ($boardColumns as $col): ?>
-      <?php $colTasks = $tasksByCol[$col['id']] ?? []; ?>
-      <div class="kanban-col<?= $anyTasks && !$colTasks ? ' is-strip' : '' ?>" data-strip-col data-column-id="<?= (int)$col['id'] ?>"<?= !empty($col['is_done']) ? ' data-is-done="1"' : '' ?>>
+      <?php $colInitial = $tasksByCol[$col['id']] ?? []; $colTotal = $columnCounts[$col['id']] ?? 0; ?>
+      <div class="kanban-col<?= $anyTasks && !$colTotal ? ' is-strip' : '' ?>" data-strip-col data-column-id="<?= (int)$col['id'] ?>"<?= !empty($col['is_done']) ? ' data-is-done="1"' : '' ?>>
         <div class="kanban-col__head kanban-col-head">
           <?php if ($canEditColumns): ?><button type="button" class="kanban-col__drag" aria-label="<?= e(t('projects.kanban.col_reorder')) ?>" title="<?= e(t('projects.kanban.col_reorder_title')) ?>"><i class="fa-solid fa-grip-vertical"></i></button><?php endif; ?>
           <span class="kanban-col__dot dot" data-bg="<?= e($col['color']) ?>"></span>
           <span class="kanban-col__name name"><?= e($col['name']) ?></span>
-          <span class="kanban-col__count kanban-col-count"><?= count($colTasks) ?></span>
+          <span class="kanban-col__count kanban-col-count"><?= $colTotal ?></span>
           <?php if ($canEditColumns): ?><button type="button" class="btn-icon col-settings kanban-col__settings" data-column-id="<?= (int)$col['id'] ?>" aria-label="<?= e(t('projects.kanban.col_settings')) ?>"><i class="fa-solid fa-ellipsis"></i></button><?php endif; ?>
           <?php $stripName = (string)$col['name']; require APP_ROOT . '/views/partials/board-fold.php'; ?>
         </div>
-        <?php $kanbanInitial = 25; $colTotal = count($colTasks); $colInitial = array_slice($colTasks, 0, $kanbanInitial); ?>
         <div class="kanban-list kanban-col__list"
              data-column-id="<?= (int)$col['id'] ?>"
              data-loaded="<?= count($colInitial) ?>"
@@ -93,7 +94,7 @@ foreach ($boardColumns as $c) {
             <span class="kanban-col__hint"><?= e(t('projects.kanban.task_hint')) ?></span>
           </form>
         </div>
-        <?php $stripColor = (string)$col['color']; $stripTotal = count($colTasks); require APP_ROOT . '/views/partials/board-strip.php'; ?>
+        <?php $stripColor = (string)$col['color']; $stripTotal = $colTotal; require APP_ROOT . '/views/partials/board-strip.php'; ?>
       </div>
     <?php endforeach; ?>
     <?php if ($canEditColumns): ?><button type="button" class="btn btn--secondary add-column"><i class="fa-solid fa-plus"></i> <?= e(t('projects.kanban.add_column')) ?></button><?php endif; ?>
@@ -116,20 +117,19 @@ foreach ($boardColumns as $c) {
           <p class="empty-state__text"><?= e(t('tasks.empty.backlog')) ?></p>
         </div>
       <?php else: ?>
-        <?php $backlogInitial = 30; $backlogTotal = count($backlogTasks); $backlogChunk = array_slice($backlogTasks, 0, $backlogInitial); ?>
         <ul class="backlog__list"
             data-backlog-list
             data-column-id="<?= (int)$backlogCol['id'] ?>"
             data-project-id="<?= (int)$project['id'] ?>"
-            data-loaded="<?= count($backlogChunk) ?>"
+            data-loaded="<?= count($backlogTasks) ?>"
             data-total="<?= $backlogTotal ?>">
-          <?php foreach ($backlogChunk as $tk):
+          <?php foreach ($backlogTasks as $tk):
             $tags = ($taskTags ?? [])[(int)$tk['id']] ?? [];
             $meta = ($taskMeta ?? [])[(int)$tk['id']] ?? ['comments' => 0, 'attachments' => 0];
             $t = $tk;
             require APP_ROOT . '/views/partials/backlog-row.php';
           endforeach; ?>
-          <?php if ($backlogTotal > count($backlogChunk)): ?>
+          <?php if ($backlogTotal > count($backlogTasks)): ?>
             <li class="backlog__sentinel" data-backlog-sentinel><?= e(t('projects.kanban.loading_more')) ?></li>
           <?php endif; ?>
         </ul>
@@ -191,16 +191,17 @@ foreach ($boardColumns as $c) {
             require APP_ROOT . '/views/partials/attachment-list.php';
           ?>
         </footer>
-        <div class="overview-panel__section">
+      </section>
+      <section class="page-comments">
           <?php
             $entityType = 'project';
             $entityId   = (int)$project['id'];
             $comments   = $projectComments ?? [];
             // $canPost is pre-computed in ProjectController::show() and passed as a view variable
+            $earlier = $commentsEarlier ?? 0;
             // $commentAttachments passed from controller
             require APP_ROOT . '/views/partials/comment-thread.php';
           ?>
-        </div>
       </section>
     </div>
     <aside class="project-sidebar">

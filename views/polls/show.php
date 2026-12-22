@@ -13,9 +13,6 @@ $hasMore   = count($voters) < (int)$total;
 <div class="poll-show" data-poll-show data-poll-id="<?= $pollId ?>" data-poll-status="<?= e($statusKey) ?>">
 
   <div class="builder-toolbar">
-    <div class="builder-toolbar__left">
-      <a href="/polls" class="builder-toolbar__back"><i class="fa-solid fa-arrow-left"></i> <?= e(t('polls.all_polls_link')) ?></a>
-    </div>
     <div class="builder-toolbar__right">
       <?php if ($statusKey === 'active'): ?>
         <button type="button" class="btn btn--secondary" data-action="close-poll"

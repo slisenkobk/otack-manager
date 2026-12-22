@@ -1,5 +1,6 @@
 <?php
-// Inputs: $clients (rows + primary + totals lines), $query, $finance (admin: totals column).
+// Inputs: $clients (one page: rows + primary + totals lines), $query, $finance (admin: totals column), $page, $pages, $hrefBuilder.
+// A row opens the client card in a drawer (crm-client-drawer.js); the name is a real link for a new tab.
 $kindLabels = ['company' => t('crm_clients.kind.company'), 'person' => t('crm_clients.kind.person')];
 ?>
 <div class="page-actions head-with-actions" data-crm-clients>
@@ -9,6 +10,7 @@ $kindLabels = ['company' => t('crm_clients.kind.company'), 'person' => t('crm_cl
   </button>
 </div>
 
+<div data-client-list>
 <?php if (!$clients): ?>
   <div class="empty-state">
     <span class="empty-state__tag"><?= e(app_name()) ?></span>
@@ -34,16 +36,17 @@ $kindLabels = ['company' => t('crm_clients.kind.company'), 'person' => t('crm_cl
       </thead>
       <tbody>
         <?php foreach ($clients as $c): $p = $c['primary']; ?>
-          <tr>
+          <tr data-client-row="<?= (int)$c['id'] ?>">
             <td class="crm-table__main">
-              <a class="data-table__name crm-table__link" href="/crm/clients/<?= (int)$c['id'] ?>"><?= e($c['name']) ?></a>
+              <a class="data-table__name crm-table__link" href="/crm/clients/<?= (int)$c['id'] ?>" data-open-client="<?= (int)$c['id'] ?>"><?= e($c['name']) ?></a>
               <?php if (!empty($c['tax_id'])): ?><div class="data-table__sub"><?= e($c['tax_id']) ?></div><?php endif; ?>
             </td>
             <td data-label="<?= e(t('crm_clients.col.kind')) ?>"><?= e($kindLabels[$c['kind']] ?? $c['kind']) ?></td>
             <td class="crm-table__stack" data-label="<?= e(t('crm_clients.col.contact')) ?>">
               <?php if ($p): ?>
                 <span class="crm-table__contact"><?= e($p['name']) ?></span>
-                <?php foreach (['role', 'phone', 'email'] as $k): if ((string)$p[$k] !== ''): ?>
+                <?php if ((string)$p['role'] !== ''): ?><span class="crm-table__role"><?= e($p['role']) ?></span><?php endif; ?>
+                <?php foreach (['phone', 'email'] as $k): if ((string)$p[$k] !== ''): ?>
                   <div class="data-table__sub crm-table__sub crm-table__sub--<?= $k ?>"><?= e($p[$k]) ?></div>
                 <?php endif; endforeach; ?>
               <?php else: ?>
@@ -54,7 +57,7 @@ $kindLabels = ['company' => t('crm_clients.kind.company'), 'person' => t('crm_cl
             <?php if ($finance): ?>
               <td class="crm-table__num" data-label="<?= e(t('crm_clients.col.totals')) ?>">
                 <?php if ($c['totals']): foreach ($c['totals'] as $line): ?>
-                  <span class="crm-money mono"><?= e($line) ?></span>
+                  <span class="crm-money"><?= e($line) ?></span>
                 <?php endforeach; else: ?><span class="muted">&mdash;</span><?php endif; ?>
               </td>
             <?php endif; ?>
@@ -63,6 +66,9 @@ $kindLabels = ['company' => t('crm_clients.kind.company'), 'person' => t('crm_cl
       </tbody>
     </table>
   </div>
+  <?php require APP_ROOT . '/views/partials/pagination.php'; ?>
 <?php endif; ?>
+</div>
 
 <script type="module" src="<?= e(asset_url('/assets/js/crm-clients.js')) ?>"></script>
+<script type="module" src="<?= e(asset_url('/assets/js/crm-client-drawer.js')) ?>"></script>

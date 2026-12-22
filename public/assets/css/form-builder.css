@@ -14,7 +14,7 @@
 
 .builder-toolbar {
   position: sticky; top: 0; z-index: 30;
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: flex-end; align-items: center;
   gap: 12px;
   padding: 12px 0;
   margin: 0;
@@ -28,9 +28,7 @@
   box-shadow: 0 2px 10px -8px rgba(26, 22, 18, .15);
   padding: 10px 0;
 }
-.builder-toolbar__left, .builder-toolbar__right { display: flex; align-items: center; gap: 10px; }
-.builder-toolbar__back { color: var(--ink-3); text-decoration: none; font-size: 12px; }
-.builder-toolbar__back:hover { color: var(--ink-2); }
+.builder-toolbar__right { display: flex; align-items: center; gap: 10px; }
 
 .builder-panel {
   background: var(--bg-elevated);

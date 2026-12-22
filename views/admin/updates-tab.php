@@ -123,6 +123,7 @@ $installedAt = $currentVersion['installed_at'] ?? null;
           </tbody>
         </table>
       </div>
+      <?php ['page' => $page, 'pages' => $pages, 'hrefBuilder' => $hrefBuilder] = $historyPager; require APP_ROOT . '/views/partials/pagination.php'; ?>
     <?php endif; ?>
   </div>
 
@@ -182,6 +183,7 @@ $installedAt = $currentVersion['installed_at'] ?? null;
         </tbody>
       </table>
       </div>
+      <?php ['page' => $page, 'pages' => $pages, 'hrefBuilder' => $hrefBuilder] = $backupsPager; require APP_ROOT . '/views/partials/pagination.php'; ?>
     <?php endif; ?>
   </div>
 </section>

@@ -22,7 +22,7 @@ $themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e(app_name() . ' — ' . ($title ?? '')) ?></title>
 <link rel="icon" type="image/svg+xml" href="<?= e(app_favicon_href()) ?>">
-<script src="/assets/js/theme-init.js"></script>
+<script src="<?= e(asset_url('/assets/js/theme-init.js')) ?>"></script>
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/base.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/layout.css')) ?>">

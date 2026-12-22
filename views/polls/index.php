@@ -104,5 +104,6 @@ else: ?>
     <?php endforeach; ?>
   </div>
 <?php endif; ?>
+<?php require APP_ROOT . '/views/partials/pagination.php'; ?>
 
 <script type="module" src="<?= e(asset_url('/assets/js/polls-index.js')) ?>"></script>

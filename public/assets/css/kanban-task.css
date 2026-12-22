@@ -31,24 +31,6 @@
 .task-title.is-editable:focus,
 .project-title.is-editable:focus { border-bottom-color: var(--accent); }
 
-/* Task page: back-to-board link above tabs */
-.task-breadcrumb {
-  margin-bottom: var(--space-6);
-}
-.task-breadcrumb__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: var(--fz-micro);
-  letter-spacing: var(--ls-mono-strong);
-  text-transform: uppercase;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color var(--duration) var(--ease);
-}
-.task-breadcrumb__back:hover { color: var(--accent); }
-
 /* Project avatar — clickable to open colour picker */
 .project-avatar-edit {
   position: relative;

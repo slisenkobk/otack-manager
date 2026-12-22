@@ -8,9 +8,6 @@ $isDisabled = (int)$link['is_disabled'] === 1;
 <div class="form-builder" data-link-edit data-link-id="<?= (int)$link['id'] ?>">
 
   <div class="builder-toolbar" data-builder-toolbar>
-    <div class="builder-toolbar__left">
-      <a href="/links" class="builder-toolbar__back"><i class="fa-solid fa-arrow-left"></i> <?= e(t('links.all_links')) ?></a>
-    </div>
     <div class="builder-toolbar__right">
       <a class="btn btn--secondary" href="<?= e($publicUrl) ?>" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> <?= e(t('links.open_public')) ?></a>
       <button type="button" class="btn btn--primary submit" data-action="save-link"><i class="fa-solid fa-check"></i> <?= e(t('common.save')) ?></button>

@@ -32,25 +32,16 @@
 
 /* ─── Table ─── */
 .crm-list__count { margin: 0; font-size: var(--fz-small); color: var(--text-muted); }
-.crm-list__wrap {
-  overflow-x: auto;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-}
+.crm-list__wrap { overflow-x: auto; }
+/* Nine columns: closer to each other, so that they fit a laptop without scrolling. */
+@media (min-width: 701px) { .crm-ltable.crm-ltable :is(th, td):not(:first-child, :last-child) { padding-inline: var(--space-4); } }
 /* scroll affordance: edge shadows only while there is more to scroll that way (crm-list.js) */
 .crm-list__wrap.can-left  { box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .22); }
 .crm-list__wrap.can-right { box-shadow: inset -10px 0 8px -8px rgba(0, 0, 0, .22); }
 .crm-list__wrap.can-left.can-right { box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .22), inset -10px 0 8px -8px rgba(0, 0, 0, .22); }
-.crm-ltable { width: 100%; min-width: 880px; border-collapse: collapse; font-size: var(--fz-ui); }
-.crm-ltable th, .crm-ltable td { padding: var(--space-4) var(--space-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--rule); white-space: nowrap; }
-.crm-ltable th { background: var(--paper-2); font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
-.crm-ltable tbody tr:last-child td { border-bottom: 0; }
+.crm-ltable { min-width: 960px; }
+.crm-ltable tbody td { white-space: nowrap; }
 .crm-ltable tbody tr[data-row] { cursor: pointer; }
-.crm-ltable tbody tr[data-row]:hover { background: var(--paper-2); }
-.crm-list__sort { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-3); }
-.crm-list__sort i { font-size: 11px; opacity: .6; }
-.crm-ltable th[aria-sort="ascending"] .crm-list__sort, .crm-ltable th[aria-sort="descending"] .crm-list__sort { color: var(--text); }
-.crm-ltable th[aria-sort="ascending"] i, .crm-ltable th[aria-sort="descending"] i { opacity: 1; }
 .crm-ltable td.crm-list__main, .crm-ltable td.crm-list__wrapcell { white-space: normal; overflow-wrap: break-word; word-break: normal; min-width: 140px; }
 .crm-list__name { color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: break-word; word-break: normal; }
 .crm-list__name:hover { text-decoration: underline; }
@@ -61,27 +52,24 @@
 
 .crm-list__empty { display: grid; justify-items: start; gap: var(--space-4); padding: var(--space-8) 0; color: var(--text-2); }
 .crm-list__empty p { margin: 0; }
-.crm-list__pager { display: flex; align-items: center; gap: var(--space-5); }
-.crm-list__page { font-size: var(--fz-small); color: var(--text-muted); }
 
-/* ─── 641–1023px: first column stays while the table scrolls ─── */
-@media (min-width: 641px) and (max-width: 1023px) {
+/* ─── 701–1023px: first column stays while the table scrolls ─── */
+@media (min-width: 701px) and (max-width: 1023px) {
   .crm-ltable th:first-child, .crm-ltable td:first-child { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--rule), 4px 0 6px -4px rgba(0, 0, 0, .25); }
-  .crm-ltable td:first-child { background: var(--paper); }
-  .crm-ltable th:first-child { background: var(--paper-2); }
-  .crm-ltable tbody tr[data-row]:hover td:first-child { background: var(--paper-2); }
+  .crm-ltable td:first-child { background: var(--bg-elevated); }
+  .crm-ltable tbody tr[data-row]:hover td:first-child { background: color-mix(in srgb, var(--accent-tint) 35%, var(--bg-elevated)); }
 }
 
-/* ─── ≤640px: rows become cards (data-label) ─── */
-@media (max-width: 640px) {
-  .crm-list__wrap { border: 0; overflow: visible; }
+/* ─── ≤700px: rows become cards (data-label) ─── */
+@media (max-width: 700px) {
+  .crm-list__wrap { background: none; border: 0; box-shadow: none; overflow: visible; }
   .crm-ltable { min-width: 0; }
   .crm-ltable, .crm-ltable tbody, .crm-ltable tr, .crm-ltable td { display: block; width: 100%; }
   .crm-ltable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .crm-ltable tbody { display: grid; gap: var(--space-4); }
-  .crm-ltable tr { padding: var(--space-4) var(--space-5); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-md); }
-  .crm-ltable td { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); padding: var(--space-2) 0; border: 0; text-align: right; min-width: 0; }
-  .crm-ltable td { white-space: normal; }
+  .crm-ltable tbody tr { padding: var(--space-6); background: var(--bg-elevated); border: 1px solid var(--rule); border-radius: var(--radius-lg); }
+  .crm-ltable tbody td { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); padding: var(--space-2) 0; border: 0; border-radius: 0; text-align: right; min-width: 0; }
+  .crm-ltable tbody td { white-space: normal; }
   .crm-ltable td::before { font-family: var(--font-sans); font-variant-numeric: normal; letter-spacing: normal; font-weight: 400; content: attr(data-label); flex: 0 0 auto; font-size: var(--fz-small); color: var(--text-muted); text-align: left; }
   .crm-ltable td.crm-list__main { display: block; text-align: left; padding-bottom: var(--space-3); }
   .crm-ltable td.crm-list__main::before { content: none; }

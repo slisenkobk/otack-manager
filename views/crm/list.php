@@ -41,8 +41,8 @@ $hasFilters = $active > 0;
     </div>
   <?php else: ?>
     <p class="crm-list__count" role="status"><?= e(tn('crm.list.count', (int)$total)) ?></p>
-    <div class="crm-list__wrap">
-      <table class="crm-ltable">
+    <div class="data-table-wrap crm-list__wrap">
+      <table class="data-table crm-ltable">
         <thead><tr>
           <?php foreach ($cols as [$key, $label]):
             $sorted = $key !== null && ($f['sort'] === $key || ($f['sort'] === '' && $key === 'stage'));
@@ -50,7 +50,7 @@ $hasFilters = $active > 0;
             $nextDir = $sorted && $f['dir'] === 'asc' ? 'desc' : 'asc'; ?>
             <th scope="col"<?= $key !== null ? ' aria-sort="' . $aria . '"' : '' ?>>
               <?php if ($key !== null): ?>
-                <a class="crm-list__sort" href="<?= e($url(['sort' => $key, 'dir' => $nextDir, 'page' => null])) ?>" title="<?= e(t('crm.list.sort_by', ['col' => t($label)])) ?>">
+                <a class="data-table__sort crm-list__sort" href="<?= e($url(['sort' => $key, 'dir' => $nextDir, 'page' => null])) ?>" title="<?= e(t('crm.list.sort_by', ['col' => t($label)])) ?>">
                   <?= e(t($label)) ?><i class="fa-solid <?= $sorted ? ($f['dir'] === 'desc' ? 'fa-arrow-down' : 'fa-arrow-up') : 'fa-sort' ?>" aria-hidden="true"></i>
                 </a>
               <?php else: ?><?= e(t($label)) ?><?php endif; ?>
@@ -65,7 +65,7 @@ $hasFilters = $active > 0;
               <td data-label="<?= e(t('crm.list.col_type')) ?>"><?= !empty($r['type_name']) ? '<span class="crm-chip">' . e((string)$r['type_name']) . '</span>' : '<span class="crm-card__none">—</span>' ?></td>
               <td data-label="<?= e(t('crm.list.col_stage')) ?>"><span class="crm-list__stage"><span class="crm-col__dot" data-bg="<?= e((string)$r['stage_color']) ?>" aria-hidden="true"></span><?= e((string)$r['stage_name']) ?></span></td>
               <?php if ($money): ?>
-                <td data-label="<?= e(t('crm.list.col_amount')) ?>" class="crm-list__num mono"><?= (int)($r['amount_minor'] ?? 0) > 0 ? e(CrmMoney::format((int)$r['amount_minor'], (string)$r['currency'], $locale)) : '—' ?></td>
+                <td data-label="<?= e(t('crm.list.col_amount')) ?>" class="crm-list__num"><?= (int)($r['amount_minor'] ?? 0) > 0 ? e(CrmMoney::format((int)$r['amount_minor'], (string)$r['currency'], $locale)) : '—' ?></td>
                 <td data-label="<?= e(t('crm.list.col_payment')) ?>"><?php if ($pay): ?><span class="crm-pay crm-pay--<?= e($pay) ?>"><?= e(t('crm_board.pay.' . $pay)) ?></span><?php else: ?><span class="crm-card__none">—</span><?php endif; ?></td>
               <?php endif; ?>
               <td data-label="<?= e(t('crm.list.col_next')) ?>" class="crm-list__next"><?php require __DIR__ . '/list-next.php'; ?></td>
@@ -76,13 +76,11 @@ $hasFilters = $active > 0;
         </tbody>
       </table>
     </div>
-    <?php if ($pages > 1): ?>
-      <nav class="crm-list__pager" aria-label="<?= e(t('crm.list.pages_aria')) ?>">
-        <?php if ($f['page'] > 1): ?><a class="btn btn--secondary" rel="prev" href="<?= e($url(['page' => $f['page'] - 1 > 1 ? $f['page'] - 1 : null])) ?>"><?= e(t('crm.list.prev')) ?></a><?php endif; ?>
-        <span class="crm-list__page"><?= e(t('crm.list.page_of', ['p' => (string)$f['page'], 'n' => (string)$pages])) ?></span>
-        <?php if ($f['page'] < $pages): ?><a class="btn btn--secondary" rel="next" href="<?= e($url(['page' => $f['page'] + 1])) ?>"><?= e(t('crm.list.next')) ?></a><?php endif; ?>
-      </nav>
-    <?php endif; ?>
+    <?php
+      $page = (int)$f['page'];
+      $hrefBuilder = fn(int $n): string => $url(['page' => $n > 1 ? $n : null]);
+      require APP_ROOT . '/views/partials/pagination.php';
+    ?>
   <?php endif; ?>
 </div>
 <script type="module" src="<?= e(asset_url('/assets/js/crm-panel.js')) ?>"></script>

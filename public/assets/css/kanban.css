@@ -222,10 +222,10 @@ a.link-card *,
 /* Search header inside .custom-select__pop (sticky so it stays put when
    scrolling a long list — e.g. timezones). */
 .custom-select__search {
-  position: sticky; top: 0; z-index: 1;
+  position: sticky; top: calc(-1 * var(--space-2)); z-index: 1; /* over the list's own padding, or rows show above it */
   display: flex; align-items: center; gap: 8px;
   padding: 6px 10px;
-  margin: -4px -4px 4px;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) var(--space-2);
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
@@ -260,6 +260,11 @@ a.link-card *,
 .status-dot--planning { background: var(--blue);  box-shadow: 0 0 0 2px rgba(46, 90, 136, .18); }
 .status-dot--under_review { background: var(--yellow); box-shadow: 0 0 0 2px rgba(181, 135, 30, .18); }
 .status-dot--archived { background: var(--text-muted); }
+/* Submission statuses, same colours as .status--* */
+.status-dot--new { background: var(--blue); box-shadow: 0 0 0 2px rgba(46, 90, 136, .18); }
+.status-dot--in_progress { background: var(--yellow); box-shadow: 0 0 0 2px rgba(181, 135, 30, .18); }
+.status-dot--rejected, .status-dot--converted_task, .status-dot--converted_project { background: var(--accent); }
+.status-dot--done { background: var(--green); }
 
 /* ─── Color picker (input + square swatch) ───────────────────── */
 .color-picker-row {

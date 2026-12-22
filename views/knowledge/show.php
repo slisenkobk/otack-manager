@@ -6,11 +6,8 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
 ?>
 
 <div class="page-actions">
-  <a class="btn btn--ghost knowledge-back" href="/knowledge">
-    <i class="fa-solid fa-arrow-left"></i> <?= e(t('knowledge.title')) ?>
-  </a>
-  <div class="page-actions__right">
-    <a class="btn btn--ghost knowledge-back" href="/knowledge/<?= e(rawurlencode((string)$page['slug'])) ?>/versions">
+  <div class="page-actions__right knowledge-actions">
+    <a class="btn btn--ghost" href="/knowledge/<?= e(rawurlencode((string)$page['slug'])) ?>/versions">
       <i class="fa-solid fa-clock-rotate-left"></i>
       <?= e(t('knowledge.versions')) ?>
       <?php if ($versionsCount > 0): ?><span class="badge"><?= (int)$versionsCount ?></span><?php endif; ?>
@@ -65,10 +62,10 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
   </div>
 </article>
 
-<section class="knowledge-comments" data-knowledge-comments
+<section class="knowledge-comments page-comments" data-knowledge-comments
          data-entity-id="<?= (int)$page['id'] ?>"
          data-page-slug="<?= e((string)$page['slug']) ?>">
-  <h2 class="knowledge-comments__title"><?= e(t('knowledge.comments.title', ['n' => count($comments ?? [])])) ?></h2>
+  <h2 class="knowledge-comments__title"><?= e(t('knowledge.comments.title', ['n' => (int)($commentsTotal ?? 0)])) ?></h2>
 
   <form class="knowledge-comment-form" data-knowledge-comment-form>
     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
@@ -79,30 +76,13 @@ echo !empty($error)   ? flash_meta($error,   'error')   : '';
     </div>
   </form>
 
+  <?php if (($commentsEarlier ?? 0) > 0): ?>
+    <div class="activity-load-more" data-earlier>
+      <button type="button" class="btn btn--secondary"><?= e(t('comments.earlier', ['n' => (int)$commentsEarlier])) ?></button>
+    </div>
+  <?php endif; ?>
   <div class="knowledge-comment-list u-mt-space-5" data-comment-list>
-    <?php foreach (($comments ?? []) as $c): ?>
-      <?php
-        $authorAvatar = $c['author_avatar'] ?? null;
-        $authorName   = $c['author_name'] ?? '—';
-        $isMine       = (int)$c['user_id'] === (int)$user['id'];
-        $canDelete    = $isMine || ($user['role'] ?? '') === 'admin';
-      ?>
-      <div class="knowledge-comment" data-comment-id="<?= (int)$c['id'] ?>">
-        <div class="knowledge-comment__head">
-          <?= user_avatar_html((int)$c['user_id'], $authorName, $authorAvatar, 'sm') ?>
-          <strong><?= e($authorName) ?></strong>
-          <span class="muted fz-12"><?= e(fmt_datetime_full($c['created_at'])) ?></span>
-          <?php if ($canDelete): ?>
-            <button type="button" class="btn btn--ghost btn--sm ml-auto" data-action="delete-comment"
-                    data-confirm="<?= e(t('knowledge.comments.delete_confirm')) ?>"
-                    data-confirm-label="<?= e(t('common.delete')) ?>">
-              <i class="fa-solid fa-trash"></i>
-            </button>
-          <?php endif; ?>
-        </div>
-        <div class="knowledge-comment__body"><?= \App\Service\Markdown::render((string)$c['body']) ?></div>
-      </div>
-    <?php endforeach; ?>
+    <?php require APP_ROOT . '/views/partials/knowledge-comment-items.php'; ?>
   </div>
 </section>
 

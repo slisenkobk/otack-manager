@@ -310,7 +310,6 @@ pre.copyable.copyable--flash {
 .w-200              { width: 200px; }
 .w-140              { width: 140px; }
 .w-full-mt-8        { width: 100%; margin-top: 8px; }
-.data-table         { width: 100%; border-collapse: collapse; font-size: 13px; }
 .text-ink           { color: var(--ink); }
 .text-brand-underline { color: var(--brand); text-decoration: underline; }
 .text-accent-mb-12  { color: var(--accent); margin: 0 0 12px; }

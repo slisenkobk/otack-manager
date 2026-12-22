@@ -126,14 +126,6 @@
   .kanban-toolbar:has([data-task-search]) > .kanban-tagbar { flex: 1 1 100%; }
   .kanban-toolbar > .search-field { flex: 1 1 100%; width: 100%; min-width: 0; }
 
-  /* Back link stays on the left like everywhere else. */
-  .page-actions > .knowledge-back:first-child {
-    align-self: flex-start;
-    width: auto;
-    margin-left: 0;
-    padding-left: 0;
-  }
-
   /* Compass tables: every column on screen. */
   .data-table.data-table--fit { min-width: 0; }
   .data-table.data-table--fit thead th,
