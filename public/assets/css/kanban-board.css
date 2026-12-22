@@ -1,0 +1,432 @@
+/* kanban-board.css — project Kanban: board, toolbar, columns, cards,
+   quick-add, add-column. Loaded after kanban.css. */
+
+/* ─── §10 Kanban ─────────────────────────────────────────────── */
+
+/* Full-viewport kanban board: uses calc() to fill below topbar + section-head + tabs */
+.kanban {
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  overflow-y: hidden;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--space-4);
+}
+.kanban::-webkit-scrollbar { height: 6px; }
+.kanban::-webkit-scrollbar-track { background: var(--paper-2); }
+.kanban::-webkit-scrollbar-thumb { background: var(--rule-2); border-radius: 3px; }
+.kanban::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+/* Toolbar (filter bar) — flat white card with a hairline border, matches
+   the rest of the system without competing for attention. */
+.kanban-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-6);
+  flex-shrink: 0;
+}
+.kanban-tagbar {
+  display: flex;
+  gap: var(--space-3);
+  flex: 1;
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+.kanban-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius);
+}
+.kanban-search input { border: 0; padding: var(--space-3) 0; min-width: 200px; background: transparent; flex: 1; }
+.kanban-search--with-submit { padding-right: 2px; }
+.kanban-search__submit {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 11px;
+  transition: background var(--duration) var(--ease);
+}
+.kanban-search__submit:hover { background: var(--accent); }
+
+.kanban-sort-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+  flex-shrink: 0;
+}
+.kanban-sort-toggle:hover { color: var(--text); border-color: var(--ink-3); }
+.kanban-sort-toggle[data-sort="priority"] { color: var(--accent); border-color: var(--accent); }
+
+/* Column — full height of kanban row, internal scroll */
+.kanban-col {
+  flex: 0 0 300px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Column head — new BEM + legacy selectors */
+.kanban-col__head,
+.kanban-col-head {
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-shrink: 0;
+}
+.kanban-col__head .title,
+.kanban-col-head .title,
+.kanban-col__name {
+  font-family: var(--font-mono);
+  font-size: var(--fz-xs);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  color: var(--text-2);
+  font-weight: 700;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kanban-col__dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--bg, var(--rule-2));
+  flex-shrink: 0;
+}
+
+.kanban-col__count,
+.kanban-col-count {
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  font-weight: 700;
+  background: var(--paper-3);
+  color: var(--text-muted);
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  letter-spacing: var(--ls-mono);
+  flex: none;
+}
+
+/* Card list — scrolls internally */
+.kanban-list,
+.kanban-col__list {
+  flex: 1;
+  padding: var(--space-4);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+/* Pretty scrollbar for column lists */
+.kanban-col__list::-webkit-scrollbar,
+.kanban-list::-webkit-scrollbar { width: 6px; }
+.kanban-col__list::-webkit-scrollbar-track,
+.kanban-list::-webkit-scrollbar-track { background: transparent; }
+.kanban-col__list::-webkit-scrollbar-thumb,
+.kanban-list::-webkit-scrollbar-thumb { background: var(--rule-2); border-radius: 3px; }
+.kanban-col__list::-webkit-scrollbar-thumb:hover,
+.kanban-list::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+/* Empty column state */
+.kanban-empty {
+  font-size: var(--fz-xs);
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--space-8) 0;
+}
+
+/* Card */
+.kanban-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease),
+              box-shadow var(--duration) var(--ease),
+              transform var(--duration-fast) var(--ease);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  user-select: none;
+}
+.kanban-card:hover {
+  border-color: var(--ink-3);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.kanban-card:active { cursor: grabbing; }
+
+/* Cards in a "Done" column (column.is_done = 1) sit visually behind the
+   work-in-progress ones — they're still legible but read as background
+   noise. Hover restores full opacity so picking one up for inspection
+   isn't fighting the dim. */
+.kanban-col[data-is-done="1"] .kanban-card { opacity: 0.65; }
+.kanban-col[data-is-done="1"] .kanban-card:hover { opacity: 1; }
+
+/* Card content — legacy selectors (.k-title, .k-meta) */
+.kanban-card .k-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text);
+  margin: 0 0 var(--space-4);
+  line-height: 1.3;
+}
+.kanban-card .k-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fz-xs);
+  letter-spacing: var(--ls-mono);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  display: flex;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+/* New BEM card sub-elements */
+.kanban-card__row { display: flex; align-items: center; gap: var(--space-3); justify-content: space-between; }
+.kanban-card__id { font: 500 var(--fz-micro)/1 var(--font-mono); color: var(--text-muted); letter-spacing: var(--ls-mono); }
+.kanban-card__tag {
+  font: 500 var(--fz-micro)/1 var(--font-mono);
+  letter-spacing: var(--ls-mono);
+  text-transform: uppercase;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--tag-bg, var(--paper-2));
+  color: var(--tag, var(--text-2));
+}
+.kanban-card__id,
+.backlog__id,
+.task-header__id {
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  letter-spacing: var(--ls-mono-strong);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.kanban-card__id { display: block; margin-bottom: 4px; }
+.backlog__id { margin-right: 4px; flex-shrink: 0; }
+.task-header__id {
+  font-size: 13px;
+  padding: 4px 10px;
+  background: var(--accent-tint);
+  /* Use --accent-hover (darker brand) for AA contrast on --accent-tint —
+     the lighter --accent yielded 4.24:1 (Wave 9.1e Task 11). */
+  color: var(--accent-hover);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+/* Inline variant — sits inside the mono breadcrumb line, so it shrinks to
+   match the surrounding 11px uppercase typography. */
+.task-header__id--inline {
+  font-size: 10px;
+  padding: 2px 8px;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+/* Breadcrumb line above the task title. Replaces the old "/ Task #N" plain
+   text with project link + accent chip. */
+.task-breadcrumb-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 12px;
+}
+.task-breadcrumb-line__project {
+  color: var(--ink-3);
+  text-decoration: none;
+  transition: color .15s ease;
+}
+.task-breadcrumb-line__project:hover { color: var(--text); }
+.task-breadcrumb-line__sep { color: var(--text-muted); opacity: .6; }
+.kanban-card__title {
+  font-size: var(--fz-body);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.kanban-card__assignee { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fz-small); color: var(--text-2); }
+.kanban-card__meta { display: flex; justify-content: space-between; font-size: var(--fz-xs); color: var(--text-muted); font-family: var(--font-mono); }
+.kanban-card__counts { display: flex; gap: var(--space-5); }
+.kanban-card__counts i { margin-right: 3px; }
+
+/* Drag states — !important outranks SortableJS-set inline styles applied during drag */
+.kanban-ghost {
+  opacity: 0.35;
+  background: var(--brand-3) !important;
+  border-style: dashed;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+.kanban-dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+  box-shadow: var(--shadow-pop) !important;
+}
+
+.kanban-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: 4px;
+}
+.kanban-card__head .kanban-card__id { margin-bottom: 0; }
+.kanban-card__prio {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 var(--fz-micro)/1 var(--font-mono);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  color: var(--prio);
+}
+
+/* Highlight pulse — matches assystant ticket-pulse */
+/* !important outranks .kanban-card[data-priority]:not([data-priority="none"]) which has higher specificity */
+.kanban-card.is-highlight { animation: ticket-pulse 1.6s ease-out; border-color: var(--accent) !important; }
+@keyframes ticket-pulse {
+  0%   { box-shadow: 0 0 0 0 var(--brand-3); }
+  50%  { box-shadow: 0 0 0 6px var(--brand-3); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Quick-add footer */
+/* Ensure [hidden] on quick-add button/form is respected even with display override */
+.kanban-col__add[hidden],
+.kanban-col__form[hidden] { display: none !important; }
+.kanban-quickadd,
+.kanban-col__footer {
+  padding: var(--space-4);
+  border-top: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+.kanban-quickadd button,
+.kanban-col__add {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--rule-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  padding: var(--space-4) var(--space-5);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all var(--duration) var(--ease);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  text-align: left;
+}
+.kanban-quickadd button:hover,
+.kanban-col__add:hover { border-color: var(--accent); color: var(--accent); background: var(--brand-3); }
+
+.kanban-quickadd input { width: 100%; margin-top: var(--space-3); }
+.kanban-col__form { padding: var(--space-3) 0; }
+.kanban-col__hint { font-family: var(--font-mono); font-size: var(--fz-micro); color: var(--text-muted); margin-top: var(--space-2); display: block; }
+
+/* Column settings button (col-settings class used in tests) */
+.col-settings {
+  margin-left: auto;
+  flex: none;
+  width: 28px; height: 28px;
+  padding: 0;
+  display: inline-grid; place-items: center;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--duration) var(--ease);
+  font-size: 13px;
+}
+.col-settings:hover { color: var(--text); background: var(--paper); }
+
+/* Add column button — self-stretches to full kanban height */
+.add-column {
+  flex: 0 0 300px;
+  background: transparent;
+  border: 2px dashed var(--rule-2);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  font-size: var(--fz-small);
+  font-family: var(--font-mono);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
+}
+.add-column:hover { border-color: var(--ink-3); color: var(--text); }
+
+/* Kanban additions: tagbar scrollbar, search focus, card__due */
+.kanban-tagbar::-webkit-scrollbar { height: 4px; }
+.kanban-tagbar::-webkit-scrollbar-thumb { background: var(--rule-2); border-radius: 2px; }
+.kanban-search:focus-within {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--focus-ring-alpha);
+}
+.kanban-card__due { display: inline-flex; align-items: center; gap: 4px; }

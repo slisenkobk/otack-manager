@@ -9,6 +9,7 @@
 import { api, UI } from './ui.js';
 import { t, loadSortable, logSilent, withButtonBusy } from './utils.js';
 import { dispatchOpenProject } from './crm-open.js';
+import { initStrips, syncStrips, setTotal, bumpTotals, stripDrag } from './board-strips.js';
 
 const root = document.querySelector('[data-crm-board]');
 if (root) init();
@@ -18,6 +19,7 @@ function init() {
   const switcher = root.querySelector('[data-switcher]');
   const money = root.dataset.money === '1';
   let menu = null;
+  initStrips(board);
 
   const post = (url, body) => api(url, { method: 'POST', body: JSON.stringify(body || {}) });
   const cols = () => Array.from(board.querySelectorAll('[data-col]'));
@@ -51,6 +53,7 @@ function init() {
       const n = col.querySelector('[data-count]');
       n.textContent = String(c.total);
       n.setAttribute('aria-label', countLabel(c.total));
+      setTotal(col, c.total);
       const sums = col.querySelector('[data-sums]');
       if (sums && c.sums_text) {
         sums.replaceChildren(...c.sums_text.map(line => {
@@ -63,6 +66,7 @@ function init() {
       const opt = switcher && switcher.querySelector('option[value="' + c.stage_id + '"]');
       if (opt) opt.textContent = stageName(col) + ' (' + c.total + ')';
     });
+    syncStrips(board);
   }
 
   // ── move ────────────────────────────────────────────────────────────────
@@ -84,7 +88,9 @@ function init() {
   }
 
   function restore(card, fromList, index) {
+    const left = card.closest('[data-col]');
     card.remove();
+    if (left) refreshEmpty(left);
     const rest = cardsOf(fromList);
     fromList.insertBefore(card, rest[index] || fromList.querySelector(':scope > [data-empty]'));
     refreshEmpty(fromList.closest('[data-col]'));
@@ -97,12 +103,13 @@ function init() {
     if (evt.from === evt.to && evt.oldDraggableIndex === evt.newDraggableIndex) return;
     refreshEmpty(toCol);
     refreshEmpty(fromCol);
+    bumpTotals(board, fromCol, toCol);
     const prev = card.previousElementSibling && card.previousElementSibling.matches('[data-card]') ? card.previousElementSibling : null;
     const next = card.nextElementSibling && card.nextElementSibling.matches('[data-card]') ? card.nextElementSibling : null;
     card.classList.add('crm-card--busy');
     const ok = await sendMove(card, Number(toCol.dataset.stageId), prev && prev.dataset.projectId, next && next.dataset.projectId);
     card.classList.remove('crm-card--busy');
-    if (!ok) restore(card, evt.from, evt.oldDraggableIndex);
+    if (!ok) { restore(card, evt.from, evt.oldDraggableIndex); bumpTotals(board, toCol, fromCol); }
   }
 
   // "Move to…": the card goes to the end of the target stage.
@@ -113,14 +120,19 @@ function init() {
     if (!target) return;
     const toList = listOf(target);
     const keep = !hasMore(target);
-    if (keep) toList.insertBefore(card, toList.querySelector(':scope > [data-empty]'));
+    const fromCol = fromList.closest('[data-col]');
+    if (keep) {
+      toList.insertBefore(card, toList.querySelector(':scope > [data-empty]'));
+      bumpTotals(board, fromCol, target);
+      card.querySelector('[data-move-menu]').focus();
+    }
     refreshEmpty(target);
-    refreshEmpty(fromList.closest('[data-col]'));
+    refreshEmpty(fromCol);
     card.classList.add('crm-card--busy');
     const ok = await sendMove(card, stageId, null, null);
     card.classList.remove('crm-card--busy');
-    if (!ok && keep) restore(card, fromList, index);
-    if (ok && !keep) { card.remove(); refreshEmpty(fromList.closest('[data-col]')); }
+    if (!ok && keep) { restore(card, fromList, index); bumpTotals(board, target, fromCol); }
+    if (ok && !keep) { card.remove(); refreshEmpty(fromCol); }
   }
 
   loadSortable().then(Sortable => {
@@ -137,7 +149,7 @@ function init() {
         emptyInsertThreshold: 24,
         ghostClass: 'crm-card--ghost',
         dragClass: 'crm-card--drag',
-        onEnd: onDrop,
+        ...stripDrag(board, onDrop),
       });
     });
   }).catch(e => logSilent(e, 'crm-board.sortable'));

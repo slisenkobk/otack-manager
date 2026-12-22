@@ -2,14 +2,18 @@
 //
 // Loaded as `<script type="module">` from views/projects/show.php — auto-boots
 // against `.kanban` on script evaluation. The split moves logic into:
-//   - kanban-board.js   — per-card render, drag/drop, lazy-load, quick-add
+//   - kanban-board.js   — per-card render, drag/drop, quick-add
+//   - kanban-load.js    — column paging and header counts
 //   - kanban-toolbar.js — filter chips, search, mine-only, sort toggle
 //   - kanban-columns.js — add-column form, column settings modal, column drag
+//   - board-strips.js   — empty columns as strips (shared with /crm)
 //
 // Only `initKanban(root)` and `initHighlight()` are called from views/scripts;
 // `window.kanbanApplySort` is preserved for legacy callers.
 
-import { initLazyLoad, initSortable, initCardClick, initQuickAdd } from './kanban-board.js';
+import { initSortable, initCardClick, initQuickAdd } from './kanban-board.js';
+import { initLazyLoad } from './kanban-load.js';
+import { initStrips } from './board-strips.js';
 import { initToolbar, applySort } from './kanban-toolbar.js';
 import { initAddColumn, initColumnSettings, initColumnSortable } from './kanban-columns.js';
 
@@ -17,6 +21,7 @@ export function initKanban(root) {
   if (!root) return;
   root.querySelectorAll('.kanban-list').forEach(list => initSortable(root, list));
   initColumnSortable(root);
+  initStrips(root);
   initCardClick(root);
   initQuickAdd(root);
   initAddColumn(root);

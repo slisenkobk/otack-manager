@@ -1,20 +1,41 @@
 // kanban-toolbar.js — filter chips, search, mine-only toggle, sort toggle.
 //
 // Cross-module state:
-// - `recountVisible` is imported from `./kanban-board.js` (called after server
-//   filter or mine-only toggle changes card visibility). Functions are hoisted
-//   so the import-cycle with board.js resolves cleanly at call time.
-// - `_searchIds` is module-private: set by `applyFilter` after the server search
-//   request, read by the same call to decide per-card visibility. Not exposed.
+// - `renderCounts` / `loadAll` come from `./kanban-load.js`, which in turn reads
+//   the filter and sort state from here. Functions are hoisted so the
+//   import cycle resolves cleanly at call time.
+// - `_searchIds` / `_mineOnly` are module-private: the filter now in effect.
 // - `mineOnly` persists per-project in localStorage under `kanban-mine-<id>`.
 // - Sort mode persists per-project in localStorage under `kanban-sort-<id>`.
 
-import { logSilent } from './utils.js';
-import { recountVisible } from './kanban-board.js';
+import { UI } from './ui.js';
+import { logSilent, t } from './utils.js';
+import { renderCounts, loadAll } from './kanban-load.js';
 
 let _searchIds = null; // null = no server filter active; Set<int> otherwise
+let _mineOnly = false;
+let _request = 0;      // only the latest search answer is applied
+
+export function isFilterActive() {
+  return _searchIds !== null || _mineOnly;
+}
+
+export function applyVisibility(root) {
+  const meId = +(root.dataset.currentUserId || 0);
+  root.querySelectorAll('.kanban-card').forEach(card => {
+    const id = +(card.dataset.taskId || 0);
+    const assignee = +(card.dataset.assigneeId || 0);
+    const matchesServer = _searchIds === null || _searchIds.has(id);
+    // "Mine" = responsible (assignee) or one of the task's participants.
+    const participants = (card.dataset.participantIds || '').split(',').map(Number).filter(Boolean);
+    const matchesMine = !_mineOnly || assignee === meId || participants.includes(meId);
+    card.style.display = matchesServer && matchesMine ? '' : 'none';
+  });
+}
 
 async function applyFilter(root, q, tag, mineOnly) {
+  const request = ++_request;
+  let ids = null;
   // Hit server when there's a text query OR tag — server-side filtering & case-insensitive.
   if (q || tag) {
     const projectId = root.dataset.projectId;
@@ -26,23 +47,20 @@ async function applyFilter(root, q, tag, mineOnly) {
         headers: { 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' },
       });
       const data = await res.json();
-      _searchIds = data.ids ? new Set(data.ids) : null;
-    } catch { _searchIds = null; }
-  } else {
-    _searchIds = null;
+      if (!res.ok || !Array.isArray(data.ids)) throw new Error('HTTP ' + res.status);
+      ids = new Set(data.ids);
+    } catch (e) {
+      logSilent(e, 'kanban.search');
+      if (request === _request) UI.toast(t('js.toast.task_search_failed'), 'error');
+      ids = _searchIds; // keep what was shown: never silently show everything
+    }
   }
-  const cards = root.querySelectorAll('.kanban-card');
-  const meId = +(root.dataset.currentUserId || 0);
-  cards.forEach(card => {
-    const id = +(card.dataset.taskId || 0);
-    const assignee = +(card.dataset.assigneeId || 0);
-    const matchesServer = _searchIds === null || _searchIds.has(id);
-    // "Mine" = responsible (assignee) or one of the task's participants.
-    const participants = (card.dataset.participantIds || '').split(',').map(Number).filter(Boolean);
-    const matchesMine = !mineOnly || assignee === meId || participants.includes(meId);
-    card.style.display = matchesServer && matchesMine ? '' : 'none';
-  });
-  recountVisible(root);
+  if (request !== _request) return;
+  _searchIds = ids;
+  _mineOnly = mineOnly;
+  applyVisibility(root);
+  renderCounts(root);
+  if (isFilterActive()) loadAll(root);
 }
 
 export function initToolbar(root) {
@@ -125,6 +143,10 @@ export function initToolbar(root) {
   }
 }
 
+export function sortMode() {
+  return document.querySelector('[data-sort-toggle]')?.dataset.sort || 'manual';
+}
+
 const PRIO_WEIGHT = { urgent: 4, high: 3, medium: 2, low: 1, none: 0 };
 export function applySort(root, mode) {
   root.querySelectorAll('.kanban-list').forEach(list => {
@@ -150,5 +172,7 @@ export function applySort(root, mode) {
       cards.sort((a, b) => (+a.dataset.position || 0) - (+b.dataset.position || 0));
     }
     cards.forEach(c => list.appendChild(c));
+    const sentinel = list.querySelector('[data-load-sentinel]');
+    if (sentinel) list.appendChild(sentinel); // the next page always lands last
   });
 }

@@ -14,7 +14,7 @@ export async function initColumnSortable(root) {
   const Sortable = await loadSortable();
   Sortable.create(root, {
     animation: 150,
-    handle: '.kanban-col__drag',
+    handle: '.kanban-col__drag, .board-strip', // a collapsed column is dragged by itself
     draggable: '.kanban-col',
     ghostClass: 'kanban-col-ghost',
     dragClass: 'kanban-col-dragging',

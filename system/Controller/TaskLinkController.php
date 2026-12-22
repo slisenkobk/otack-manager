@@ -52,15 +52,14 @@ final class TaskLinkController extends BaseController {
                         INNER JOIN task_tag_map m ON m.task_id = t.id
                         INNER JOIN tags g ON g.id = m.tag_id
                         WHERE t.project_id = ? AND LOWER(g.name) = LOWER(?)"
-                      . ($q !== '' ? " AND LOWER(t.title) LIKE ?" : "")
-                      . " LIMIT 200";
+                      . ($q !== '' ? " AND LOWER(t.title) LIKE ?" : "");
                 $p = [$projectId, $tag];
                 if ($q !== '') $p[] = '%' . $qLower . '%';
                 $stmt = $db->prepare($sql);
                 $stmt->execute($p);
             } else {
                 $stmt = $db->prepare(
-                    "SELECT id FROM tasks WHERE project_id = ? AND LOWER(title) LIKE ? LIMIT 200"
+                    "SELECT id FROM tasks WHERE project_id = ? AND LOWER(title) LIKE ?"
                 );
                 $stmt->execute([$projectId, '%' . $qLower . '%']);
             }

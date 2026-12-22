@@ -1,0 +1,161 @@
+/* kanban-task.css — task and project pages: editable titles, breadcrumb,
+   project avatar, open-tasks indicator, sidebar. Loaded after kanban-badges.css. */
+
+/* Editable inline titles (task title / project title) — Wave 9.1e Task 3
+   moved the static typography off `style=""` so we can run CSP nonce-only. */
+.task-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin: 0;
+  outline: none;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed transparent;
+}
+.project-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  outline: none;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed transparent;
+  flex: 1;
+  min-width: 0;
+}
+.task-title.is-editable,
+.project-title.is-editable { cursor: text; }
+.task-title.is-editable:hover,
+.project-title.is-editable:hover { border-bottom-color: var(--rule-2); }
+.task-title.is-editable:focus,
+.project-title.is-editable:focus { border-bottom-color: var(--accent); }
+
+/* Task page: back-to-board link above tabs */
+.task-breadcrumb {
+  margin-bottom: var(--space-6);
+}
+.task-breadcrumb__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--duration) var(--ease);
+}
+.task-breadcrumb__back:hover { color: var(--accent); }
+
+/* Project avatar — clickable to open colour picker */
+.project-avatar-edit {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+.project-avatar-edit .project-avatar {
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+.project-avatar-edit:hover .project-avatar {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rule-2) 70%, transparent);
+}
+.project-avatar-edit input[type="color"] {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+/* Open tasks indicator on project card */
+.card__tasks {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: auto;
+  padding: 4px 0;
+  flex-wrap: wrap;
+}
+.card__tasks-caption {
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  color: var(--text-2);
+  font-weight: 700;
+  margin-right: 2px;
+}
+.card__tasks-caption::after { content: ':'; margin-left: 1px; }
+.card__tasks-num {
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  font-weight: 700;
+  letter-spacing: var(--ls-mono-strong);
+  line-height: 1;
+  color: var(--accent);
+}
+.card__tasks-label {
+  font-family: var(--font-mono);
+  font-size: var(--fz-micro);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ─── Wave 9.1e — tasks/projects static-style sweep (Group B) ───
+   Static inline styles → semantic classes (CSP nonce-only prep). */
+
+/* Task header — spacing below the title block (was inline margin). */
+.task-header { margin: 0 0 24px; }
+
+/* Sub-status badge row above the task title. */
+.task-sub-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+/* Linked-tasks panel header sits flush against the section padding. */
+.overview-panel__head--linked { padding: 0 0 var(--space-6); }
+
+/* Sidebar shell shared by task-detail + project-overview. The base
+   .task-sidebar / .project-sidebar selectors used to be empty hooks; the
+   border/padding/background were carried inline. */
+.task-sidebar,
+.project-sidebar {
+  border: 1px solid var(--rule);
+  padding: 18px;
+  background: var(--paper);
+  border-radius: var(--radius-xs);
+}
+
+/* "Created by … / timestamp" metadata block at the bottom of the
+   task sidebar. */
+.entity-meta-block {
+  border-top: 1px solid var(--rule);
+  padding-top: 6px;
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.entity-meta-block strong { color: var(--ink-2); }
+.entity-meta-block__time {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+}
+
+/* Project overview — header row (avatar + editable title). */
+.project-overview__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
