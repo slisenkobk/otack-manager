@@ -1,5 +1,5 @@
 <?php
-// Filter row: every choice is a plain GET link (works without JS). Inputs: $f, $links, $tags, $clients, $mode, $resetUrl.
+// Search and filter row: every choice is a plain GET link (works without JS). Inputs: $f, $links, $tags, $clients, $mode, $page, $resetUrl.
 $dropdown = function (string $name, string $label, array $options, string $current, string $class = ''): void { ?>
   <details class="custom-select pl-filter<?= $class !== '' ? ' ' . e($class) : '' ?>" data-menu data-filter="<?= e($name) ?>">
     <summary class="custom-select__btn">
@@ -36,8 +36,18 @@ $selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 
 ?>
 <?php $active = ($f['client'] > 0) + ($f['tag'] > 0) + ($f['days'] > 0); ?>
 <div class="pl-bar" data-filter-bar>
+  <form method="get" action="/projects" class="kanban-search kanban-search--with-submit pl-search" role="search">
+    <?php $keep = $links->params(['q' => null]); foreach ($keep as $k => $v): ?>
+      <input type="hidden" name="<?= e((string)$k) ?>" value="<?= e((string)$v) ?>">
+    <?php endforeach; ?>
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input class="input input--inline" name="q" maxlength="100" placeholder="<?= e(t('projects.search_placeholder')) ?>" aria-label="<?= e(t('projects.search_placeholder')) ?>" value="<?= e($f['q']) ?>" data-project-search>
+    <kbd class="pl-kbd" aria-hidden="true">/</kbd>
+    <button type="submit" class="kanban-search__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
+  </form>
+  <div class="pl-fold">
   <button type="button" class="btn btn--secondary pl-toggle" data-action="toggle-filters" aria-expanded="false" aria-controls="pl-filters">
-    <i class="fa-solid fa-sliders" aria-hidden="true"></i> <?= e(t('projects.list.filters')) ?><?php if ($active): ?> <span class="pl-toggle__n"><?= $active ?></span><?php endif; ?>
+    <i class="fa-solid fa-sliders" aria-hidden="true"></i> <span class="pl-toggle__text"><?= e(t('projects.list.filters')) ?></span><?php if ($active): ?> <span class="pl-toggle__n"><?= $active ?></span><?php endif; ?>
   </button>
   <div class="pl-filters" id="pl-filters">
   <?php
@@ -45,7 +55,8 @@ $selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 
   $dropdown('tag', t('projects.list.filter_tag'), $choices('tag', t('projects.list.any'), $tags), (string)$f['tag']);
   $dropdown('days', t('projects.list.filter_days'), $days, (string)$f['days']);
   ?>
-  <?php if ($selected): ?><a class="btn btn--ghost pl-reset" href="<?= e($resetUrl) ?>"><?= e(t('common.reset')) ?></a><?php endif; ?>
+  <?php if ($selected): ?><a class="btn btn--ghost pl-reset" href="<?= e($resetUrl) ?>" title="<?= e(t('common.reset')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i> <span><?= e(t('common.reset')) ?></span></a><?php endif; ?>
+  </div>
   </div>
   <div class="pl-bar__end">
     <div class="pl-sort">
@@ -58,8 +69,8 @@ $selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 
     </div>
     <div class="pl-viewsw" role="group" aria-label="<?= e(t('projects.list.view_aria')) ?>">
       <?php foreach (['list' => ['fa-list', t('projects.list.view_list')], 'cards' => ['fa-table-cells-large', t('projects.list.view_cards')]] as $v => [$ico, $text]): ?>
-        <a class="pl-viewsw__opt<?= $mode === $v ? ' is-active' : '' ?>" href="<?= e($links->url(['view' => $v, 'page' => $page])) ?>"<?= $mode === $v ? ' aria-current="true"' : '' ?>>
-          <i class="fa-solid <?= $ico ?>" aria-hidden="true"></i> <?= e($text) ?>
+        <a class="pl-viewsw__opt<?= $mode === $v ? ' is-active' : '' ?>" title="<?= e($text) ?>" href="<?= e($links->url(['view' => $v, 'page' => $page])) ?>"<?= $mode === $v ? ' aria-current="true"' : '' ?>>
+          <i class="fa-solid <?= $ico ?>" aria-hidden="true"></i> <span><?= e($text) ?></span>
         </a>
       <?php endforeach; ?>
     </div>

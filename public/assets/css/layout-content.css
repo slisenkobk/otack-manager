@@ -4,7 +4,7 @@
 .attachments-section {
   position: relative;
   border: 2px dashed transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 4px;
   margin: -4px;
   transition: border-color .2s ease, background .2s ease;
@@ -33,7 +33,7 @@
   text-transform: uppercase;
   letter-spacing: var(--ls-mono-strong);
   color: var(--ink-2);
-  border-radius: 6px;
+  border-radius: var(--radius);
   z-index: 5;
   pointer-events: none;
   backdrop-filter: blur(2px);

@@ -11,7 +11,7 @@ document.querySelectorAll('.members-section').forEach(section => {
   section.querySelectorAll('[data-action="remove-member"]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const userId = btn.dataset.userId;
-      if (!await UI.confirm(t('js.confirm.remove_member'))) return;
+      if (!await UI.confirm(t('js.confirm.remove_member'), { danger: true, confirmLabel: t('js.common.remove') })) return;
       try {
         await api('/api/projects/' + projectId + '/members/' + userId + '/delete', { method: 'POST' });
         UI.toast(t('js.toast.member_removed'), 'success');

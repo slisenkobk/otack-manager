@@ -351,7 +351,7 @@
   gap: var(--space-6);
   padding: 8px 12px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--paper);
   text-decoration: none;
   color: inherit;
@@ -390,7 +390,7 @@
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 }
 .linked-task__remove:hover { background: var(--paper-3, var(--paper-2)); color: var(--danger, #b94d3c); }
@@ -413,7 +413,7 @@
   max-height: 260px;
   overflow-y: auto;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--paper);
   display: none;
 }

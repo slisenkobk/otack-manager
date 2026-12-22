@@ -172,7 +172,7 @@
   padding: 12px 14px;
   background: #f3faf4;
   border: 1px solid #c8e6c9;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .db-migrate-plan       { margin-bottom: 18px; }
 .db-migrate-table-cell { font-family: var(--font-mono); font-size: 13px; }
@@ -195,7 +195,7 @@
 .db-migrate-env-block {
   background: var(--paper-3, #0f0f0f0a);
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   overflow: auto;
   font-size: 12px;
 }

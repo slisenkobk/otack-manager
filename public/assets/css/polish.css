@@ -512,7 +512,7 @@
 .poll-stats__bar {
   height: 8px;
   background: var(--ink-9, #efece6);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   overflow: hidden;
 }
 .poll-stats__bar-fill {

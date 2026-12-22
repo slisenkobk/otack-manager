@@ -27,6 +27,7 @@ $themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/base.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/layout.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/layout-content.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/form-builder.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/forms.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/briefs.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/buttons-sections.css')) ?>">
@@ -36,6 +37,8 @@ $themeAttr = ($themePref === 'auto') ? '' : ' data-theme="' . $themePref . '"';
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/widgets.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/sweep.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/modal-toast.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/dialogs.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/admin-look.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/install.css')) ?>">
 <?= app_brand_style_tag() ?>
 <meta name="csrf-token" content="<?= e($csrfToken ?? '') ?>">

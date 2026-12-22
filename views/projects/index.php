@@ -12,7 +12,7 @@ $tabs = [
     'archived'     => t('projects.list.tab.archived'),
 ];
 ?>
-<div class="page-actions">
+<div class="page-actions pl-top">
   <nav class="project-tabs project-tabs--inline project-tabs--scroll" aria-label="<?= e(t('projects.list.tabs_aria')) ?>">
     <?php foreach ($tabs as $code => $label): ?>
       <a class="project-tab<?= $f['status'] === $code ? ' is-active' : '' ?>" href="<?= e($links->url(['status' => $code])) ?>"<?= $f['status'] === $code ? ' aria-current="page"' : '' ?>>
@@ -21,23 +21,14 @@ $tabs = [
     <?php endforeach; ?>
   </nav>
   <div class="page-actions__right">
-    <form method="get" action="/projects" class="kanban-search kanban-search--with-submit m-0" role="search">
-      <?php $keep = $links->params(['q' => null]); foreach ($keep as $k => $v): ?>
-        <input type="hidden" name="<?= e((string)$k) ?>" value="<?= e((string)$v) ?>">
-      <?php endforeach; ?>
-      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-      <input class="input input--inline" name="q" maxlength="100" placeholder="<?= e(t('projects.search_placeholder')) ?>" aria-label="<?= e(t('projects.search_placeholder')) ?>" value="<?= e($f['q']) ?>" data-project-search>
-      <kbd class="pl-kbd" aria-hidden="true">/</kbd>
-      <button type="submit" class="kanban-search__submit" aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
-    </form>
     <?php if (!empty($canCreateProject)): ?>
-      <button type="button" class="btn btn--secondary" data-action="new-project"
+      <button type="button" class="btn btn--secondary pl-new" data-action="new-project"
         data-label-title="<?= e(t('projects.new_project')) ?>"
         data-label-name="<?= e(t('projects.form.name')) ?>"
         data-label-description="<?= e(t('projects.form.description')) ?>"
         data-label-color="<?= e(t('projects.form.color')) ?>"
         data-label-submit="<?= e(t('projects.form.save')) ?>"
-        data-label-cancel="<?= e(t('common.cancel')) ?>"><?= e(t('projects.new_project_short')) ?></button>
+        data-label-cancel="<?= e(t('common.cancel')) ?>"><i class="fa-solid fa-plus" aria-hidden="true"></i><span><?= e(t('projects.new_project_short')) ?></span></button>
     <?php endif; ?>
   </div>
 </div>

@@ -37,7 +37,9 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  menus.filter(m => m.open).forEach(m => { m.open = false; m.querySelector('summary')?.focus(); });
+  const open = menus.filter(m => m.open);
+  if (open.length) e.preventDefault(); // one layer per press
+  open.forEach(m => { m.open = false; m.querySelector('summary')?.focus(); });
 });
 
 document.addEventListener('click', async e => {
@@ -61,12 +63,19 @@ document.addEventListener('keydown', e => {
   search.focus();
 });
 
-// Phones: the filters fold behind one button (CSS shows it below 700px only).
+// Below 1360px the filters fold behind one button: a popover on desktop, a block on phones.
 const bar = document.querySelector('[data-filter-bar]');
 const toggle = bar?.querySelector('[data-action="toggle-filters"]');
 if (toggle) {
-  bar.classList.add('is-foldable');
-  toggle.addEventListener('click', () => {
-    toggle.setAttribute('aria-expanded', String(bar.classList.toggle('is-open')));
+  const setOpen = (on) => {
+    bar.classList.toggle('is-open', on);
+    toggle.setAttribute('aria-expanded', String(on));
+  };
+  toggle.addEventListener('click', () => setOpen(!bar.classList.contains('is-open')));
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.pl-filters, .pl-toggle')) setOpen(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.defaultPrevented && bar.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
   });
 }

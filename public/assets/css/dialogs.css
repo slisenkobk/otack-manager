@@ -1,0 +1,192 @@
+/* dialogs.css — §11 dialogs and toasts (UI.modal / confirm / prompt / toast).
+   Phones: the dialog is a sheet at the bottom edge. */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12);
+  background: rgba(26, 22, 18, 0.38);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  animation: fade-in 200ms var(--ease);
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 2 * var(--space-12));
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 32px 72px -20px rgba(26, 22, 18, 0.42), 0 10px 24px -12px rgba(26, 22, 18, 0.18);
+  animation: dialog-in 320ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.modal--lg { max-width: 920px; }
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-12) 0;
+}
+.modal-head > h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-top: 5px;
+  font: 700 20px/1.3 var(--font-sans);
+  letter-spacing: -0.015em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.modal-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-2);
+  color: var(--text-2);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+.modal-close:hover { background: var(--rule); color: var(--text); }
+.modal-close:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring-alpha); }
+
+.modal-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: var(--space-10) var(--space-12) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-12) var(--space-12);
+}
+.modal-actions:empty { display: none; }
+.modal-actions .btn, .modal-actions .submit { min-height: 44px; padding-inline: var(--space-10); }
+
+/* A question: icon, the question itself as the heading, two equal buttons. */
+.modal--ask { max-width: 420px; text-align: center; }
+.modal--ask .modal-head { flex-direction: column; align-items: center; gap: var(--space-8); padding-top: var(--space-16); }
+.modal--ask .modal-head > h2 { flex: none; max-width: 100%; padding: 0; }
+.modal--ask .modal-body { padding-top: var(--space-4); padding-bottom: 0; color: var(--text-2); font-size: 15px; line-height: 1.5; }
+.modal--ask .modal-body p { margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+.modal--ask .modal-body:empty { display: none; }
+.modal--ask .modal-actions { padding-top: var(--space-12); }
+.modal--ask .modal-actions > * { flex: 1 1 0; min-width: 0; justify-content: center; }
+.modal--ask .modal-actions .btn--ghost { background: var(--paper-2); color: var(--text); }
+.modal--ask .modal-actions .btn--ghost:hover { background: var(--rule); }
+.modal-ico {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 22px;
+  animation: dialog-ico 460ms 60ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.modal--danger .modal-ico { background: var(--red-tint); color: var(--red); }
+
+.modal-backdrop.is-closing { pointer-events: none; animation: fade-out 150ms var(--ease) forwards; }
+.modal-backdrop.is-closing .modal { animation: dialog-out 150ms var(--ease) forwards; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(0.95); } }
+@keyframes dialog-out { to { opacity: 0; transform: scale(0.97); } }
+@keyframes dialog-ico { from { opacity: 0; transform: scale(0.6); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+
+@media (max-width: 600px) {
+  .modal-backdrop { align-items: flex-end; padding: var(--space-12) 0 0; }
+  .modal, .modal--ask {
+    max-width: none;
+    max-height: calc(100dvh - var(--space-12));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: sheet-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .modal-backdrop.is-closing .modal { animation: sheet-out 150ms var(--ease-in) forwards; }
+  .modal-head { padding: var(--space-10) var(--space-8) 0; }
+  .modal-body { padding-inline: var(--space-8); }
+  .modal-actions { padding: var(--space-8); }
+  .modal-actions > * { flex: 1 1 0; min-width: 0; justify-content: center; }
+  .modal-close { width: 44px; height: 44px; }
+  .modal-actions .btn, .modal-actions .submit { min-height: 48px; padding-inline: var(--space-6); }
+}
+
+/* ─── Toasts ─── */
+.toast-root {
+  position: fixed;
+  right: max(var(--space-8), env(safe-area-inset-right));
+  bottom: max(var(--space-8), env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+  max-width: calc(100vw - 2 * var(--space-8));
+  pointer-events: none;
+}
+.toast {
+  --tone: var(--info);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: 420px;
+  padding: var(--space-5) var(--space-8) var(--space-5) var(--space-5);
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px -16px rgba(26, 22, 18, 0.34), 0 3px 10px rgba(26, 22, 18, 0.07);
+  color: var(--text);
+  font: 500 14px/1.4 var(--font-sans);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: toast-in 340ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.toast__ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 15%, transparent);
+  color: var(--tone);
+  font-size: 13px;
+}
+.toast--success { --tone: var(--success); }
+.toast--warning { --tone: var(--warning); }
+.toast--error { --tone: var(--danger); }
+.toast.is-closing { animation: fade-out 150ms var(--ease) forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+
+/* Phones: messages come from the top, the bottom edge belongs to sheets and buttons. */
+@media (max-width: 600px) {
+  .toast-root { right: var(--space-6); left: var(--space-6); top: max(var(--space-6), env(safe-area-inset-top)); bottom: auto; align-items: center; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop, .modal, .modal-ico, .toast, .modal-backdrop.is-closing .modal { animation-duration: 1ms !important; animation-delay: 0s !important; }
+}

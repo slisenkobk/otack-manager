@@ -1,8 +1,8 @@
 // ui-fields.js — shared form-field builders used by modals across the app.
 //
 // Consolidates three near-identical buildField() copies that lived in
-// kanban-columns.js, projects.js, and users.js. The label styling is the
-// uppercase "small-caps" look used by every modal in the chrome.
+// kanban-columns.js, projects.js, and users.js. Label styling comes from
+// `.field label` (admin-look.css).
 //
 // Contract:
 //   buildField(label, factory, opts?) → { wrap, input }
@@ -21,10 +21,6 @@ export function buildField(labelText, factory, opts = {}) {
   if (opts.spaced) wrap.style.marginBottom = '12px';
   const label = document.createElement('label');
   label.textContent = labelText;
-  label.style.fontSize = '11px';
-  label.style.color = 'var(--ink-3)';
-  label.style.textTransform = 'uppercase';
-  label.style.letterSpacing = '.1em';
   label.style.display = 'block';
   label.style.marginBottom = opts.spaced ? '4px' : '6px';
   wrap.appendChild(label);
@@ -39,10 +35,6 @@ export function buildColorPickerField(labelText, initial = '#8B7C68') {
   wrap.className = 'field';
   const label = document.createElement('label');
   label.textContent = labelText;
-  label.style.fontSize = '11px';
-  label.style.color = 'var(--ink-3)';
-  label.style.textTransform = 'uppercase';
-  label.style.letterSpacing = '.1em';
   label.style.display = 'block';
   label.style.marginBottom = '6px';
   wrap.appendChild(label);
