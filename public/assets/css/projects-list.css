@@ -13,8 +13,8 @@
 .pl-filter--end .custom-select__pop { left: auto; right: 0; }
 .pl-filter--up .custom-select__pop { top: auto; bottom: calc(100% + var(--space-2)); }
 .pl-filter .custom-select__opt { min-height: 36px; font-size: var(--fz-ui); text-decoration: none; overflow-wrap: anywhere; }
-.custom-select.pl-filter .custom-select__chevron { margin-left: auto; transform: none; }
-.custom-select.pl-filter[open] .custom-select__chevron { transform: rotate(180deg); }
+.custom-select.pl-filter.pl-filter .custom-select__chevron { margin-left: auto; transform: none; }
+.custom-select.pl-filter.pl-filter[open] .custom-select__chevron { transform: rotate(180deg); }
 .pl-filters { display: contents; }
 .pl-toggle { display: none; min-height: 44px; }
 .pl-toggle__n { min-width: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--accent); color: var(--text-on-dark); font-size: 12px; line-height: 20px; text-align: center; }
