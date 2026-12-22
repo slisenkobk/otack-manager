@@ -38,6 +38,11 @@ it('crm board: when every stage is empty none collapses', function () {
 
 function _bs_board_page(array $s): string
 {
+    \App\App::singleton('auth', fn() => new class($s['admin']) {
+        public function __construct(private array $user) {}
+        public function currentUser(): array { return $this->user; }
+    });
+    \App\App::singleton('members', fn() => $s['services']['members']);
     return _de_view()->render('projects/show', [
         'project' => $s['services']['projects']->findById((int)$s['pid']),
         'columns' => $s['services']['columns']->listForProject((int)$s['pid']),
