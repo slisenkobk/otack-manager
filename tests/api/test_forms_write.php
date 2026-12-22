@@ -68,6 +68,14 @@ api_it('PATCH /forms/{id} changes only what was sent', function () {
     unset($again['json']['updated_at']);
     assert_eq($want, $again['json']);
 
+    $null = fw_call('PATCH', '/forms/' . $f['id'], $tok, ['fields' => null, 'footer' => null, 'locale' => null]);
+    assert_eq([422, ['fields' => 'invalid', 'footer' => 'invalid', 'locale' => 'invalid']], [$null['status'], $null['json']['fields']]);
+
+    // Contact fields of a quiz take the client's label and requirement.
+    $phone = array_map(fn($x) => $x['key'] === 'phone' ? array_replace($x, ['label' => 'WhatsApp', 'required' => true]) : $x, $f['fields']);
+    $r = fw_call('PATCH', '/forms/' . $f['id'], $tok, ['fields' => $phone]);
+    assert_eq([200, $phone], [$r['status'], $r['json']['fields']]);
+
     $form = fw_call('PATCH', '/forms/' . $f['id'], $tok, ['kind' => 'form', 'steps' => null]);
     assert_eq([200, 'form', null], [$form['status'], $form['json']['kind'], $form['json']['steps']]);
 });
@@ -125,6 +133,12 @@ api_it('POST /forms names every broken part instead of dropping it', function ()
             ['key' => 'phone', 'type' => 'phone', 'label' => 'P', 'step' => 's2', 'show_if' => ['field' => 'a', 'option' => 'x']],
         ]]), ['fields[0].show_if' => 'unknown_field', 'fields[2].show_if' => 'unknown_option', 'fields[3].step' => 'unknown',
             'fields[3].key' => 'duplicate', 'fields[4].key' => 'reserved', 'fields[5].show_if' => 'not_allowed']],
+        [fw_quiz(['fields' => [
+            ['key' => 'name', 'label' => 'Company', 'required' => true, 'step' => 's2'],
+            ['key' => 'phone', 'type' => 'tel', 'label' => 'WhatsApp', 'step' => 's2'],
+            ['key' => 'email', 'type' => 'text', 'label' => 'E', 'step' => 's2'],
+            ['key' => 'b', 'type' => 'radio', 'label' => 'B', 'step' => 's1', 'options' => ["x\ny"]],
+        ]]), ['fields[0].type' => 'unknown', 'fields[1].type' => 'unknown', 'fields[2].type' => 'fixed', 'fields[3].options' => 'invalid']],
     ];
     foreach ($cases as [$body, $want]) {
         $r = fw_call('POST', '/forms', $tok, $body);

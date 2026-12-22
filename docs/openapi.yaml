@@ -313,7 +313,7 @@ components:
       properties:
         title: { type: string, maxLength: 200 }
         kind: { type: string, enum: [form, quiz], default: form }
-        description: { type: [string, 'null'], maxLength: 10000, description: HTML, sanitised on write }
+        description: { type: [string, 'null'], maxLength: 10000, description: 'HTML, sanitised on write' }
         locale: { type: string, example: en, description: Language of the public page; default is the instance setting }
         fields:
           type: array
@@ -362,7 +362,7 @@ components:
             email: { type: string }
             phone: { type: string }
             address: { type: string }
-            note: { type: string, description: HTML, sanitised on write }
+            note: { type: string, description: 'HTML, sanitised on write' }
         project_id: { type: [integer, 'null'], description: A project the caller can reach }
         auto_create_task: { type: boolean, description: Needs project_id }
         task_title_template: { type: [string, 'null'], maxLength: 500 }

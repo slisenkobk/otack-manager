@@ -31,8 +31,13 @@ if ($cmd === 'form') {
 $raw  = (string)stream_get_contents(STDIN);
 $form = json_decode($raw, true);
 if (!is_array($form) || $form === [] || array_is_list($form)) { fail('stdin must be a JSON object describing the form'); }
-// Checked decoded, so an escaped token (\u006ftk_…) is seen as well.
-refuseSecrets($raw . "\n" . json_encode($form, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $cfg->secretValues(), 'the form');
+// Every decoded string on its own as well: inside JSON text a token can hide
+// behind an escape (\u006ftk_…) or a line break written as \n.
+$secrets = $cfg->secretValues();
+refuseSecrets($raw, $secrets, 'the form');
+array_walk_recursive($form, function (mixed $v) use ($secrets): void {
+    if (is_string($v)) { refuseSecrets($v, $secrets, 'the form'); }
+});
 
 $r = $create ? $client->post('/forms', $form) : $client->patch("/forms/$id", $form);
 if ($r['status'] !== ($create ? 201 : 200)) {

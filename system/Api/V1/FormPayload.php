@@ -55,6 +55,10 @@ final class FormPayload
 
     private function checkTexts(bool $isPatch, array $body): void
     {
+        // null is not "keep" and not "clear" here; taken as either it would wipe data.
+        foreach (['fields', 'footer', 'locale'] as $k) {
+            if (array_key_exists($k, $body) && $body[$k] === null) $this->fail($k, 'invalid');
+        }
         foreach (self::STRINGS as $k => $max) {
             $v = $body[$k] ?? null;
             if ($v === null) continue;
@@ -104,7 +108,7 @@ final class FormPayload
             }
             $key = $this->checkKey($at, $f, $isQuiz, $contact !== null && $step === $contact, $seen);
             $isContact = $contact !== null && $step === $contact && isset(FormDefinition::CONTACT_FIELDS[$key]);
-            $this->checkField($at, $f, $isContact);
+            $this->checkField($at, $f, $isContact ? FormDefinition::CONTACT_FIELDS[$key] : null);
 
             $when = $f['show_if'] ?? null;
             if ($isContact) {
@@ -146,15 +150,18 @@ final class FormPayload
         return $contact;
     }
 
-    private function checkField(string $at, array $f, bool $isContact): void
+    /** @param string|null $fixedType type of name / email / phone on the contact step */
+    private function checkField(string $at, array $f, ?string $fixedType): void
     {
         $this->checkText($f, 'label', $at, 500);
         $this->checkBool($f, 'required', "$at.");
         if (self::blank($f['label'] ?? null)) $this->fail("$at.label", 'required');
-        // The type of name / email / phone on the contact step is fixed.
-        if ($isContact) return;
         $type = $f['type'] ?? null;
         if (!in_array($type, FormDefinition::FIELD_TYPES, true)) { $this->fail("$at.type", 'unknown'); return; }
+        if ($fixedType !== null) {
+            if ($type !== $fixedType) $this->fail("$at.type", 'fixed');
+            return;
+        }
         if (!in_array($type, FormDefinition::OPTION_TYPES, true)) return;
 
         $options = $f['options'] ?? null;
@@ -163,7 +170,7 @@ final class FormPayload
         $seen = [];
         foreach ($options as $o) {
             // An answer is matched to the option by its text, so the text must survive as sent.
-            if (!is_string($o) || trim($o) === '' || trim($o) !== $o) { $this->fail("$at.options", 'invalid'); return; }
+            if (!is_string($o) || trim($o) === '' || trim($o) !== $o || preg_match('/[\r\n]/', $o)) { $this->fail("$at.options", 'invalid'); return; }
             if (mb_strlen($o) > 500) { $this->fail("$at.options", 'too_long'); return; }
             if (in_array($o, $seen, true)) { $this->fail("$at.options", 'duplicate'); return; }
             $seen[] = $o;

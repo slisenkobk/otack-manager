@@ -31,7 +31,7 @@ it('form commands refuse the bot scope, bad JSON and tokens before any request',
         foreach (['', 'nope', '[]', '[{"title":"x"}]'] as $body) {
             assert_true(_cli('form-create', $home, $body, 'manager')['code'] !== 0, "body: $body");
         }
-        foreach (['otk_owner', '\u006ftk_owner'] as $token) {
+        foreach (['otk_owner', '\u006ftk_owner', 'line\notk_ABCDEFGH12345678', 'x\nOTACK_API_TOKEN=zzz'] as $token) {
             assert_eq(2, _cli('form-create', $home, '{"title":"' . $token . '"}', 'manager')['code'], $token);
         }
         assert_eq(2, _cli('form-create 5', $home, '{"title":"x"}', 'manager')['code']);

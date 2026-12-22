@@ -1775,7 +1775,8 @@ A quiz that ends with a promo code:
 
 - `name`, `email` and `phone` are added to the contact step of a quiz by the
   server (`email` is required). Send them yourself, with `step` set to the
-  contact step, to change a label or make one required.
+  contact step and the types `text`, `email`, `phone`, to change a label or
+  make one required.
 - Leave out `steps` (or send `null`) for a one-page form. A step that no field
   points to is dropped.
 - `show_if` points to a choice field above on the same step that has no
