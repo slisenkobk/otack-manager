@@ -137,6 +137,7 @@ return [
     'projects.form.dev_url'            => 'URL środowiska dev',
     'projects.form.agent_instructions' => 'Instrukcje dla agenta',
     'projects.form.agent_hint'         => 'Stos, jak uruchamiać testy, konwencje, czego nie ruszać.',
+    'projects.error.name_too_long' => 'Nazwa projektu jest za długa: maksymalnie :max znaków',
     'projects.kanban.filter_all'      => 'Wszystkie',
     'projects.kanban.filter_mine'     => 'Pokaż tylko moje zadania',
     'projects.kanban.filter_mine_label' => 'Moje',
@@ -168,10 +169,12 @@ return [
     'projects.overview.members'       => 'Członkowie',
     'projects.overview.tags'          => 'Etykiety',
     'projects.overview.attachments'   => 'Załączniki',
+    'projects.overview.source_task' => 'Utworzono z zadania',
 
     'status.project.active'       => 'Aktywny',
     'status.project.planning'     => 'Planowanie',
     'status.project.under_review' => 'W przeglądzie',
+    'status.project.on_hold'      => 'Wstrzymany',
     'status.project.archived'     => 'Zarchiwizowany',
 
     // ─── Tasks ───────────────────────────────────────────────────────────────
@@ -204,6 +207,9 @@ return [
     'tasks.unassigned'      => 'Bez przypisania',
     'tasks.unknown_user'    => 'nieznany',
     'tasks.promote_to_project' => 'Promuj do projektu',
+    'tasks.promoted.project' => 'Projekt utworzony z tego zadania',
+    'tasks.promoted.no_done_column' => 'Projekt utworzony. Zadanie zostało na miejscu: jego tablica nie ma kolumny na ukończone.',
+    'tasks.error.title_too_long' => 'Tytuł zadania jest za długi: maksymalnie :max znaków',
     'tasks.delete_btn'      => 'Usuń zadanie',
     'tasks.priority.none'   => 'Bez priorytetu',
     'tasks.priority.low'    => 'Niski',
@@ -514,6 +520,7 @@ return [
     'activity.project.created'    => 'utworzył(a) projekt',
     'activity.project.updated'    => 'zaktualizował(a) projekt',
     'activity.project.deleted'    => 'usunął(-ęła) projekt',
+    'activity.project.auto_archived' => 'zarchiwizował projekt automatycznie',
     'activity.task.created'       => 'dodał(a) zadanie',
     'activity.task.status_changed' => 'przeniósł(-osła) zadanie do :col',
     'activity.task.assignee_changed' => 'przypisał(a) zadanie do :who',
@@ -545,6 +552,7 @@ return [
     'activity.compass.action'     => 'wykonał(a) akcję Compass',
     'activity.attachment.uploaded' => 'dodał(a) załącznik',
     'activity.actor.visitor'      => 'Gość',
+    'activity.actor.system'       => 'System',
 
     // ─── Polls ─────────────────────────────────────────────────────────────
     'nav.integrations'                => 'Integracje',
@@ -833,7 +841,7 @@ return [
     'js.confirm.delete_submission'     => 'Usunąć to zgłoszenie na stałe?',
     'js.confirm.remove_link'           => 'Usunąć to powiązanie?',
     'js.confirm.delete_task'           => 'Usunąć to zadanie na stałe?',
-    'js.confirm.create_project_from_task' => 'Utworzyć nowy projekt z tego zadania? Tytuł i opis zostaną skopiowane.',
+    'js.confirm.create_project_from_task' => 'Utworzyć nowy projekt z tego zadania? Opis, komentarze, pliki, etykiety i uczestnicy zostaną skopiowani, a zadanie trafi do ukończonych.',
     'js.confirm.remove_member'         => 'Usunąć tego członka?',
     'js.confirm.rotate_public_link'    => 'Wymienić publiczny link? Bieżący URL natychmiast przestanie działać.',
     'js.confirm.delete_form'           => 'Usunąć ten formularz? Wszystkie zebrane zgłoszenia również zostaną usunięte.',

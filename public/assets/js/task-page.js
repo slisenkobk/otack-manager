@@ -334,7 +334,10 @@ import { initParticipants } from './task-participants.js';
     await withButtonBusy(promoteBtn, async () => {
       try {
         const res = await api('/api/tasks/' + taskId + '/promote-to-project', { method: 'POST' });
-        if (res?.url) location.href = res.url;
+        if (!res?.url) return;
+        // The task could not move to Done: give the user time to read why.
+        if (res.notice) { UI.toast(res.notice, 'info'); await new Promise(r => setTimeout(r, 2500)); }
+        location.href = res.url;
       } catch (e) { logSilent(e, 'task-page.promoteToProject'); }
     });
   });

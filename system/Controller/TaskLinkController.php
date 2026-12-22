@@ -5,14 +5,12 @@ namespace App\Controller;
 use App\Controller\Concerns\AssertsProjectMember;
 use App\Http\Request;
 use App\Http\Response;
-use App\Repository\AttachmentRepository;
 use App\Repository\ProjectMemberRepository;
 use App\Repository\ProjectRepository;
-use App\Repository\TagRepository;
-use App\Repository\TaskColumnRepository;
 use App\Repository\TaskLinkRepository;
 use App\Repository\TaskRepository;
 use App\Service\DomainEvents;
+use App\Service\TaskPromotion;
 use App\View\Renderer;
 use PDO;
 
@@ -25,10 +23,8 @@ final class TaskLinkController extends BaseController {
         private TaskRepository $tasks,
         private ProjectRepository $projects,
         private ProjectMemberRepository $members,
-        private TaskColumnRepository $columns,
         private TaskLinkRepository $taskLinks,
-        private TagRepository $tags,
-        private AttachmentRepository $attachments,
+        private TaskPromotion $promotion,
         private DomainEvents $domainEvents,
         private PDO $db,
     ) {
@@ -90,9 +86,12 @@ final class TaskLinkController extends BaseController {
                 WHERE t.project_id = ? AND t.id NOT IN ($placeholders)";
         $args = array_merge([$projectId], $exclude);
         if ($q !== '') {
-            $sql .= ' AND (LOWER(t.title) LIKE ? OR CAST(t.id AS TEXT) = ?)';
+            // A number also finds the task by id. Compared as an integer:
+            // CAST(... AS TEXT) is not valid on MySQL.
+            $byId = ctype_digit($q);
+            $sql .= ' AND (LOWER(t.title) LIKE ?' . ($byId ? ' OR t.id = ?' : '') . ')';
             $args[] = '%' . mb_strtolower($q) . '%';
-            $args[] = $q;
+            if ($byId) $args[] = (int)$q;
         }
         $sql .= ' ORDER BY t.id DESC LIMIT 30';
         $stmt = $this->db->prepare($sql);
@@ -147,10 +146,8 @@ final class TaskLinkController extends BaseController {
     }
 
     /**
-     * Spin a task off into a new project. Copies:
-     *  - title → name, description → description
-     *  - attachments (duplicates rows pointing at the same files; both task and project keep them)
-     *  - tags      (finds/creates a project-scope tag with same name/color for each task tag)
+     * Spin a task off into a new project (TaskPromotion does the copying).
+     * Asking again returns the project created the first time.
      */
     public function promoteToProject(Request $req, array $params): void {
         $id   = (int)$params['id'];
@@ -161,48 +158,13 @@ final class TaskLinkController extends BaseController {
             Response::json(['error' => 'Employees cannot create projects'], 403); return;
         }
 
-        $name = trim((string)$task['title']);
-        if ($name === '') { Response::json(['error' => 'Task has no title'], 422); return; }
-        // Re-sanitise on copy: the source row may predate the sanitiser, or
-        // have been written through a path that did not sanitise.
-        //
-        // Deliberately `clean()`, not `cleanRich()`: project descriptions
-        // stay on the narrow allow-list everywhere (see ProjectController),
-        // even though task descriptions are now `cleanRich()`. Promoting a
-        // task whose description contains a heading or table therefore
-        // loses that markup here — known and accepted, not an oversight.
-        $description = \App\Service\HtmlSanitizer::clean((string)($task['description'] ?? ''));
-
-        $newId = $this->projects->create($name, $description !== '' ? $description : null, (int)$this->user['id']);
-        $this->members->add($newId, (int)$this->user['id'], 'owner');
-        $this->columns->seedDefaults($newId);
-
-        // Duplicate attachment rows so the new project carries the same files
-        // (filename column is a path, shared — files themselves are not copied).
-        $attachments = $this->attachments->listFor('task', $id);
-        foreach ($attachments as $a) {
-            $this->attachments->create([
-                'entity_type'   => 'project',
-                'entity_id'     => $newId,
-                'filename'      => $a['filename'],
-                'original_name' => $a['original_name'],
-                'mime'          => $a['mime'],
-                'size'          => (int)$a['size'],
-                'is_image'      => (int)$a['is_image'] === 1,
-                'uploaded_by'   => (int)$this->user['id'],
-            ]);
+        $res = $this->promotion->promote($this->user, $id);
+        if (isset($res['error'])) {
+            if ($res['error'] === TaskPromotion::ERR_NO_TITLE) { Response::json(['error' => 'Task has no title'], 422); return; }
+            Response::json(['error' => 'Not found'], 404); return;
         }
-
-        // Copy tags. Task tags live in 'task' scope, project tags in 'project'
-        // scope — so we resolve/create a sibling tag in the project scope by name+color.
-        $tagsRepo = $this->tags;
-        foreach ($tagsRepo->listForTask($id) as $tg) {
-            $projTagId = $tagsRepo->create('project', (string)$tg['name'], (string)($tg['color'] ?? '#8B7C68'));
-            $tagsRepo->attachToProject($newId, $projTagId);
-        }
-
-        $this->domainEvents->projectPromotedFromTask($this->user, $newId, $name, $task, count($attachments));
-
-        Response::json(['ok' => true, 'project_id' => $newId, 'url' => '/projects/' . $newId . '?tab=overview']);
+        // The task normally moves to Done; tell the user when it could not.
+        $notice = $res['source_task_state'] === TaskPromotion::TASK_NO_DONE_COLUMN ? t('tasks.promoted.no_done_column') : null;
+        Response::json(['ok' => true, 'notice' => $notice] + $res);
     }
 }

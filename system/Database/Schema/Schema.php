@@ -56,6 +56,21 @@ final class Schema
         $this->runStatements($this->driver->compileAlterTable($bp));
     }
 
+    /**
+     * Whether $table already has $column. Lets an ALTER migration guard its
+     * ADD COLUMN: MySQL commits DDL on the spot, so a run that failed halfway
+     * comes back to a table that already carries part of the columns.
+     */
+    public function hasColumn(string $table, string $column): bool
+    {
+        try {
+            $this->pdo->query("SELECT $column FROM $table WHERE 1 = 0");
+            return true;
+        } catch (\PDOException) {
+            return false;
+        }
+    }
+
     /** Drop a table if it exists. Used very rarely (per data-preservation rule). */
     public function dropTableIfExists(string $name): void
     {

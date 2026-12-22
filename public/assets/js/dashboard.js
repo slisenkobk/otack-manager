@@ -14,6 +14,7 @@ const VERBS = {
   'task.status_changed': 'changed status',
   'task.created':        'created task',
   'form.submitted':      'submitted form',
+  'project.auto_archived': 'archived the project automatically',
 };
 
 function tag(name, className, text) {

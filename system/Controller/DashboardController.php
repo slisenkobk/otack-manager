@@ -10,6 +10,7 @@ use App\Repository\CrmDashboardReminders;
 use App\Repository\ProjectRepository;
 use App\Repository\TaskRepository;
 use App\Service\CrmFinance;
+use App\Service\ProjectAutoArchive;
 use App\Service\RolePolicy;
 use App\Service\Updater;
 use App\View\Renderer;
@@ -24,6 +25,7 @@ final class DashboardController extends BaseController {
         private Updater $updater,
         private Csrf $csrf,
         private ?CrmDashboardReminders $crmReminders = null,
+        private ?ProjectAutoArchive $autoArchive = null,
     ) {
         parent::__construct($view, $user);
     }
@@ -47,7 +49,10 @@ final class DashboardController extends BaseController {
         return [
             'created_at'   => $row['created_at'],
             'event'        => $row['event'],
-            'actor_name'   => $row['actor_name'] ?? 'Someone',
+            // An automatic row has to name somebody in actor_id (NOT NULL FK);
+            // that person did nothing, so don't show them.
+            'actor_name'   => $row['event'] === ProjectAutoArchive::EVENT
+                ? t('activity.actor.system') : ($row['actor_name'] ?? 'Someone'),
             'project_id'   => $row['project_id'] !== null ? (int)$row['project_id'] : null,
             'project_name' => $row['project_name'] ?? null,
             'project_url'  => $projectUrl,
@@ -70,6 +75,8 @@ final class DashboardController extends BaseController {
         if ($isAdmin && Updater::isEnabled()) {
             $this->updater->checkIfStale();
         }
+        // Same idea for projects paused for six months: once a day, never throws.
+        $this->autoArchive?->runIfStale();
 
         $counters = $this->tasks->dashboardCounters($userId, $isAdmin);
         $trend    = $this->tasks->dashboardWeekTrend($userId, $isAdmin);

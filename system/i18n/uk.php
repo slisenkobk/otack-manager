@@ -138,6 +138,7 @@ return [
     'projects.form.dev_url'            => 'URL dev-середовища',
     'projects.form.agent_instructions' => 'Інструкції для агента',
     'projects.form.agent_hint'         => 'Стек, як запускати тести, домовленості, чого не чіпати.',
+    'projects.error.name_too_long' => 'Назва проєкту задовга: не більше :max символів',
     'projects.kanban.filter_all'      => 'Усі',
     'projects.kanban.filter_mine'     => 'Показати лише мої завдання',
     'projects.kanban.filter_mine_label' => 'Мої',
@@ -169,10 +170,12 @@ return [
     'projects.overview.members'       => 'Учасники',
     'projects.overview.tags'          => 'Мітки',
     'projects.overview.attachments'   => 'Вкладення',
+    'projects.overview.source_task' => 'Створено із завдання',
 
     'status.project.active'       => 'Активний',
     'status.project.planning'     => 'Планування',
     'status.project.under_review' => 'На розгляді',
+    'status.project.on_hold'      => 'На паузі',
     'status.project.archived'     => 'В архіві',
 
     // ─── Tasks ───────────────────────────────────────────────────────────────
@@ -205,6 +208,9 @@ return [
     'tasks.unassigned'      => 'Без виконавця',
     'tasks.unknown_user'    => 'невідомий',
     'tasks.promote_to_project' => 'Перетворити на проєкт',
+    'tasks.promoted.project' => 'Проєкт створено з цього завдання',
+    'tasks.promoted.no_done_column' => 'Проєкт створено. Завдання залишилося на місці: на його дошці немає колонки для завершених.',
+    'tasks.error.title_too_long' => 'Назва завдання задовга: не більше :max символів',
     'tasks.delete_btn'      => 'Видалити завдання',
     'tasks.priority.none'   => 'Без пріоритету',
     'tasks.priority.low'    => 'Низький',
@@ -515,6 +521,7 @@ return [
     'activity.project.created'    => 'створив(-ла) проєкт',
     'activity.project.updated'    => 'оновив(-ла) проєкт',
     'activity.project.deleted'    => 'видалив(-ла) проєкт',
+    'activity.project.auto_archived' => 'автоматично перенесла проєкт в архів',
     'activity.task.created'       => 'додав(-ла) завдання',
     'activity.task.status_changed' => 'перемістив(-ла) завдання до :col',
     'activity.task.assignee_changed' => 'призначив(-ла) завдання :who',
@@ -546,6 +553,7 @@ return [
     'activity.compass.action'     => 'виконав(-ла) дію Компасу',
     'activity.attachment.uploaded' => 'додав(-ла) вкладення',
     'activity.actor.visitor'      => 'Відвідувач',
+    'activity.actor.system'       => 'Система',
 
     // ─── Polls ─────────────────────────────────────────────────────────────
     'nav.integrations'                => 'Інтеграції',
@@ -834,7 +842,7 @@ return [
     'js.confirm.delete_submission'     => 'Видалити це подання назавжди?',
     'js.confirm.remove_link'           => 'Видалити це посилання?',
     'js.confirm.delete_task'           => 'Видалити це завдання назавжди?',
-    'js.confirm.create_project_from_task' => 'Створити новий проєкт із цього завдання? Заголовок і опис буде скопійовано.',
+    'js.confirm.create_project_from_task' => 'Створити новий проєкт із цього завдання? Опис, коментарі, файли, мітки й учасників буде скопійовано, а завдання перейде до завершених.',
     'js.confirm.remove_member'         => 'Видалити цього учасника?',
     'js.confirm.rotate_public_link'    => 'Замінити публічне посилання? Поточна URL негайно перестане працювати.',
     'js.confirm.delete_form'           => 'Видалити цю форму? Усі зібрані подання також буде видалено.',

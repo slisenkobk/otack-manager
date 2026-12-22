@@ -19,7 +19,34 @@ final class CommentRepository
              VALUES (?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([$entityType, $entityId, $userId, $body, $parentId, $now]);
-        return (int)$this->pdo->lastInsertId();
+        $id = (int)$this->pdo->lastInsertId(); // before the touch: an UPDATE resets it on MySQL
+        (new ProjectActivity($this->pdo))->touchEntity($entityType, $entityId);
+        return $id;
+    }
+
+    /**
+     * Copy a whole thread to another entity, keeping each comment's author,
+     * date and place in the thread. A plain data copy: no activity, no events.
+     *
+     * @return array<int,int> source comment id => copy id
+     */
+    public function copyThread(string $fromType, int $fromId, string $toType, int $toId): array
+    {
+        $rows = $this->listFor($fromType, $fromId);
+        // A reply is always younger than what it answers, so id order puts
+        // every parent into the map before its replies.
+        usort($rows, fn($a, $b) => (int)$a['id'] <=> (int)$b['id']);
+        $ins = $this->pdo->prepare(
+            'INSERT INTO comments (entity_type, entity_id, user_id, body, parent_id, created_at)
+             VALUES (?, ?, ?, ?, ?, ?)'
+        );
+        $map = [];
+        foreach ($rows as $c) {
+            $parent = $c['parent_id'] !== null ? ($map[(int)$c['parent_id']] ?? null) : null;
+            $ins->execute([$toType, $toId, (int)$c['user_id'], $c['body'], $parent, $c['created_at']]);
+            $map[(int)$c['id']] = (int)$this->pdo->lastInsertId();
+        }
+        return $map;
     }
 
     /** @return array<string,mixed>|null */
@@ -46,6 +73,7 @@ final class CommentRepository
 
     public function delete(int $id): void
     {
+        (new ProjectActivity($this->pdo))->touchEntity('comment', $id);
         // Cascade replies so orphans don't linger with a dangling parent_id.
         $this->pdo->prepare('DELETE FROM comments WHERE id = ? OR parent_id = ?')->execute([$id, $id]);
     }

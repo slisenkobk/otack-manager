@@ -303,7 +303,16 @@
       <div class="entity-meta-block__time"><?= fmt_datetime($task['created_at']) ?></div>
     </div>
 
-    <?php if (!empty($canCreateProject)): ?>
+    <?php if (!empty($promotedProject)): ?>
+      <div class="entity-meta-block" data-promoted-project>
+        <div><?= e(t('tasks.promoted.project')) ?></div>
+        <?php if (!empty($canOpenPromoted)): ?>
+          <a href="/projects/<?= (int)$promotedProject['id'] ?>?tab=overview"><strong><?= e($promotedProject['name']) ?></strong></a>
+        <?php else: ?>
+          <strong><?= e($promotedProject['name']) ?></strong>
+        <?php endif; ?>
+      </div>
+    <?php elseif (!empty($canCreateProject)): ?>
       <button class="btn btn--ghost btn--block-cta btn--block-cta--icon" type="button" data-action="promote-to-project">
         <i class="fa-solid fa-up-right-from-square"></i> <?= e(t('tasks.promote_to_project')) ?>
       </button>

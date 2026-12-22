@@ -43,7 +43,7 @@
     <?php foreach ($projects as $i => $p): ?>
       <a class="card<?= !empty($p['pinned_at']) ? ' is-pinned' : '' ?> no-underline-inherit" href="/projects/<?= (int)$p['id'] ?>" data-project-id="<?= (int)$p['id'] ?>">
         <span class="corner-tag"><?= e(t('projects.label.id', ['id' => (int)$p['id']])) ?></span>
-        <span class="corner-meta"><?= fmt_date($p['updated_at']) ?></span>
+        <span class="corner-meta"><?= fmt_date($p['last_activity_at'] ?? $p['updated_at']) ?></span>
         <button type="button" class="card-pin<?= !empty($p['pinned_at']) ? ' is-on' : '' ?>" data-action="toggle-pin" aria-label="<?= e(t('projects.pin_aria')) ?>">
           <i class="fa-solid fa-thumbtack"></i>
         </button>

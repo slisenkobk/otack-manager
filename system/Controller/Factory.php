@@ -82,6 +82,7 @@ final class Factory
                 App::make('updater'),
                 App::make('csrf'),
                 new \App\Repository\CrmDashboardReminders(App::make('db')),
+                App::make('project_auto_archive'),
             ),
             'Settings'   => new SettingsController(
                 $view, $user,
@@ -256,6 +257,7 @@ final class Factory
                 App::make('domain_events'),
                 App::make('db'),
                 App::make('task_participants'),
+                App::make('project_auto_archive'),
             ),
             'Poll'       => new PollController(
                 $view, $user,
@@ -324,10 +326,8 @@ final class Factory
                 App::make('tasks'),
                 App::make('projects'),
                 App::make('members'),
-                App::make('columns'),
                 App::make('task_links'),
-                App::make('tags'),
-                App::make('attachments'),
+                App::make('task_promotion'),
                 App::make('domain_events'),
                 App::make('db'),
             ),

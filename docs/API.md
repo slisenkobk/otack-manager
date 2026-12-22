@@ -506,6 +506,7 @@ Full project detail with columns + members embedded.
   "color": "#8B7C68",
   "status": "active",
   "pinned": false,
+  "source_task_id": null,
   "created_at": "2026-06-01T12:00:00Z",
   "updated_at": "2026-06-01T12:00:00Z",
   "columns": [
@@ -523,6 +524,10 @@ Full project detail with columns + members embedded.
 columns are where the app considers a task finished; `is_backlog` columns
 are excluded from the default "first column" a new task lands in (see
 `POST /projects/{id}/tasks` below). Both are booleans, never null.
+
+`source_task_id` is the task this project was created from (see
+[`POST /tasks/{id}/promote-to-project`](#post-tasksidpromote-to-project)),
+otherwise `null`.
 
 `description` is sanitised HTML authored in the project's WYSIWYG editor —
 not plain text, don't treat it as Markdown. **This API sanitises
@@ -548,7 +553,8 @@ read by a machine, e.g. "run `make test` before pushing; never touch
 
 #### `POST /projects`
 
-Create a project. The caller is auto-added as `owner`.
+Create a project. The caller is auto-added as `owner` and the board gets its
+default columns, as in the web UI.
 
 **Auth:** admin or manager (`canCreateProject`).
 
@@ -572,7 +578,7 @@ set them afterwards with `PATCH /projects/{id}`.
 **Errors:**
 
 - `403 forbidden` — caller is an `employee`.
-- `422 validation_failed` — `name` missing/empty.
+- `422 validation_failed` — `name` missing/empty or longer than 255 characters.
 
 **Example:**
 
@@ -608,7 +614,11 @@ Update mutable project fields. Send only the fields you want to change.
 }
 ```
 
-`status` is one of `active | archived`. Unrecognised fields are ignored.
+`status` is one of `active | planning | under_review | on_hold | archived`;
+anything else is a `422`. Unrecognised fields are ignored.
+
+`on_hold` means paused. A project that stays on hold for six months is archived
+automatically; any status change restarts the count.
 
 `description` is sanitised before it is stored — this endpoint runs it
 through the same HTML allow-list the web UI's edit form uses, so disallowed
@@ -628,6 +638,8 @@ stores a literal empty string, not `null`.
 
 - `403 forbidden` — caller cannot edit.
 - `404 not_found` — no such project.
+- `422 validation_failed` — unknown `status`, or `name` longer than 255
+  characters.
 
 ---
 
@@ -711,6 +723,11 @@ Remove a user from the project.
 **Auth:** `canEditProject`.
 
 **Response 204.**
+
+**Errors:**
+
+- `422 validation_failed` — the user is the project's last owner
+  (`fields.user_id` = `last_owner`).
 
 ---
 
@@ -927,7 +944,8 @@ Fetch a single task with full detail.
     { "id": 9, "name": "docs", "color": "#A8C8E8" }
   ],
   "links": [502, 504],
-  "from_form": false
+  "from_form": false,
+  "promoted_project_id": null
 }
 ```
 
@@ -975,6 +993,10 @@ the only caller-derived value it emits is an `href`, and that value's
 Headings and tables are the point of the wider list: an automated worker
 writing a structured summary into a task description keeps its structure
 instead of having it silently flattened to plain paragraphs.
+
+`promoted_project_id` is the project created from this task (see
+[`POST /tasks/{id}/promote-to-project`](#post-tasksidpromote-to-project)),
+otherwise `null`.
 
 `from_form` is `true` when the task was auto-created from a public form
 submission — its title/description were written by an anonymous internet
@@ -1085,7 +1107,8 @@ full tag/attribute list. The stored value may differ from what you sent.
 
 - `403 forbidden` — caller is not a member.
 - `404 not_found` — project does not exist or invisible.
-- `422 validation_failed` — `title` empty, `column_id` does not belong to the
+- `422 validation_failed` — `title` empty or longer than 255 characters,
+  `column_id` does not belong to the
   project, project has no columns, or `participants` is not an array of ids
   ≥ 1 / contains a non-member (`fields.invalid_user_ids` lists them).
 
@@ -1152,6 +1175,7 @@ Update mutable task fields.
   disallowed tags and attributes are stripped and the stored value may differ
   from what you sent. Clearing is unaffected: `""`/`null` still stores `NULL`,
   never a sanitised empty string.
+- `title` longer than 255 characters is a `422`.
 - `priority` unknowns are coerced to `none`.
 - `agent_state` must be one of `researching | awaiting_approval |
   implementing | review | blocked`, or `null`/`""` to clear it — an
@@ -1225,7 +1249,8 @@ pointing at it.
 
 #### `POST /tasks/{id}/promote-to-project`
 
-Create a new project from a task (the task itself stays where it was).
+Create a new project from a task. The task is not deleted: it moves to the Done
+column of its own project and stays linked to the new one.
 
 **Auth:** `canEditTask` **and** `canPromoteTaskToProject` (admin / manager).
 
@@ -1237,16 +1262,36 @@ Create a new project from a task (the task itself stays where it was).
   or table in the task's description will not survive the copy. This is a
   known, accepted asymmetry, not a bug: project descriptions stay on the
   narrow list everywhere.
-- Adds the caller as `owner` of the new project.
+- Adds the caller as `owner` of the new project; the task's assignee and
+  participants (those who are still approved members of the task's project)
+  become members.
 - Seeds the project's default columns.
-- Duplicates the task's attachments onto the new project.
+- Copies the comments with their authors, dates, replies and files, and the
+  task's own files. No activity rows or notifications are produced per copied
+  comment.
 - Recreates the task's tags as project-scope tags on the new project.
+- Moves the task to the first `is_done` column of its project. If there is no
+  such column, the task stays where it was and `source_task_state` says so.
+- Links both ways: `source_task_id` on the project, `promoted_project_id` on
+  the task.
+- One task makes one project. Repeating the call returns the existing project
+  with `"created": false` and changes nothing.
+
+All of it happens in one transaction: on an error nothing is created.
 
 **Response 200:**
 
 ```json
-{ "project_id": 88, "url": "/projects/88?tab=overview" }
+{
+  "project_id": 88,
+  "url": "/projects/88?tab=overview",
+  "created": true,
+  "source_task_state": "done"
+}
 ```
+
+`source_task_state`: `done` — the task is in a done column; `no_done_column` —
+its project has none, the task was not moved; `unchanged` — repeated call.
 
 ---
 
@@ -1602,7 +1647,8 @@ curl -sS -X POST \
 
 #### `DELETE /attachments/{id}`
 
-Delete an attachment (also unlinks the file from disk, best-effort).
+Delete an attachment. The file leaves the disk (best-effort) only with the last
+attachment that uses it: a project created from a task shares the task's files.
 
 **Auth:** admin, **or** the original uploader. Not gated by
 `canEditProject` / `canEditTask` — this mirrors the web UI: any uploader can

@@ -8,6 +8,7 @@ use App\Repository\AttachmentRepository;
 use App\Repository\ProjectMemberRepository;
 use App\Repository\TaskRepository;
 use App\Repository\ProjectRepository;
+use App\Service\AttachmentRemover;
 use App\Service\DomainEvents;
 use App\Service\FileUploader;
 use App\View\Renderer;
@@ -143,13 +144,7 @@ final class AttachmentController extends BaseController
             Response::json(['error' => 'Forbidden'], 403); return;
         }
 
-        // Unlink from disk
-        $abs = APP_ROOT . '/public/' . $a['filename'];
-        if (is_file($abs)) {
-            @unlink($abs);
-        }
-
-        $this->repo->delete($id);
+        (new AttachmentRemover($this->repo))->remove($a);
         Response::json(['ok' => true]);
     }
 }

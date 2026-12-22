@@ -101,6 +101,10 @@ it('update() persists agent_state and agent_state_at', function () {
     apply_migration($pdo, $base . '20260526_020_tasks_sub_status.php');
     apply_migration($pdo, $base . '20260526_030_tasks_priority.php');
     apply_migration($pdo, $base . '20260827_000_tasks_agent_state.php');
+    // Task writes also record the project's last activity.
+    apply_migration($pdo, $base . '20260522_080_comments.php');
+    apply_migration($pdo, $base . '20260522_090_attachments.php');
+    apply_migration($pdo, $base . '20261222_020_projects_activity_status.php');
 
     $pdo->exec("INSERT INTO users (id, name, email, password_hash, role, status, created_at) VALUES (1,'U','u@x','x','admin','approved','2026-01-01 00:00:00')");
     $pdo->exec("INSERT INTO projects (id, name, slug, status, created_by, created_at, updated_at) VALUES (1,'P','p','active',1,'2026-01-01 00:00:00','2026-01-01 00:00:00')");
@@ -125,6 +129,10 @@ it('update() ignores unknown columns', function () {
     apply_migration($pdo, $base . '20260525_010_task_columns_backlog.php');
     apply_migration($pdo, $base . '20260522_040_tasks.php');
     apply_migration($pdo, $base . '20260827_000_tasks_agent_state.php');
+    // Task writes also record the project's last activity.
+    apply_migration($pdo, $base . '20260522_080_comments.php');
+    apply_migration($pdo, $base . '20260522_090_attachments.php');
+    apply_migration($pdo, $base . '20261222_020_projects_activity_status.php');
     $pdo->exec("INSERT INTO users (id, name, email, password_hash, role, status, created_at) VALUES (1,'U','u@x','x','admin','approved','2026-01-01 00:00:00')");
     $pdo->exec("INSERT INTO projects (id, name, slug, status, created_by, created_at, updated_at) VALUES (1,'P','p','active',1,'2026-01-01 00:00:00','2026-01-01 00:00:00')");
     $pdo->exec("INSERT INTO task_columns (id, project_id, name, position, is_done, is_backlog) VALUES (1,1,'To Do',0,0,0)");

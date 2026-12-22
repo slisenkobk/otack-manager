@@ -254,6 +254,13 @@ foreach ($boardColumns as $c) {
         ?>
       </div>
 
+      <?php if (!empty($sourceTask)): ?>
+        <div class="entity-meta-block" data-source-task>
+          <div><?= e(t('projects.overview.source_task')) ?></div>
+          <a href="/tasks/<?= (int)$sourceTask['id'] ?>"><strong><?= e(t('tasks.id_prefix', ['id' => (int)$sourceTask['id']])) ?></strong> <?= e($sourceTask['title']) ?></a>
+        </div>
+      <?php endif; ?>
+
       <?php if (!empty($canEdit)): ?>
         <button class="btn btn--danger btn--block-cta" type="button" data-action="delete-project">
           <?= e(t('projects.overview.delete_btn')) ?>

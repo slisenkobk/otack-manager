@@ -25,7 +25,39 @@ final class AttachmentRepository
             $p['uploaded_by'],
             $now,
         ]);
-        return (int)$this->pdo->lastInsertId();
+        $id = (int)$this->pdo->lastInsertId(); // before the touch: an UPDATE resets it on MySQL
+        (new ProjectActivity($this->pdo))->touchEntity((string)$p['entity_type'], (int)$p['entity_id']);
+        return $id;
+    }
+
+    /**
+     * Attach the same files to another entity: new rows with the original
+     * uploader and date, pointing at the same `filename`. The file on disk is
+     * shared, so it may only be removed through AttachmentRemover.
+     *
+     * @param list<array<string,mixed>> $rows attachment rows
+     */
+    public function copyRows(array $rows, string $toType, int $toId): void
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO attachments
+                (entity_type, entity_id, filename, original_name, mime, size, is_image, uploaded_by, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        foreach ($rows as $a) {
+            $stmt->execute([
+                $toType, $toId, $a['filename'], $a['original_name'], $a['mime'], (int)$a['size'],
+                (int)$a['is_image'], (int)$a['uploaded_by'], $a['created_at'],
+            ]);
+        }
+    }
+
+    /** Is the stored file still referenced by any attachment row? */
+    public function isFileUsed(string $filename): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM attachments WHERE filename = ? LIMIT 1');
+        $stmt->execute([$filename]);
+        return (bool)$stmt->fetchColumn();
     }
 
     /** @return array<string,mixed>|null */
@@ -93,8 +125,11 @@ final class AttachmentRepository
         return $stmt->fetchAll();
     }
 
+    /** Row only. Use App\Service\AttachmentRemover to drop the file with it. */
     public function delete(int $id): void
     {
+        $row = $this->findById($id);
+        if ($row) (new ProjectActivity($this->pdo))->touchEntity((string)$row['entity_type'], (int)$row['entity_id']);
         $this->pdo->prepare('DELETE FROM attachments WHERE id = ?')->execute([$id]);
     }
 }

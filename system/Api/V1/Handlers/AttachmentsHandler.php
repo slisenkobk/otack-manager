@@ -4,6 +4,7 @@ namespace App\Api\V1\Handlers;
 
 use App\Api\V1\ApiResponse;
 use App\Http\Request;
+use App\Service\AttachmentRemover;
 use App\Service\RolePolicy;
 
 /**
@@ -142,13 +143,8 @@ final class AttachmentsHandler extends BaseHandler
             return $this->forbidden();
         }
 
-        // Unlink from disk (best-effort, same as web controller).
-        $abs = APP_ROOT . '/public/' . $row['filename'];
-        if (is_file($abs)) {
-            @unlink($abs);
-        }
-
-        $this->svc('attachments')->delete($id);
+        // Row and file, same as the web controller (a shared file stays).
+        (new AttachmentRemover($this->svc('attachments')))->remove($row);
         return ApiResponse::noContent();
     }
 

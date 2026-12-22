@@ -49,4 +49,12 @@ final class ProjectMemberRepository {
         $stmt->execute([$projectId, $userId]);
         return (bool)$stmt->fetch();
     }
+
+    /** Removing this member would leave the project without an owner. */
+    public function isLastOwner(int $projectId, int $userId): bool {
+        if (!$this->isOwner($projectId, $userId)) return false;
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM project_members WHERE project_id = ? AND role = 'owner'");
+        $stmt->execute([$projectId]);
+        return (int)$stmt->fetchColumn() <= 1;
+    }
 }

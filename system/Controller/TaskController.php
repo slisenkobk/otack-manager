@@ -57,6 +57,7 @@ final class TaskController extends BaseController {
         if (!$columnId || $title === '') {
             Response::json(['error' => 'column_id and title required'], 422); return;
         }
+        if (mb_strlen($title) > TaskRepository::TITLE_MAX) { self::titleTooLong(); return; }
         $id = $this->tasks->create($projectId, $columnId, $title, (int)$this->user['id']);
         $task = $this->tasks->findById($id);
         $project = $this->projects->findById($projectId);
@@ -131,6 +132,11 @@ final class TaskController extends BaseController {
             $this->participants->listForTask($id), fn($p) => $p['user_id'] !== $assigneeId
         ));
         $createdBy = $this->users->findById((int)$task['created_by']);
+        // The project made from this task. Its name is the task's own title, so
+        // it is shown to everyone here, as a link only to those who can open it.
+        $promotedProject = $this->projects->findBySourceTask($id);
+        $canOpenPromoted = $promotedProject
+            && ($isAdmin || $this->members->isMember((int)$promotedProject['id'], (int)$this->user['id']));
         $csrfToken = $this->csrf->token();
         $sidebar = $this->view->render('partials/sidebar', [
             'user' => $this->user, 'activeNav' => 'projects', 'csrfToken' => $csrfToken,
@@ -161,6 +167,8 @@ final class TaskController extends BaseController {
                 'tabCounts'   => $this->tasks->countsForProject($projectId),
                 'linkedTasks' => $linkedTasks,
                 'participants' => $participants,
+                'promotedProject' => $promotedProject,
+                'canOpenPromoted' => $canOpenPromoted,
             ]),
         ]));
     }
@@ -184,6 +192,7 @@ final class TaskController extends BaseController {
         if (isset($data['title'])) {
             $title = trim((string)$data['title']);
             if ($title === '') { Response::json(['error' => 'Title cannot be empty'], 422); return; }
+            if (mb_strlen($title) > TaskRepository::TITLE_MAX) { self::titleTooLong(); return; }
             $fields['title'] = $title;
         }
         if (array_key_exists('description', $data)) {
@@ -263,6 +272,13 @@ final class TaskController extends BaseController {
                 'sub_status' => $fresh['sub_status'] ?? null,
             ],
         ]);
+    }
+
+    private static function titleTooLong(): void {
+        Response::json([
+            'error'  => t('tasks.error.title_too_long', ['max' => TaskRepository::TITLE_MAX]),
+            'fields' => ['title' => 'too_long'],
+        ], 422);
     }
 
     public function delete(Request $req, array $params): void {

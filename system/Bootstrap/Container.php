@@ -50,6 +50,7 @@ final class Container
 
         App::singleton('users',   fn() => new \App\Repository\UserRepository(App::make('db')));
         App::singleton('projects', fn() => new \App\Repository\ProjectRepository(App::make('db')));
+        App::singleton('project_list_query', fn() => new \App\Repository\ProjectListQuery(App::make('db')));
         App::singleton('members',  fn() => new \App\Repository\ProjectMemberRepository(App::make('db')));
         App::singleton('columns',  fn() => new \App\Repository\TaskColumnRepository(App::make('db')));
         App::singleton('tasks',    fn() => new \App\Repository\TaskRepository(App::make('db')));
@@ -128,6 +129,25 @@ final class Container
             App::make('form_submissions'),
             App::make('polls'),
             App::make('crm_payments'),
+        ));
+        // "Create a project from a task", shared by the web and /api/v1.
+        App::singleton('task_promotion', fn() => new \App\Service\TaskPromotion(
+            App::make('db'),
+            App::make('tasks'),
+            App::make('projects'),
+            App::make('members'),
+            App::make('columns'),
+            App::make('comments'),
+            App::make('attachments'),
+            App::make('tags'),
+            App::make('entity_lifecycle'),
+            App::make('domain_events'),
+        ));
+        App::singleton('project_auto_archive', fn() => new \App\Service\ProjectAutoArchive(
+            App::make('db'),
+            App::make('projects'),
+            App::make('settings'),
+            App::make('activity'),
         ));
         App::singleton('api_tokens', fn() => new \App\Repository\ApiTokenRepository(App::make('db')));
         App::singleton('compass', fn() => new \App\Service\CompassService(

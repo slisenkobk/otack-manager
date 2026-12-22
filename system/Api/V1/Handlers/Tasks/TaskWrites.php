@@ -4,6 +4,7 @@ namespace App\Api\V1\Handlers\Tasks;
 
 use App\Api\V1\ApiResponse;
 use App\Api\V1\JsonRequest;
+use App\Repository\TaskRepository;
 use App\Service\EntityLifecycle;
 use App\Service\RolePolicy;
 use App\Http\Request;
@@ -31,6 +32,7 @@ trait TaskWrites
         if ($title === '') {
             return ApiResponse::error(422, 'validation_failed', 'title is required', ['title' => 'required']);
         }
+        if (mb_strlen($title) > TaskRepository::TITLE_MAX) return self::titleTooLong();
         $partIds = null;
         if (array_key_exists('participants', $body)) {
             $parsed = $this->participantsService()->parse($projectId, $body['participants']);
@@ -87,6 +89,12 @@ trait TaskWrites
         return ApiResponse::created($this->serializeOne($task));
     }
 
+    private static function titleTooLong(): array
+    {
+        return ApiResponse::error(422, 'validation_failed',
+            'title must be at most ' . TaskRepository::TITLE_MAX . ' characters', ['title' => 'too_long']);
+    }
+
     /** PATCH /api/v1/tasks/{id} */
     public function update(Request $req, array $params = []): array
     {
@@ -113,6 +121,7 @@ trait TaskWrites
             if ($title === '') {
                 return ApiResponse::error(422, 'validation_failed', 'title cannot be empty', ['title' => 'required']);
             }
+            if (mb_strlen($title) > TaskRepository::TITLE_MAX) return self::titleTooLong();
             $fields['title'] = $title;
         }
         if (array_key_exists('description', $body)) {

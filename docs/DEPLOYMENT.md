@@ -160,6 +160,10 @@ None are required. Specifically:
 
 - The update check runs lazily on a dashboard view at most every
   `UPDATE_CHECK_INTERVAL` seconds (default 1h). No cron entry is needed.
+- Projects paused (`on_hold`) for six months are archived by a check that runs
+  on a dashboard or project-list view, at most once a day. If the site may go
+  unvisited for long, run the same check from cron:
+  `15 3 * * * php /var/www/otack-manager/bin/archive-paused-projects.php`.
 - Sessions GC runs via PHP's default probability.
 - The rate-limit / login-throttle rows are pruned implicitly by their UPSERT
   semantics (window resets after expiry); a periodic
