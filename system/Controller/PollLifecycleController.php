@@ -40,7 +40,7 @@ final class PollLifecycleController extends BaseController
     {
         $poll = $this->loadOwn($params); if (!$poll) return;
         if (!$this->polls->activate((int)$poll['id'])) {
-            Response::json(['error' => 'Only draft polls can be activated'], 409);
+            Response::json(['error' => t('polls.error.only_draft_activate')], 409);
             return;
         }
         $this->activity->log('poll.activated', (int)$this->user['id'], null, null,
@@ -60,13 +60,13 @@ final class PollLifecycleController extends BaseController
     {
         $poll = $this->loadOwn($params); if (!$poll) return;
         if ($poll['status'] === PollRepository::STATUS_DRAFT) {
-            Response::json(['error' => 'Draft polls edit the project via the main builder'], 409);
+            Response::json(['error' => t('polls.error.draft_project')], 409);
             return;
         }
         $data = $req->jsonBody([]);
         $projectId = !empty($data['project_id']) ? (int)$data['project_id'] : null;
         if ($projectId !== null && !$this->canAttachToProject($projectId)) {
-            Response::json(['error' => 'You cannot attach this poll to that project'], 403);
+            Response::json(['error' => t('polls.error.cannot_attach')], 403);
             return;
         }
         $this->polls->update((int)$poll['id'], ['project_id' => $projectId]);
@@ -79,7 +79,7 @@ final class PollLifecycleController extends BaseController
     {
         $poll = $this->loadOwn($params); if (!$poll) return;
         if (!$this->polls->close((int)$poll['id'])) {
-            Response::json(['error' => 'Only active polls can be closed'], 409);
+            Response::json(['error' => t('polls.error.only_active_close')], 409);
             return;
         }
         $this->activity->log('poll.closed', (int)$this->user['id'], null, null,

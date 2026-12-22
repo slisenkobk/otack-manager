@@ -56,5 +56,6 @@ spl_autoload_register(function (string $class): void {
 
 require APP_ROOT . '/system/App.php';
 require APP_ROOT . '/system/View/helpers.php';
+require APP_ROOT . '/system/View/linkify.php';
 require APP_ROOT . '/system/View/theme.php';
 require APP_ROOT . '/system/version.php';

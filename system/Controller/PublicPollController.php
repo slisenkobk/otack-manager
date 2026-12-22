@@ -371,10 +371,10 @@ final class PublicPollController extends BaseController
     {
         http_response_code(429);
         Response::html(
-            '<!doctype html><meta charset="utf-8"><title>Too many requests</title>'
+            '<!doctype html><meta charset="utf-8"><title>' . e(t('public_poll.rate_limit_title')) . '</title>'
             . '<style nonce="' . e(csp_nonce()) . '">body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F0E6;color:#1A1612;}'
             . 'div{max-width:520px;text-align:center;padding:32px;}</style>'
-            . '<div><h1>Slow down</h1><p>You\'ve voted from this address recently. Try again in a few minutes.</p></div>'
+            . '<div><h1>' . e(t('public_poll.rate_limit_heading')) . '</h1><p>' . e(t('public_poll.rate_limit_body')) . '</p></div>'
         );
     }
 }

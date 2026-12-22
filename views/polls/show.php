@@ -32,7 +32,7 @@ $hasMore   = count($voters) < (int)$total;
   </div>
 
   <section class="builder-panel">
-    <h2 class="builder-panel__title"><?= e($poll['title']) ?></h2>
+    <h2 class="builder-panel__title"><?= linkify((string)$poll['title']) ?></h2>
     <p class="poll-show__status-line">
       <span class="poll-status poll-status--<?= e($statusKey) ?>"><?= e(t('polls.status.' . $statusKey)) ?></span>
       · <?= e(t('polls.votes_count', ['n' => $total])) ?>
@@ -62,7 +62,7 @@ $hasMore   = count($voters) < (int)$total;
           <?php foreach ($tally as $row): ?>
             <div class="poll-stats__row">
               <div class="poll-stats__label">
-                <span><?= e($row['label']) ?></span>
+                <span><?= linkify((string)$row['label']) ?></span>
                 <span class="poll-stats__count"><?= (int)$row['count'] ?> · <?= e($row['pct']) ?>%</span>
               </div>
               <div class="poll-stats__bar">

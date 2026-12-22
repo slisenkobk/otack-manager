@@ -46,7 +46,7 @@ final class PollSaveController extends BaseController
     {
         $data = $req->jsonBody([]);
         $title = trim((string)($data['title'] ?? ''));
-        if ($title === '') { Response::json(['error' => 'Title required'], 422); return; }
+        if ($title === '') { Response::json(['error' => t('polls.error.title_required')], 422); return; }
 
         $descriptionRaw = (string)($data['description'] ?? '');
         $description    = trim($descriptionRaw) === '' ? '' : \App\Service\HtmlSanitizer::clean($descriptionRaw);
@@ -64,11 +64,11 @@ final class PollSaveController extends BaseController
 
         $fields = $this->normaliseFields($data['fields'] ?? [], $contactField);
         if (!$this->fieldsHaveContactAndChoice($fields)) {
-            Response::json(['error' => 'Poll must keep the contact + choice fields'], 422);
+            Response::json(['error' => t('polls.error.fields_required')], 422);
             return;
         }
         if (!$this->choiceHasAtLeastTwoOptions($fields)) {
-            Response::json(['error' => 'Choice must have at least two options'], 422);
+            Response::json(['error' => t('polls.error.two_options')], 422);
             return;
         }
 
@@ -81,10 +81,10 @@ final class PollSaveController extends BaseController
         if (!empty($params['id'])) {
             $id = (int)$params['id'];
             $existing = $this->polls->findById($id);
-            if (!$existing) { Response::json(['error' => 'Not found'], 404); return; }
-            if (!$this->canManage($existing)) { Response::json(['error' => 'Forbidden'], 403); return; }
+            if (!$existing) { Response::json(['error' => t('polls.error.not_found')], 404); return; }
+            if (!$this->canManage($existing)) { Response::json(['error' => t('polls.error.forbidden')], 403); return; }
             if ($existing['status'] !== PollRepository::STATUS_DRAFT) {
-                Response::json(['error' => 'Active or closed polls cannot be edited'], 409);
+                Response::json(['error' => t('polls.error.locked')], 409);
                 return;
             }
             $this->polls->update($id, [
@@ -128,7 +128,7 @@ final class PollSaveController extends BaseController
     {
         $src = $this->loadOwn($params); if (!$src) return;
         $fields   = json_decode((string)$src['fields_json'], true) ?: [];
-        $newTitle = mb_substr(trim($src['title']) . ' (copy)', 0, 200);
+        $newTitle = mb_substr(t('polls.copy_title', ['title' => trim($src['title'])]), 0, 200);
 
         // The attached project may be unreachable for the current user → drop it
         // rather than silently transferring (same rule as Forms::copy).

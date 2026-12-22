@@ -351,6 +351,9 @@
    code blocks scroll horizontally inside their own box. Shared by task
    descriptions (.rich-text) and comments (.comment-body). */
 .rich-text, .comment-body { min-width: 0; overflow-wrap: anywhere; }
+/* Links linkify() finds in poll titles, questions, options and the thank-you text. */
+.pf-title a, .pf-card__title a, .pf-radio a, .pf-thanks p a,
+.builder-panel__title a, .poll-stats__label a { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
 .rich-text pre, .comment-body pre { max-width: 100%; overflow-x: auto; overflow-wrap: normal; }
 .rich-text table, .comment-body table {
   display: block;

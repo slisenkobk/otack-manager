@@ -34,7 +34,7 @@ $contactLabel = $contactField === 'phone' ? t('public_poll.phone_label') : t('pu
 
     <header class="pf-header">
       <span class="pf-tag"><?= e(app_name()) ?></span>
-      <h1 class="pf-title"><?= e($poll['title']) ?></h1>
+      <h1 class="pf-title"><?= linkify((string)$poll['title']) ?></h1>
       <?php if (!empty($poll['description'])): ?>
         <?php // Sanitised here, at the render site, so the claim holds no matter which write path produced the row. ?>
         <div class="pf-desc rich-text"><?= \App\Service\HtmlSanitizer::clean((string)$poll['description']) ?></div>
@@ -79,7 +79,7 @@ $contactLabel = $contactField === 'phone' ? t('public_poll.phone_label') : t('pu
         <input type="hidden" name="contact_token"       value="<?= e((string)$contactToken) ?>">
         <input type="hidden" name="contact_token_ts"    value="<?= e((string)$contactTokenTs) ?>">
         <div class="pf-card">
-          <h3 class="pf-card__title"><?= e((string)$choiceField['label']) ?></h3>
+          <h3 class="pf-card__title"><?= linkify((string)$choiceField['label']) ?></h3>
           <p class="muted text-hint-tight">
             <?= e(t('public_poll.voting_as', ['contact' => $contactRaw])) ?>
           </p>
@@ -95,7 +95,7 @@ $contactLabel = $contactField === 'phone' ? t('public_poll.phone_label') : t('pu
             ?>
               <label class="pf-radio">
                 <input type="radio" name="choice" value="<?= e($key) ?>" required>
-                <span><?= e($label) ?></span>
+                <span><?= linkify($label) ?></span>
               </label>
             <?php endforeach; ?>
           </div>

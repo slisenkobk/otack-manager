@@ -60,10 +60,10 @@ final class PollController extends BaseController
             'user' => $this->user, 'activeNav' => 'polls', 'csrfToken' => $csrf,
         ]);
         $topbar  = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Polls',
+            'user' => $this->user, 'crumb' => t('nav.polls'),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => 'Polls',
+            'title'     => t('nav.polls'),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
@@ -87,7 +87,7 @@ final class PollController extends BaseController
         $id   = (int)$params['id'];
         $poll = $this->polls->findById($id);
         if (!$poll) { Response::notFound(); return; }
-        if (!$this->canManage($poll)) { Response::forbidden('Not your poll'); return; }
+        if (!$this->canManage($poll)) { Response::forbidden(t('polls.error.not_yours')); return; }
 
         if ($poll['status'] === PollRepository::STATUS_DRAFT) {
             $this->renderEditor($poll);
@@ -133,10 +133,10 @@ final class PollController extends BaseController
         ]);
         $topbar  = $this->view->render('partials/topbar', [
             'user'  => $this->user,
-            'crumb' => $poll ? ('Edit poll: ' . $poll['title']) : 'New poll',
+            'crumb' => $poll ? t('polls.crumb_edit', ['title' => $poll['title']]) : t('polls.new_poll'),
         ]);
         Response::html($this->view->render('layouts/main', [
-            'title'     => $poll ? 'Edit poll' : 'New poll',
+            'title'     => $poll ? t('polls.edit_title') : t('polls.new_poll'),
             'csrfToken' => $csrf,
             'sidebar'   => $sidebar,
             'topbar'    => $topbar,
@@ -202,7 +202,7 @@ final class PollController extends BaseController
             'user' => $this->user, 'activeNav' => 'polls', 'csrfToken' => $csrf,
         ]);
         $topbar  = $this->view->render('partials/topbar', [
-            'user' => $this->user, 'crumb' => 'Poll: ' . $poll['title'],
+            'user' => $this->user, 'crumb' => t('polls.crumb_show', ['title' => $poll['title']]),
         ]);
         Response::html($this->view->render('layouts/main', [
             'title'     => $poll['title'],

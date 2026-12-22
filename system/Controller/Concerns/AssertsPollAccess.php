@@ -15,7 +15,7 @@ trait AssertsPollAccess {
     private function requirePollManager(): void
     {
         if (!RolePolicy::canManagePolls($this->user)) {
-            Response::forbidden('Polls are managed by admins and managers'); exit;
+            Response::forbidden(t('polls.error.managers_only')); exit;
         }
     }
 
@@ -30,11 +30,11 @@ trait AssertsPollAccess {
         $id = (int)($params['id'] ?? 0);
         $poll = $this->polls->findById($id);
         if (!$poll) {
-            if ($writeError) Response::json(['error' => 'Not found'], 404);
+            if ($writeError) Response::json(['error' => t('polls.error.not_found')], 404);
             return null;
         }
         if (!$this->canManage($poll)) {
-            if ($writeError) Response::json(['error' => 'Forbidden'], 403);
+            if ($writeError) Response::json(['error' => t('polls.error.forbidden')], 403);
             return null;
         }
         return $poll;

@@ -41,16 +41,16 @@ final class PollSummaryController extends BaseController
     {
         $poll = $this->loadOwn($params); if (!$poll) return;
         if ($poll['status'] !== PollRepository::STATUS_CLOSED) {
-            Response::json(['error' => 'Summary task can only be created after the poll is closed'], 409);
+            Response::json(['error' => t('polls.error.summary_not_closed')], 409);
             return;
         }
         $projectId = !empty($poll['project_id']) ? (int)$poll['project_id'] : 0;
         if ($projectId <= 0) {
-            Response::json(['error' => 'Poll is not attached to a project'], 409);
+            Response::json(['error' => t('polls.error.no_project')], 409);
             return;
         }
         if (!empty($poll['summary_task_id'])) {
-            Response::json(['error' => 'Summary task already exists', 'task_id' => (int)$poll['summary_task_id']], 409);
+            Response::json(['error' => t('polls.error.summary_exists'), 'task_id' => (int)$poll['summary_task_id']], 409);
             return;
         }
 
@@ -78,14 +78,14 @@ final class PollSummaryController extends BaseController
         }
         usort($rows, fn($a, $b) => $b['count'] <=> $a['count']);
 
-        $body  = '<p><strong>Poll:</strong> ' . $esc((string)$poll['title']) . '</p>';
-        $body .= '<p>Total votes: ' . (int)$total . '</p>';
+        $body  = '<p><strong>' . $esc(t('polls.summary.survey_label')) . '</strong> ' . $esc((string)$poll['title']) . '</p>';
+        $body .= '<p>' . $esc(t('polls.summary.total', ['n' => (int)$total])) . '</p>';
         if ($rows) {
             $body .= '<ul>';
             foreach ($rows as $r) {
                 $pct = $total > 0 ? round($r['count'] * 100 / $total, 1) : 0;
                 $body .= '<li><strong>' . $esc((string)$r['label']) . '</strong> — '
-                       . (int)$r['count'] . ' votes (' . $pct . '%)</li>';
+                       . $esc(t('polls.votes_count', ['n' => (int)$r['count']])) . ' (' . $pct . '%)</li>';
             }
             $body .= '</ul>';
         }
@@ -97,13 +97,13 @@ final class PollSummaryController extends BaseController
         usort($board, fn($a, $b) => (int)$a['position'] <=> (int)$b['position']);
         $todoCol = $board[0] ?? null;
         if (!$todoCol) {
-            Response::json(['error' => 'Project has no non-backlog column to place the task in'], 409);
+            Response::json(['error' => t('polls.error.no_column')], 409);
             return;
         }
         $taskId = $this->tasks->create(
             $projectId,
             (int)$todoCol['id'],
-            mb_substr("Poll results — {$poll['title']}", 0, 200),
+            mb_substr(t('polls.summary.task_title', ['title' => $poll['title']]), 0, 200),
             (int)$this->user['id'],
             $body
         );
