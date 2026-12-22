@@ -125,6 +125,11 @@ try {
         case 'form':
         case 'form-create':
         case 'form-update': require $commands . '/forms.php';
+        case 'wiki':
+        case 'wiki-get':
+        case 'wiki-create':
+        case 'wiki-update':
+        case 'wiki-delete': require $commands . '/wiki.php';
 
         default:
             fail("unknown command \"$cmd\" — run otack --help", 2);

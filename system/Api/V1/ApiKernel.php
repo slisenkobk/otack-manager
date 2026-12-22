@@ -16,7 +16,9 @@ final class ApiKernel
      *   - {otherId} — second numeric segment on /tasks/{id}/links/{otherId}
      *   - {tagId}   — second numeric segment on …/tags/{tagId}
      *
-     * All placeholders compile to `\d+` and are surfaced to handlers via the
+     *   - {page}    — wiki page id or slug (the one string parameter)
+     *
+     * Numeric placeholders compile to `\d+` and all are surfaced to handlers via the
      * `$params` array (e.g. `$params['userId']`). The OpenAPI drift test
      * already canonicalizes any `\{[^}]+\}` to `{id}` before comparing, so
      * the semantic names here do not regress drift coverage.
@@ -112,6 +114,15 @@ final class ApiKernel
         $this->routes['GET /api/v1/polls']                       = ['handler' => 'Polls', 'action' => 'index'];
         $this->routes['GET /api/v1/polls/{id}']                  = ['handler' => 'Polls', 'action' => 'show'];
         $this->routes['GET /api/v1/polls/{id}/voters']           = ['handler' => 'Polls', 'action' => 'voters'];
+
+        // {page} is a wiki page: id or slug.
+        $this->routes['GET /api/v1/wiki']                        = ['handler' => 'Wiki', 'action' => 'index'];
+        $this->routes['POST /api/v1/wiki']                       = ['handler' => 'Wiki', 'action' => 'create'];
+        $this->routes['GET /api/v1/wiki/{page}']                 = ['handler' => 'Wiki', 'action' => 'show'];
+        $this->routes['PATCH /api/v1/wiki/{page}']               = ['handler' => 'Wiki', 'action' => 'update'];
+        $this->routes['DELETE /api/v1/wiki/{page}']              = ['handler' => 'Wiki', 'action' => 'destroy'];
+        $this->routes['GET /api/v1/wiki/{page}/comments']        = ['handler' => 'Comments', 'action' => 'indexForWiki'];
+        $this->routes['GET /api/v1/wiki-categories']             = ['handler' => 'Wiki', 'action' => 'categories'];
     }
 
     /**
@@ -129,7 +140,7 @@ final class ApiKernel
                 function ($m) use (&$paramNames) {
                     $name = $m[1];
                     $paramNames[] = $name;
-                    return '(?<' . $name . '>\d+)';
+                    return '(?<' . $name . '>' . ($name === 'page' ? '[^/]+' : '\d+') . ')';
                 },
                 $pattern
             ) ?? $pattern;
@@ -226,7 +237,7 @@ final class ApiKernel
      * Returns the matched entry augmented with extracted params, or null.
      *
      * @return array{handler:string, action:string, pattern:string,
-     *               params:array<string,int>}|null
+     *               params:array<string,int|string>}|null
      */
     private function matchRoute(string $method, string $path): ?array
     {
@@ -235,7 +246,7 @@ final class ApiKernel
             if (!preg_match($route['regex'], $path, $m)) continue;
             $params = [];
             foreach ($route['paramNames'] as $name) {
-                $params[$name] = (int)$m[$name];
+                $params[$name] = $name === 'page' ? $m[$name] : (int)$m[$name];
             }
             return [
                 'handler' => $route['handler'],

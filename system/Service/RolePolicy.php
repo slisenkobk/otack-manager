@@ -94,6 +94,16 @@ final class RolePolicy
         return self::isAdmin($user) || self::isManager($user);
     }
 
+    /** Wiki: any approved user reads; create, edit and snapshot — admin + manager. */
+    public static function canEditWiki(array $user): bool {
+        return self::isAdmin($user) || self::isManager($user);
+    }
+
+    /** Deleting a wiki page is admin-only. */
+    public static function canDeleteWikiPage(array $user): bool {
+        return self::isAdmin($user);
+    }
+
     // ─── Client pipeline (CRM, #88; D2, D9, D10) ─────────────────────────────
 
     /** Board, clients and project panel: admin + manager. Employees never. */

@@ -195,7 +195,7 @@ re-run `make install-agent` or create it by hand.
 you can just ask: "что в туду", "посмотри задачу 123", "что по проекту X",
 "подготовь проект 900 для бота". It runs the `otack-manager` wrapper with
 your token. Every write (comment, move, assign, state, `form-create`,
-`form-update`, `setup-project`) is
+`form-update`, `wiki-create`, `wiki-update`, `wiki-delete`, `setup-project`) is
 proposed first and runs only after your yes in the chat.
 
 Optional: to stop permission prompts for the **read** commands only, add
@@ -213,7 +213,8 @@ Bash(/Users/you/.claude/otack-agent/bin/otack-manager folder-name:*)
 ```
 
 Do not allow-list the write commands (`comment`, `move`, `assign`, `state`,
-`form-create`, `form-update`, `setup-project`): the permission prompt is the real confirmation.
+`form-create`, `form-update`, `wiki-create`, `wiki-update`, `wiki-delete`,
+`setup-project`): the permission prompt is the real confirmation.
 
 ## Project roots
 

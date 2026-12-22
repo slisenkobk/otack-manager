@@ -241,6 +241,15 @@ function usage(): never {
       form <id>                 (manager scope) one form with its fields, steps and public url
       form-create               (manager scope) create a form or quiz, JSON on stdin (docs/API.md 5.8)
       form-update <id>          (manager scope) change one, JSON on stdin; keys not sent stay as they are
+      wiki [--q <text>] [--category <slug|id>] [--tag <name|id>]
+                                (manager scope) wiki pages, without their text
+      wiki-get <id|slug>        (manager scope) one page with body_md and updated_at
+      wiki-create --title <t> [--category <slug|id>] [--tags <a,b>]
+                                (manager scope) create a page, markdown body on stdin
+      wiki-update <id|slug> --base-version <updated_at> [--title <t>] [--category <slug|id|"">] [--tags <a,b|"">]
+                                (manager scope) change one; a body on stdin replaces the text,
+                                anything not given stays as it is
+      wiki-delete <id|slug>     (manager scope, admin only) delete a page
       next                      the task this tick should work (bot scope)
       tick-note <id> <phase>    record the running tick's task/phase (bot scope)
 

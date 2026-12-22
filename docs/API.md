@@ -30,7 +30,7 @@ this document is the source of truth for **why** the API is shaped the way it is
 
 Otack Manager exposes a versioned REST/JSON API under `/api/v1/`. The surface
 mirrors the manager + employee capabilities of the web UI — projects, kanban
-columns, tasks, comments, tags, attachments, forms and quizzes — plus a
+columns, tasks, comments, tags, attachments, forms and quizzes, the wiki — plus a
 read-only window onto submissions and polls. Every endpoint returns JSON (with one exception: file uploads
 accept `multipart/form-data`).
 
@@ -1418,7 +1418,8 @@ Create a comment.
 }
 ```
 
-- `entity` is `"task"` or `"project"`.
+- `entity` is `"task"`, `"project"` or `"knowledge_page"` (a [wiki](#510-wiki)
+  page; any approved user may comment, and no notification is sent).
 - `parent_id` is optional. If supplied, it must reference a comment on the
   same `(entity, entity_id)`; it is normalised to the root of its thread (so
   threads are at most two levels deep).
@@ -1427,7 +1428,7 @@ Create a comment.
 
 **Errors:**
 
-- `422 validation_failed` — `entity` not in `task|project`, `entity_id`
+- `422 validation_failed` — `entity` not in `task|project|knowledge_page`, `entity_id`
   missing, `body` empty, or `parent_id` references a different thread.
 
 ---
@@ -1973,6 +1974,94 @@ List individual votes for a poll.
 
 When `next_cursor` is non-null, pass it back as `?after=...`. When it's null,
 you've reached the end.
+
+---
+
+### 5.10 Wiki
+
+The knowledge base (`/knowledge` in the web UI), with the same rights: every
+approved user reads, admin and manager create and change, only an admin deletes.
+A page is addressed by `{page}`: its numeric id or its slug. Digits are always
+read as an id.
+
+#### `GET /wiki`
+
+List pages, oldest id first, without their text.
+
+**Query parameters:** `limit`, `after` (id cursor), `q` (substring of title or
+text), `category` (slug or id), `tag` (name or id). A category or tag that does
+not exist matches nothing.
+
+**Response 200:** `{items: [WikiPage], next_cursor}`.
+
+```json
+{
+  "id": 12,
+  "slug": "deploy-guide",
+  "title": "Deploy guide",
+  "category": {"id": 3, "slug": "guides", "name": "Guides"},
+  "tags": [{"id": 8, "name": "howto", "color": "#8B7C68"}],
+  "author": {"id": 7, "name": "Ada"},
+  "updated_at": "2026-06-01T12:00:00.123456Z",
+  "url": "https://example.com/knowledge/deploy-guide"
+}
+```
+
+`category` is `null` for an uncategorised page.
+
+#### `GET /wiki/{page}`
+
+The list shape plus `body_md` (raw Markdown), `created_at`, `comments_count`
+and `versions_count`.
+
+#### `POST /wiki`
+
+**Auth:** admin or manager.
+
+```json
+{"title": "Deploy guide", "body_md": "## Steps", "category": "guides", "tags": ["howto"]}
+```
+
+- `title` is required, at most 240 characters. The slug is made from it; a
+  taken slug gets `-2`, `-3`, …
+- `body_md` — Markdown, at most 1,000,000 characters. It is stored as sent; the
+  web page sanitises what it renders.
+- `category` — slug (string) or id (integer) of an existing category, or `null`.
+- `tags` — names or ids of existing wiki tags.
+
+**Response 201:** the detail shape. **422** names the broken key in `fields`
+(for example `{"tags": "unknown"}`).
+
+#### `PATCH /wiki/{page}`
+
+**Auth:** admin or manager.
+
+Keys absent from the body keep their values; `tags` replaces the whole set,
+`category: null` clears it. The slug does not change with the title.
+
+`base_version` is required: send the `updated_at` you read. If somebody saved
+the page since, nothing is written and the answer is **409** `conflict`; read
+the page again and redo your change.
+
+As in the web editor, a change does **not** save a version snapshot. Snapshots
+are made only with the button on the page's Versions screen.
+
+**Response 200:** the detail shape.
+
+#### `DELETE /wiki/{page}`
+
+**Auth:** admin. **Response 204.**
+
+#### `GET /wiki/{page}/comments`
+
+Comments of the page, oldest first, in the [comment shape](#55-comments), with
+`limit` and `after`. Add one with `POST /comments`
+(`entity: "knowledge_page"`, `entity_id`: the page's id); delete with
+`DELETE /comments/{id}` (author or admin).
+
+#### `GET /wiki-categories`
+
+`{items: [{id, slug, name}]}`. Categories are managed in the web UI.
 
 ---
 

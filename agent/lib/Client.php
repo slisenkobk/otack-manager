@@ -65,6 +65,11 @@ class Client
         return $this->request('PATCH', $path, $body, []);
     }
 
+    public function delete(string $path): array
+    {
+        return $this->request('DELETE', $path, null, []);
+    }
+
     /**
      * Follow `next_cursor` (ApiResponse::paginated()'s cursor field) until it
      * comes back null or `$maxPages` is reached, and return the merged
