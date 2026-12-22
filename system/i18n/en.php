@@ -426,7 +426,7 @@ return [
     'public_form.pick'         => 'Choose',
     'public_form.submit'       => 'Submit',
     'public_form.thanks_title' => 'Thank you!',
-    'public_form.thanks_body'  => "We'll get back to you shortly. You may close this tab.",
+    'public_form.thanks_body'  => "We'll get back to you shortly. You can close this window.",
     'public_form.contact_info' => 'Contact info',
     'public_form.honeypot'     => 'Leave this field empty:',
     'public_form.optional'             => '(optional)',

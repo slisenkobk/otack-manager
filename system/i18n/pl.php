@@ -419,7 +419,7 @@ return [
     'public_form.pick'         => 'Wybierz',
     'public_form.submit'       => 'Wyślij',
     'public_form.thanks_title' => 'Dziękujemy!',
-    'public_form.thanks_body'  => 'Odezwiemy się wkrótce. Możesz zamknąć tę kartę.',
+    'public_form.thanks_body'  => 'Odezwiemy się wkrótce. Możesz zamknąć to okno.',
     'public_form.contact_info' => 'Dane kontaktowe',
     'public_form.honeypot'     => 'Zostaw to pole puste:',
     'public_form.optional'             => '(opcjonalnie)',

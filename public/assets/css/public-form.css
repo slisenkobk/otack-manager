@@ -1,0 +1,142 @@
+/* Public form and quiz pages (views/public/form*.php). Ported from the approved
+   mockup; loads after tokens.css and base.css only. Thank-you screen: public-form-thanks.css. */
+html{color-scheme:light;scroll-padding-bottom:88px}
+body.pf-body{background:var(--paper)}
+body.pf-body::before{content:none}
+.pf{--soft:linear(0,.06 5%,.22 12%,.6 26%,.85 38%,.97 49%,1.02 59%,1.03 68%,1.01 82%,1);--pop:linear(0,.14 6%,.72 18%,1.08 29%,1.16 37%,1.12 46%,1 60%,.98 70%,1);container:pf/inline-size;--field:color-mix(in srgb,var(--ink-3) 78%,var(--paper));--r:14px;--h:100dvh;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font-sans);text-align:left}
+.pf *{box-sizing:border-box;min-width:0}
+.pf h1,.pf h2,.pf p,.pf fieldset,.pf legend{margin:0;padding:0;border:0}
+.pf a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+.pf svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pf :focus-visible{outline:3px solid var(--accent-pop);outline-offset:3px}
+.pf [tabindex="-1"]:focus-visible{outline:0}
+.pf-page{min-height:var(--h);display:flex;flex-direction:column}
+.pf-side{background:var(--paper-2);padding:20px clamp(16px,5cqi,40px)}
+.pf-brand{font-size:14px;font-weight:600;color:var(--ink-2)}
+.pf-name{font-size:clamp(1.25rem,1.05rem + 1cqi,1.5rem);line-height:1.2;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+.pf-intro{color:var(--ink-2);max-width:52ch}
+.pf-side .pf-name{margin-top:4px}
+.pf-side .pf-intro{margin-top:8px}
+.pf-company{color:var(--ink-2);font-size:15px}
+.pf-company b{display:block;color:var(--ink);font-weight:600}
+.pf-company a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px}
+.pf-side .pf-company{display:none}
+.pf-foot{padding:16px clamp(16px,5cqi,40px) 24px;border-top:1px solid var(--rule)}
+.pf-main{overflow-x:clip;flex:1;display:flex;flex-direction:column}
+.pf-form{flex:1;display:flex;flex-direction:column}
+.pf-progress{padding:20px clamp(16px,5cqi,40px) 0;font-size:14px;font-weight:600;color:var(--ink-2)}
+.pf-bar{height:6px;margin-top:8px;border-radius:9px;background:var(--rule);overflow:hidden}
+.pf-bar i{display:block;height:100%;border-radius:9px;background:var(--accent);width:0;transition:width .7s var(--soft)}
+.pf-step{flex:1;width:100%;padding:28px clamp(16px,5cqi,40px) 32px}
+.pf-step h2{font-size:clamp(1.625rem,1.3rem + 1.7cqi,2.375rem);line-height:1.12;letter-spacing:-.025em;font-weight:700;text-wrap:balance;outline:0}
+.pf-q{display:block;margin-top:28px!important}
+.pf-label{display:block;font-size:17px;line-height:1.35;font-weight:600;margin-bottom:10px!important}
+.pf-opt{font-weight:400;color:var(--ink-3);font-size:15px;white-space:nowrap}
+.pf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.pf-tile{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border:1.5px solid var(--field);border-radius:var(--r);background:var(--paper);font-weight:500;cursor:pointer;transition:background .15s,border-color .15s,transform .45s var(--pop)}
+.pf-tile input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pf-mark{width:22px;height:22px;flex:none;display:grid;place-items:center;border:1.5px solid var(--field);border-radius:50%;color:var(--paper);background:var(--paper)}
+[data-many] .pf-mark{border-radius:7px}
+.pf-mark svg{width:14px;height:14px;stroke-width:3.2;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .28s .06s ease-out}
+.pf-mark{transition:background .15s,border-color .15s,transform .45s var(--pop)}
+.pf-tile:has(:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--paper));box-shadow:inset 0 0 0 1px var(--accent)}
+.pf-tile:has(:checked) .pf-mark{background:var(--accent);border-color:var(--accent)}
+.pf-tile:has(:checked) .pf-mark{transform:scale(1.12)}
+.pf-tile:has(:checked) .pf-mark svg{stroke-dashoffset:0}
+.pf-tile:has(:focus-visible){outline:3px solid var(--accent-pop);outline-offset:3px}
+.pf-tile input:focus-visible{outline:0}
+.pf-tile:active{transform:scale(.965);transition-duration:.15s,.15s,.1s}
+@media(hover:hover){.pf-tile:hover:not(:has(:checked)){background:var(--paper-2);border-color:var(--ink-2)}}
+.pf .pf-input{display:block;width:100%;min-height:56px;padding:14px 16px;border:1.5px solid var(--field);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 17px/1.4 var(--font-sans);transition:border-color .15s,box-shadow .15s;appearance:none}
+.pf textarea.pf-input{min-height:112px;resize:vertical;field-sizing:content}
+.pf select.pf-input{padding-right:48px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235A4E3F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
+.pf .pf-input::placeholder{color:var(--ink-3)}
+.pf .pf-input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--focus-ring-alpha)}
+.pf-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));column-gap:16px}
+.pf-err{display:flex;gap:8px;align-items:flex-start;margin-top:10px!important;color:var(--danger);font-size:15px;font-weight:600}
+.pf-err:empty{display:none}
+.pf-reveal{display:grid;grid-template-rows:0fr;opacity:0;margin-inline:-6px;transition:grid-template-rows .4s var(--soft),opacity .2s}
+.pf-reveal>div{overflow:hidden;padding-inline:6px}
+.pf-reveal.is-open{grid-template-rows:1fr;opacity:1}
+.pf-when>div{padding-bottom:0;transition:padding .3s}
+.pf-when.is-open>div{padding-bottom:6px}
+.pf-bad .pf-input,.pf-bad .pf-tile{border-color:var(--danger)}
+.pf-note{margin-top:20px!important;color:var(--ink-2);font-size:15px}
+.pf-go{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;padding:12px clamp(16px,5cqi,40px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--rule)}
+.pf-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border:0;border-radius:var(--r);font:600 17px/1.2 var(--font-sans);cursor:pointer;transition:background .15s,transform .45s var(--pop),max-width .4s var(--soft),padding .3s,margin .3s,opacity .2s}
+.pf-btn:active{transform:scale(.955);transition-duration:.15s,.1s}
+.pf-btn svg{transition:transform .45s var(--pop)}
+.pf-next:active svg{transform:translateX(5px)}
+.pf-back:active svg{transform:translateX(-5px)}
+.pf-next{flex:1;background:var(--ink);color:var(--paper)}
+.pf-back,.pf-skip{max-width:240px;overflow:hidden;white-space:nowrap}
+.pf-back{width:52px;flex:none;padding:0;background:var(--paper-2);color:var(--ink)}
+.pf-back span{display:none}
+.pf-skip{padding-inline:10px;background:none;color:var(--ink-2);font-size:15px;white-space:nowrap}
+@media(hover:hover){.pf-next:hover svg{transform:translateX(3px)}.pf-back:hover svg{transform:translateX(-3px)}.pf-next:hover{background:color-mix(in srgb,var(--ink) 86%,var(--paper))}.pf-back:hover{background:var(--paper-3)}.pf-skip:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}
+.pf .pf-btn.is-off{max-width:0;min-width:0;padding-inline:0;margin-right:-8px;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.pf-step[data-dir="1"]>*,.pf-step[data-dir="-1"]>*{animation:pf-in .5s cubic-bezier(.2,1.3,.4,1) calc(var(--n,0)*35ms) backwards,pf-fade .16s ease-out calc(var(--n,0)*35ms) backwards}
+.pf-step[data-dir="-1"]{--x:-32px}
+}
+@media(prefers-reduced-motion:reduce){.pf *{transition:none!important;animation:none!important}}
+@keyframes pf-fade{from{opacity:0}}
+@keyframes pf-in{from{transform:translateX(var(--x,32px))}}
+@container pf (max-width:359px){
+.pf-go:has(.pf-skip:not(.is-off)) .pf-next{padding-inline:12px}
+.pf-go:has(.pf-skip:not(.is-off)) .pf-next svg{display:none}
+.pf-go .pf-skip{white-space:normal;line-height:1.15}
+}
+@container pf (min-width:600px){
+.pf-tiles[data-n="4"]{grid-template-columns:1fr 1fr}
+.pf-back{width:auto;padding:12px 20px}.pf-back span{display:inline}
+.pf-next{flex:0 1 auto;min-width:180px}
+.pf-go .pf-skip{margin-left:auto;padding-inline:16px;font-size:16px}
+.pf .pf-go .pf-skip.is-off{padding-inline:0}
+.pf-tile{min-height:60px}
+}
+@container pf (min-width:900px){
+.pf-page{display:grid;grid-template-columns:minmax(280px,36%) minmax(0,1fr)}
+.pf-side{display:flex;flex-direction:column;padding:clamp(32px,4cqi,64px);position:sticky;top:0;align-self:start;height:var(--h);overflow-y:auto}
+.pf-side .pf-name{margin-top:32px;font-size:clamp(2rem,1rem + 2.4cqi,3.25rem);line-height:1.06;letter-spacing:-.03em}
+.pf-side .pf-intro-box{grid-template-rows:1fr;opacity:1}
+.pf-side .pf-intro{margin-top:16px;font-size:17px}
+.pf-side .pf-company{display:block;margin-top:auto;padding-top:40px}
+.pf-side .pf-company a{display:flex;margin:0}
+.pf-foot{display:none}
+.pf-progress,.pf-step,.pf-go{padding-inline:clamp(40px,6cqi,96px)}
+.pf-progress{padding-top:clamp(32px,4cqi,64px)}
+.pf-step{padding-top:36px;max-width:960px}
+.pf-page[data-plain] .pf-step{padding-top:clamp(32px,4cqi,64px)}
+.pf-go{padding-block:20px}
+}
+
+/* Server-drawn page: what the mockup did not have. */
+.pf [hidden]{display:none!important}
+.pf-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.pf .pf-intro>*+*{margin-top:8px}
+.pf .pf-intro :is(ul,ol){padding-left:20px}
+.pf-intro,.pf-company,.pf-name{overflow-wrap:anywhere}
+.pf-company__note{margin-top:8px}
+.pf-note{white-space:pre-line}
+.pf .pf-notice{margin:16px clamp(16px,5cqi,40px) 0;padding:12px 16px;border:1.5px solid var(--danger);border-radius:var(--r);background:var(--danger-bg);font-weight:600}
+.pf-next.is-last svg{display:none}
+.pf-lost{max-width:520px;min-height:var(--h);margin:0 auto;padding:40px 24px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+.pf .pf-lost h1{font-size:clamp(1.625rem,1.3rem + 1.7cqi,2.375rem);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+.pf-lost p{color:var(--ink-2)}
+@container pf (min-width:900px){
+.pf .pf-notice{margin-inline:clamp(40px,6cqi,96px);max-width:768px}
+}
+/* Entrance stagger of the step's blocks. */
+.pf-step>:nth-child(2){--n:1}
+.pf-step>:nth-child(3){--n:2}
+.pf-step>:nth-child(4){--n:3}
+.pf-step>:nth-child(5){--n:4}
+.pf-step>:nth-child(n+6){--n:5}
+/* Without JS every step and every conditional question is on the page. */
+html:not(.pf-js) .pf-when{grid-template-rows:1fr;opacity:1}
+html:not(.pf-js) .pf-step{flex:none}
+html:not(.pf-js) .pf-step+.pf-step{padding-top:0}
+/* With JS one step shows; the form appears once it is set up. */
+.pf-js form.pf-form:not(.is-ready){visibility:hidden}
+.pf-js form.pf-form .pf-step:not(.is-on){display:none}
