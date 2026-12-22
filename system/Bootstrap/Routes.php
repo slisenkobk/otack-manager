@@ -165,16 +165,16 @@ final class Routes
 
         $router->get('/polls', 'Poll@index');
         $router->get('/polls/new', 'Poll@builder');
-        $router->post('/polls', 'Poll@save');
+        $router->post('/polls', 'PollSave@save');
         $router->get('/polls/{id}', 'Poll@show');
-        $router->post('/polls/{id}', 'Poll@save');
-        $router->post('/polls/{id}/delete', 'Poll@delete');
-        $router->post('/polls/{id}/copy', 'Poll@copy');
-        $router->post('/polls/{id}/rotate-hash', 'Poll@regenerateHash');
-        $router->post('/polls/{id}/activate', 'Poll@activate');
-        $router->post('/polls/{id}/close', 'Poll@close');
-        $router->post('/polls/{id}/project', 'Poll@updateProject');
-        $router->post('/polls/{id}/create-summary-task', 'Poll@createSummaryTask');
+        $router->post('/polls/{id}', 'PollSave@save');
+        $router->post('/polls/{id}/delete', 'PollLifecycle@delete');
+        $router->post('/polls/{id}/copy', 'PollSave@copy');
+        $router->post('/polls/{id}/rotate-hash', 'PollLifecycle@regenerateHash');
+        $router->post('/polls/{id}/activate', 'PollLifecycle@activate');
+        $router->post('/polls/{id}/close', 'PollLifecycle@close');
+        $router->post('/polls/{id}/project', 'PollLifecycle@updateProject');
+        $router->post('/polls/{id}/create-summary-task', 'PollSummary@createSummaryTask');
         $router->get('/api/polls/{id}/voters', 'Poll@votersJson');
 
         $router->get('/p/{hash}', 'PublicPoll@show');
