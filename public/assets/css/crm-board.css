@@ -38,7 +38,7 @@
   top: 0;
   z-index: var(--z-base);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--space-4);
   row-gap: var(--space-2);
@@ -55,20 +55,23 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.crm-col__meta {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+.crm-col__title { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.crm-col__n {
+  flex: none;
+  min-width: 24px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--paper-3);
   font-size: var(--fz-small);
-  color: var(--text-muted);
-  min-width: 0;
+  font-weight: 700;
+  color: var(--text-2);
+  text-align: center;
+  white-space: nowrap;
 }
-.crm-col__n { font-weight: 700; color: var(--text-2); white-space: nowrap; }
-.crm-col__sums { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); min-width: 0; }
+/* Second header line only when there are sums. */
+.crm-col__sums { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); min-width: 0; font-size: var(--fz-small); color: var(--text-muted); }
+.crm-col__sums:empty { display: none; }
 .crm-col__sum { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.crm-col__n + .crm-col__sums > .crm-col__sum:first-child::before { content: "· "; }
 .crm-col__list {
   list-style: none;
   margin: 0;

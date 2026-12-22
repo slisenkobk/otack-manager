@@ -1,15 +1,17 @@
-// kanban-board.js — per-card render, drag/drop sortable, lazy-load, quick-add, card-click.
+// kanban-board.js — per-card render, drag/drop sortable, quick-add, card-click.
 //
 // Cross-module state:
-// - `applySort` is imported from `./kanban-toolbar.js`. Called from `initLazyLoad`
-//   and `initSortable` when the sort toggle (in the toolbar) is set to "priority".
-//   The toggle's current mode lives in `[data-sort-toggle].dataset.sort` on the DOM.
+// - `applySort` / `sortMode` come from `./kanban-toolbar.js` (the sort toggle's
+//   mode lives in `[data-sort-toggle].dataset.sort` on the DOM).
+// - Paging and header counts live in `./kanban-load.js`.
 // - The active board root is passed in via `initKanban(root)` and threaded explicitly
 //   to functions that need it; we do NOT rely on a module-level `root` constant.
 
 import { api, UI } from './ui.js';
 import { logSilent, t, loadSortable } from './utils.js';
-import { applySort } from './kanban-toolbar.js';
+import { applySort, sortMode } from './kanban-toolbar.js';
+import { renderCounts } from './kanban-load.js';
+import { bumpTotals, stripDrag } from './board-strips.js';
 
 export function syncEmptyState(list) {
   if (!list) return;
@@ -19,44 +21,9 @@ export function syncEmptyState(list) {
   if (!hasCards && !placeholder) {
     const el = document.createElement('div');
     el.className = 'kanban-empty';
-    el.textContent = 'No tasks yet';
+    el.textContent = t('js.kanban.empty');
     list.prepend(el);
   }
-}
-
-export function initLazyLoad(root) {
-  const projectId = root.dataset.projectId;
-  if (!projectId) return;
-  const io = new IntersectionObserver(async (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const sentinel = entry.target;
-      io.unobserve(sentinel);
-      const list = sentinel.closest('.kanban-list');
-      const colId = sentinel.dataset.columnId;
-      const offset = +(list.dataset.loaded || 0);
-      try {
-        const res = await fetch('/api/projects/' + projectId + '/columns/' + colId + '/tasks?offset=' + offset + '&limit=50', {
-          headers: { 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' },
-        });
-        const data = await res.json();
-        if (!data.ok) continue;
-        // server-rendered HTML; parsed via DOMParser to avoid direct innerHTML assignment
-        const doc = new DOMParser().parseFromString('<div>' + data.html + '</div>', 'text/html');
-        const newCards = doc.body.firstChild ? Array.from(doc.body.firstChild.children) : [];
-        newCards.forEach(card => sentinel.before(card));
-        list.dataset.loaded = String(offset + newCards.length);
-        if (+list.dataset.loaded < +list.dataset.total) {
-          io.observe(sentinel);
-        } else {
-          sentinel.remove();
-        }
-        const sortBtn = document.querySelector('[data-sort-toggle]');
-        if (sortBtn?.dataset.sort && sortBtn.dataset.sort !== 'manual') applySort(root, sortBtn.dataset.sort);
-      } catch (e) { logSilent(e, 'kanban.lazyLoad'); }
-    }
-  }, { root: null, rootMargin: '200px' });
-  root.querySelectorAll('[data-load-sentinel]').forEach(s => io.observe(s));
 }
 
 // ─── Position helpers ────────────────────────────────────────────────────────
@@ -86,22 +53,9 @@ function updateCardSubStatus(card, sub) {
   }
 }
 
-export function recount(root) {
-  root.querySelectorAll('.kanban-col').forEach(col => {
-    const countEl = col.querySelector('.kanban-col__count, .kanban-col-count');
-    if (!countEl) return;
-    countEl.textContent = col.querySelectorAll('.kanban-list .kanban-card').length;
-  });
-}
-
-export function recountVisible(root) {
-  root.querySelectorAll('.kanban-col').forEach(col => {
-    const countEl = col.querySelector('.kanban-col__count, .kanban-col-count');
-    if (!countEl) return;
-    const visible = [...col.querySelectorAll('.kanban-list .kanban-card')]
-      .filter(c => c.style.display !== 'none').length;
-    countEl.textContent = visible;
-  });
+// Loaded offset of a list moves by `delta` when a counted card joins or leaves it.
+function shiftLoaded(list, delta) {
+  list.dataset.loaded = String(Math.max(0, +(list.dataset.loaded || 0) + delta));
 }
 
 // ─── Build card (for AJAX quick-add) ─────────────────────────────────────────
@@ -115,6 +69,7 @@ function buildCard(task) {
   card.dataset.priority = task.priority || 'none';
   card.dataset.assigneeId = task.assignee_id || 0;
   card.dataset.tags = '';
+  card.dataset.created = task.created_at || '';
   card.dataset.title = (task.title || '').toLowerCase();
 
   const head = document.createElement('div');
@@ -136,49 +91,82 @@ function buildCard(task) {
 
 export async function initSortable(root, list) {
   const Sortable = await loadSortable();
+
+  async function onDrop(evt) {
+    const card = evt.item;
+    const newList = evt.to;
+    const oldList = evt.from;
+    const oldIndex = evt.oldDraggableIndex;
+    const manual = sortMode() === 'manual';
+    const sameList = newList === oldList;
+    // On a sorted board the order inside a column is not the manual one:
+    // dropping in the same column changes nothing.
+    if (sameList && (!manual || oldIndex === evt.newDraggableIndex)) {
+      applySort(root, sortMode());
+      return;
+    }
+    const id = +card.dataset.taskId;
+    const body = { column_id: +newList.dataset.columnId };
+    const before = { position: card.dataset.position, uncounted: card.dataset.uncounted, from: oldList.dataset.loaded, to: newList.dataset.loaded };
+    const next = card.nextElementSibling?.dataset.position;
+    if (manual) {
+      const prev = card.previousElementSibling?.dataset.position;
+      body.position = midpoint(prev ? +prev : null, next ? +next : null);
+      card.dataset.position = body.position;
+    } else {
+      body.end = true;
+    }
+    const fromCol = oldList.closest('.kanban-col');
+    const toCol = newList.closest('.kanban-col');
+    if (!sameList) {
+      if (!card.dataset.uncounted) shiftLoaded(oldList, -1);
+      if (newList.querySelector('[data-load-sentinel]') && (!manual || !next)) {
+        card.dataset.uncounted = '1';
+      } else {
+        delete card.dataset.uncounted;
+        shiftLoaded(newList, 1);
+      }
+      bumpTotals(root, fromCol, toCol);
+    }
+    // The destination column may have shown "No tasks yet" — drop it now that we have one.
+    newList.querySelector('.kanban-empty')?.remove();
+    // The source column may now be empty — re-add the placeholder.
+    syncEmptyState(oldList);
+    renderCounts(root);
+    try {
+      const moveRes = await api('/api/tasks/' + id + '/move', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      card.dataset.position = moveRes.position;
+      updateCardSubStatus(card, moveRes.sub_status || null);
+      applySort(root, sortMode());
+      UI.toast(t('js.toast.task_moved'), 'success');
+    } catch {
+      // Rollback: put card back in old column at original index
+      card.remove();
+      const rest = oldList.querySelectorAll('.kanban-card');
+      oldList.insertBefore(card, rest[oldIndex] || oldList.querySelector('[data-load-sentinel]'));
+      card.dataset.position = before.position;
+      if (before.uncounted) card.dataset.uncounted = before.uncounted;
+      else delete card.dataset.uncounted;
+      oldList.dataset.loaded = before.from;
+      newList.dataset.loaded = before.to;
+      bumpTotals(root, toCol, fromCol);
+      syncEmptyState(oldList);
+      syncEmptyState(newList);
+      renderCounts(root);
+    }
+  }
+
   Sortable.create(list, {
     group: 'kanban',
+    draggable: '.kanban-card', // not the placeholder, not the load sentinel
     animation: 150,
+    emptyInsertThreshold: 24,
     ghostClass: 'kanban-ghost',
     dragClass: 'kanban-dragging',
-    onEnd: async (evt) => {
-      const card = evt.item;
-      const newCol = evt.to;
-      const oldCol = evt.from;
-      const oldIndex = evt.oldIndex;
-      const id = +card.dataset.taskId;
-      const columnId = +newCol.dataset.columnId;
-      const prev = card.previousElementSibling?.dataset.position;
-      const next = card.nextElementSibling?.dataset.position;
-      const position = midpoint(prev ? +prev : null, next ? +next : null);
-      card.dataset.position = position;
-      // The destination column may have shown "No tasks yet" — drop it now that we have one.
-      newCol.querySelector('.kanban-empty')?.remove();
-      // The source column may now be empty — re-add the placeholder.
-      syncEmptyState(oldCol);
-      try {
-        const moveRes = await api('/api/tasks/' + id + '/move', {
-          method: 'POST',
-          body: JSON.stringify({ column_id: columnId, position }),
-        });
-        updateCardSubStatus(card, moveRes.sub_status || null);
-        recount(root);
-        const sortBtn = document.querySelector('[data-sort-toggle]');
-        if (sortBtn?.dataset.sort && sortBtn.dataset.sort !== 'manual') applySort(root, sortBtn.dataset.sort);
-        UI.toast(t('js.toast.task_moved'), 'success');
-      } catch {
-        // Rollback: put card back in old column at original index
-        const children = Array.from(oldCol.children);
-        if (oldIndex >= children.length) {
-          oldCol.appendChild(card);
-        } else {
-          oldCol.insertBefore(card, children[oldIndex]);
-        }
-        syncEmptyState(oldCol);
-        syncEmptyState(newCol);
-        recount(root);
-      }
-    },
+    ...stripDrag(root, onDrop),
   });
 }
 
@@ -187,12 +175,13 @@ export async function initSortable(root, list) {
 export function initCardClick(root) {
   let downAt = null;
   root.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return; // middle / right must not open the task here
     const card = e.target.closest('.kanban-card');
     if (!card) return;
     downAt = { x: e.clientX, y: e.clientY, card };
   });
   root.addEventListener('pointerup', e => {
-    if (!downAt) return;
+    if (!downAt || e.button !== 0) return;
     const dx = Math.abs(e.clientX - downAt.x);
     const dy = Math.abs(e.clientY - downAt.y);
     if (dx < 5 && dy < 5) {
@@ -242,7 +231,9 @@ export function initQuickAdd(root) {
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const title = input.value.trim();
-      if (!title) return;
+      if (!title || form.dataset.busy) return; // a second Enter must not create a twin
+      form.dataset.busy = '1';
+      input.readOnly = true; // not `disabled`: blur would close the form
       const projectId = root.dataset.projectId;
       const columnId = form.dataset.columnId;
       try {
@@ -252,11 +243,25 @@ export function initQuickAdd(root) {
         });
         const list = footer.closest('.kanban-col').querySelector('.kanban-list');
         list.querySelector('.kanban-empty')?.remove();
-        list.appendChild(buildCard(res.task));
+        const card = buildCard(res.task);
+        const sentinel = list.querySelector('[data-load-sentinel]');
+        if (sentinel) {
+          card.dataset.uncounted = '1';
+          sentinel.before(card);
+        } else {
+          list.appendChild(card);
+          shiftLoaded(list, 1);
+        }
+        list.dataset.total = String(+list.dataset.total + 1);
+        applySort(root, sortMode());
         closeForm();
-        recount(root);
+        renderCounts(root);
         UI.toast(t('js.toast.task_added'), 'success');
       } catch (e) { logSilent(e, 'kanban.quickAdd'); }
+      finally {
+        delete form.dataset.busy;
+        input.readOnly = false;
+      }
     });
   });
 }

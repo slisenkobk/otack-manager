@@ -1,0 +1,88 @@
+/* kanban-badges.css — priority, sub-status and agent-state badges on
+   cards and task pages. Loaded after kanban-board.css. */
+
+/* ─── Priority ───────────────────────────────────────────────── */
+:root {
+  --prio-urgent: #DC2626;
+  --prio-high:   #EA580C;
+  --prio-medium: #CA8A04;
+  --prio-low:    #2563EB;
+}
+[data-priority="urgent"] { --prio: var(--prio-urgent); }
+[data-priority="high"]   { --prio: var(--prio-high); }
+[data-priority="medium"] { --prio: var(--prio-medium); }
+[data-priority="low"]    { --prio: var(--prio-low); }
+[data-priority="none"]   { --prio: var(--ink-3); }
+
+.priority-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--prio, var(--ink-3));
+  flex-shrink: 0;
+}
+/* "none" dashed-ring — scoped to known wrappers so the rule doesn't bleed
+   through .custom-select[data-priority="none"] into nested option dots
+   that carry their own data-priority="low|medium|high|urgent". */
+.kanban-card[data-priority="none"] .priority-dot,
+.kanban-card__prio[data-priority="none"] .priority-dot,
+.custom-select__opt[data-priority="none"] .priority-dot,
+.custom-select[data-priority="none"] > .custom-select__btn .priority-dot {
+  background: transparent;
+  border: 1px dashed var(--ink-3);
+  box-sizing: border-box;
+}
+
+.kanban-card[data-priority]:not([data-priority="none"]) {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--paper) 82%, var(--prio)) 0%,
+    color-mix(in srgb, var(--paper) 96%, var(--prio)) 55%,
+    var(--paper) 100%
+  );
+  border-color: color-mix(in srgb, var(--rule) 70%, var(--prio));
+}
+.kanban-card[data-priority]:not([data-priority="none"]):hover {
+  border-color: color-mix(in srgb, var(--ink-3) 60%, var(--prio));
+}
+
+/* Sub-status badge (returned / reopened) */
+.sub-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 var(--fz-micro)/1 var(--font-mono);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.sub-status[hidden] { display: none !important; }
+
+.sub-status--returned { color: #B45309; background: color-mix(in srgb, #FDE68A 60%, transparent); }
+.sub-status--reopened { color: #6D28D9; background: color-mix(in srgb, #DDD6FE 60%, transparent); }
+.task-header .sub-status { font-size: 11px; padding: 4px 10px; }
+
+/* Agent execution phase badge — same shape as .sub-status, different palette */
+.agent-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 var(--fz-micro)/1 var(--font-mono);
+  letter-spacing: var(--ls-mono-strong);
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.agent-state[hidden] { display: none !important; }
+
+.agent-state--researching       { color: #1D4ED8; background: color-mix(in srgb, #BFDBFE 60%, transparent); }
+.agent-state--awaiting_approval { color: #9A3412; background: color-mix(in srgb, #FED7AA 60%, transparent); }
+.agent-state--implementing      { color: #0F766E; background: color-mix(in srgb, #99F6E4 60%, transparent); }
+.agent-state--review            { color: #4338CA; background: color-mix(in srgb, #C7D2FE 60%, transparent); }
+.agent-state--blocked           { color: #B91C1C; background: color-mix(in srgb, #FECACA 60%, transparent); }
+
+.task-header .agent-state { font-size: 11px; padding: 4px 10px; }

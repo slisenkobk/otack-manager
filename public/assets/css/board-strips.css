@@ -1,0 +1,82 @@
+/* board-strips.css — empty columns as narrow strips (/crm and project kanban).
+   Loaded after crm-board.css. Up to 768px (one column per screen) there are none. */
+
+.board-strip { display: none; }
+.board-fold {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.board-fold:hover { background: var(--paper-2); color: var(--text); }
+.board-fold:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+@media (min-width: 769px) {
+  .board-fold:not([hidden]) { display: grid; }
+
+  .kanban-col, .crm-col { transition: flex-basis .32s cubic-bezier(.2, .9, .3, 1), background .15s, border-color .15s; }
+  .kanban-col.is-strip, .crm-col.is-strip {
+    position: relative;
+    flex: 0 0 48px;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .crm-col.is-strip { min-height: min(430px, calc(100dvh - 190px)); } /* room for the name */
+  .is-strip > :not(.board-strip, .kanban-col__list, .crm-col__list) { display: none; }
+  /* The card list stays as an invisible layer so SortableJS can drop into it. */
+  .is-strip > .kanban-col__list, .is-strip > .crm-col__list {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .is-card-drag .is-strip > .kanban-col__list,
+  .is-card-drag .is-strip > .crm-col__list { visibility: visible; z-index: var(--z-base); }
+
+  .is-strip > .board-strip {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: var(--space-6) 0;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: 600 14px/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .kanban-col.is-strip:hover, .crm-col.is-strip:hover { background: var(--paper-3); border-color: var(--rule-3); }
+  .kanban-col.is-strip.is-over, .crm-col.is-strip.is-over {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--accent-tint);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .board-strip:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: var(--radius-md); }
+  .board-strip__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--bg, var(--rule-2)); }
+  .board-strip__n {
+    flex: none;
+    min-width: 24px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--paper-3);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .board-strip__name { min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; writing-mode: vertical-rl; }
+}
+@media (prefers-reduced-motion: reduce) { .kanban-col, .crm-col { transition: none !important; } }

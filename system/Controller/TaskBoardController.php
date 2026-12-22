@@ -42,6 +42,13 @@ final class TaskBoardController extends BaseController {
         $columnId = (int)($data['column_id'] ?? 0);
         $position = (float)($data['position'] ?? 0);
         if (!$columnId) { Response::json(['error' => 'column_id required'], 422); return; }
+        // Drag on a sorted board: the neighbours are not in manual order, so
+        // the card goes to the end of the target column.
+        if (!empty($data['end'])) {
+            $stmt = $this->db->prepare('SELECT COALESCE(MAX(position), 0) FROM tasks WHERE column_id = ? AND id <> ?');
+            $stmt->execute([$columnId, $taskId]);
+            $position = (float)$stmt->fetchColumn() + 1024.0;
+        }
 
         // Shared with the API (TasksHandler::move / PATCH column_id): writes
         // the reopened/returned sub_status badge. A foreign column id would
@@ -54,7 +61,7 @@ final class TaskBoardController extends BaseController {
         $newColName = $newCol['name'] ?? '';
         $this->domainEvents->taskStatusChanged($this->user, $taskId, (int)$task['project_id'], (string)$task['title'], $columnId, $newColName);
         $fresh = $this->tasks->findById($taskId);
-        Response::json(['ok' => true, 'sub_status' => $fresh['sub_status'] ?? null]);
+        Response::json(['ok' => true, 'sub_status' => $fresh['sub_status'] ?? null, 'position' => (float)($fresh['position'] ?? $position)]);
     }
 
     public function listForColumn(Request $req, array $params): void {

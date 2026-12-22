@@ -24,7 +24,8 @@ foreach ($columns as $c) { if ($c['total'] > 0 && $c['stage']['phase'] !== 'lost
   <?php if (!empty($strip)) { require __DIR__ . '/finance-strip.php'; } ?>
 
   <div class="crm-board" data-board>
-    <?php foreach ($columns as $col) { $active = (int)$col['stage']['id'] === $activeId; require __DIR__ . '/board-column.php'; } ?>
+    <?php $anyCards = array_sum(array_column($columns, 'total')) > 0; // all empty → no strips
+    foreach ($columns as $col) { $active = (int)$col['stage']['id'] === $activeId; require __DIR__ . '/board-column.php'; } ?>
   </div>
 
   <?php require __DIR__ . '/board-modals.php'; ?>

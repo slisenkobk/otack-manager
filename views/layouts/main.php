@@ -29,6 +29,9 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/layout-content.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/forms.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/kanban.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/kanban-board.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/kanban-badges.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/kanban-task.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/briefs.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/buttons-sections.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/cards-panels.css')) ?>">
@@ -43,6 +46,7 @@ $themeAttr = ($themePref === 'auto' ? '' : ' data-theme="' . $themePref . '"') .
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-settings.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-clients.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-board.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('/assets/css/board-strips.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-panel.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-finance.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset_url('/assets/css/crm-list.css')) ?>">

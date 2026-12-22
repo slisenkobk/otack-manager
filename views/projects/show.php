@@ -52,16 +52,18 @@ foreach ($boardColumns as $c) {
       <button type="button" class="kanban-search__submit" data-task-search-submit aria-label="<?= e(t('common.search')) ?>"><i class="fa-solid fa-arrow-right"></i></button>
     </div>
   </div>
+  <?php $anyTasks = (bool)array_filter($boardColumns, fn($c) => !empty($tasksByCol[$c['id']])); // all empty → no strips ?>
   <div class="kanban" data-project-id="<?= (int)$project['id'] ?>" data-current-user-id="<?= (int)$currentUserId ?>">
     <?php foreach ($boardColumns as $col): ?>
       <?php $colTasks = $tasksByCol[$col['id']] ?? []; ?>
-      <div class="kanban-col" data-column-id="<?= (int)$col['id'] ?>"<?= !empty($col['is_done']) ? ' data-is-done="1"' : '' ?>>
+      <div class="kanban-col<?= $anyTasks && !$colTasks ? ' is-strip' : '' ?>" data-strip-col data-column-id="<?= (int)$col['id'] ?>"<?= !empty($col['is_done']) ? ' data-is-done="1"' : '' ?>>
         <div class="kanban-col__head kanban-col-head">
           <button type="button" class="kanban-col__drag" aria-label="<?= e(t('projects.kanban.col_reorder')) ?>" title="<?= e(t('projects.kanban.col_reorder_title')) ?>"><i class="fa-solid fa-grip-vertical"></i></button>
           <span class="kanban-col__dot dot" data-bg="<?= e($col['color']) ?>"></span>
           <span class="kanban-col__name name"><?= e($col['name']) ?></span>
           <span class="kanban-col__count kanban-col-count"><?= count($colTasks) ?></span>
           <button type="button" class="btn-icon col-settings kanban-col__settings" data-column-id="<?= (int)$col['id'] ?>" aria-label="<?= e(t('projects.kanban.col_settings')) ?>"><i class="fa-solid fa-ellipsis"></i></button>
+          <?php $stripName = (string)$col['name']; require APP_ROOT . '/views/partials/board-fold.php'; ?>
         </div>
         <?php $kanbanInitial = 25; $colTotal = count($colTasks); $colInitial = array_slice($colTasks, 0, $kanbanInitial); ?>
         <div class="kanban-list kanban-col__list"
@@ -94,6 +96,7 @@ foreach ($boardColumns as $c) {
             <span class="kanban-col__hint"><?= e(t('projects.kanban.task_hint')) ?></span>
           </form>
         </div>
+        <?php $stripColor = (string)$col['color']; $stripTotal = count($colTasks); require APP_ROOT . '/views/partials/board-strip.php'; ?>
       </div>
     <?php endforeach; ?>
     <button type="button" class="btn btn--secondary add-column"><i class="fa-solid fa-plus"></i> <?= e(t('projects.kanban.add_column')) ?></button>
