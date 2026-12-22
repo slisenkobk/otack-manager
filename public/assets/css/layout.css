@@ -314,6 +314,12 @@
   font-weight: 500;
 }
 
+/* Title with one line of explanation under it; the bar keeps its height. */
+.topbar__heading { min-width: 0; }
+.topbar__heading .topbar__title { line-height: 1.15; }
+.topbar__sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.1; color: var(--text-muted); }
+@media (max-width: 960px) { .topbar__heading { text-align: center; } .topbar__heading .topbar__title { justify-content: center; } }
+
 /* Action bar for index/list pages — replaces the section-head when only actions remain */
 .page-actions {
   display: flex;

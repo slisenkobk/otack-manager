@@ -43,7 +43,7 @@ class ProjectListController extends BaseController
         if ($remember) $this->rememberView($mode);
         $csrf = $this->csrfToken();
         $sidebar = $this->view->render('partials/sidebar', ['user' => $this->user, 'activeNav' => 'projects', 'csrfToken' => $csrf]);
-        $topbar  = $this->view->render('partials/topbar', ['user' => $this->user, 'crumb' => t('nav.projects')]);
+        $topbar  = $this->view->render('partials/topbar', ['user' => $this->user, 'crumb' => t('nav.projects'), 'crumbSub' => t('projects.list.subtitle')]);
         Response::html($this->view->render('layouts/main', [
             'title' => t('nav.projects'), 'csrfToken' => $csrf, 'sidebar' => $sidebar, 'topbar' => $topbar,
             'content' => $this->content($req->query, $mode),

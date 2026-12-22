@@ -126,6 +126,7 @@ return [
     'projects.pin_aria'           => 'Pin',
     'projects.list.filters' => 'Filters',
     'projects.list.pinned' => 'Pinned',
+    'projects.list.subtitle'            => 'All your projects in one place',
     'projects.list.tabs_aria'           => 'Project statuses',
     'projects.list.tab.all'             => 'All',
     'projects.list.tab.active'          => 'Active',

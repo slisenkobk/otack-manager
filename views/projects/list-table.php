@@ -28,7 +28,7 @@ $cols = [
           <?php else: ?><?= e($label) ?><?php endif; ?>
         </th>
       <?php endforeach; ?>
-      <th scope="col" class="pl-menu-cell"><span class="sr-only"><?= e(t('common.actions')) ?></span></th>
+      <th scope="col" class="pl-menu-cell" colspan="2"><span class="sr-only"><?= e(t('common.actions')) ?></span></th>
     </tr></thead>
     <tbody>
       <?php foreach ($rows as $r):
@@ -66,6 +66,9 @@ $cols = [
           </td>
           <td class="pl-col-updated" data-label="<?= e(t('projects.list.col_updated')) ?>"><?= e(ProjectListView::when($r['last_activity_at'])) ?></td>
           <td class="pl-col-created"><?= e(fmt_date((string)$r['created_at'])) ?></td>
+          <td class="pl-go-cell"><?php /* the name is the link for keyboard and screen readers */ ?>
+            <a class="pl-go" href="/projects/<?= $pid ?>" title="<?= e(t('common.open')) ?>" tabindex="-1" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></a>
+          </td>
           <td class="pl-menu-cell">
             <details class="row-menu" data-menu>
               <summary class="btn btn--ghost btn--sm pl-more" aria-label="<?= e(t('common.actions')) ?>"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>

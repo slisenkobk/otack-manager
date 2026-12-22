@@ -169,3 +169,17 @@ it('dates: today and yesterday with time, older ones as a date', function () {
     assert_eq('20.12.2026', ProjectListView::when($iso('2026-12-20 09:00'), $now));
     assert_eq('', ProjectListView::when(null));
 });
+
+it('status dropdown and tabs share one state; every row has an arrow to the project', function () {
+    $s = _crm_setup();
+    try {
+        $dom = _plv_dom(_plv_html($s, $s['admin'], ['status' => 'all', 'days' => '30']));
+        $tabs = _plv_attr($dom, "//a[contains(@class,'project-tab')]", 'href');
+        $opts = "//details[@data-filter='status']//a";
+        assert_eq($tabs, _plv_attr($dom, $opts, 'href'), 'same links as the tabs, filters kept');
+        assert_eq(['/projects?status=all&days=30'], _plv_attr($dom, $opts . "[@aria-current='true']", 'href'));
+        $rows = _plv_attr($dom, '//tr[@data-project-id]', 'data-project-id');
+        assert_true($rows !== []);
+        assert_eq(array_map(fn($id) => '/projects/' . $id, $rows), _plv_attr($dom, "//a[contains(@class,'pl-go')]", 'href'));
+    } finally { _de_cleanup($s); }
+});

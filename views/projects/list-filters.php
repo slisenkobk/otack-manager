@@ -1,5 +1,5 @@
 <?php
-// Search and filter row: every choice is a plain GET link (works without JS). Inputs: $f, $links, $tags, $clients, $mode, $page, $resetUrl.
+// Search and filter row: every choice is a plain GET link (works without JS). Inputs: $f, $links, $tabs, $tags, $clients, $mode, $page, $resetUrl.
 $dropdown = function (string $name, string $label, array $options, string $current, string $class = ''): void { ?>
   <details class="custom-select pl-filter<?= $class !== '' ? ' ' . e($class) : '' ?>" data-menu data-filter="<?= e($name) ?>">
     <summary class="custom-select__btn">
@@ -20,6 +20,9 @@ $choices = function (string $key, string $all, array $items) use ($links): array
     foreach ($items as $item) $out[(int)$item['id']] = [(string)$item['name'], $links->url([$key => (int)$item['id']])];
     return $out;
 };
+// Same `status` parameter as the tabs above: one state, two ways to change it.
+$statuses = [];
+foreach ($tabs as $code => $text) $statuses[$code] = [$text, $links->url(['status' => $code])];
 $days = [];
 foreach ([0 => t('projects.list.days_any'), 7 => t('projects.list.days_7'), 30 => t('projects.list.days_30'), 90 => t('projects.list.days_90')] as $n => $text) {
     $days[$n] = [$text, $links->url(['days' => $n])];
@@ -53,6 +56,7 @@ $selected = $f['q'] !== '' || $f['client'] > 0 || $f['tag'] > 0 || $f['days'] > 
   <?php
   if ($clients !== null) $dropdown('client', t('projects.list.filter_client'), $choices('client', t('projects.list.any'), $clients), (string)$f['client']);
   $dropdown('tag', t('projects.list.filter_tag'), $choices('tag', t('projects.list.any'), $tags), (string)$f['tag']);
+  $dropdown('status', t('projects.list.col_status'), $statuses, $f['status']);
   $dropdown('days', t('projects.list.filter_days'), $days, (string)$f['days']);
   ?>
   <?php if ($selected): ?><a class="btn btn--ghost pl-reset" href="<?= e($resetUrl) ?>" title="<?= e(t('common.reset')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i> <span><?= e(t('common.reset')) ?></span></a><?php endif; ?>

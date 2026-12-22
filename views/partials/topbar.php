@@ -15,6 +15,7 @@ if (!empty($user['role']) && $user['role'] === 'admin' && \App\Service\Updater::
   <button type="button" class="topbar__nav-toggle" data-mobile-nav-toggle aria-label="<?= e(t('nav.menu')) ?>">
     <i class="fa-solid fa-bars" aria-hidden="true"></i>
   </button>
+  <?php if (!empty($crumbSub)): ?><div class="topbar__heading"><?php endif; ?>
   <h1 class="topbar__title">
     <?php if (!empty($crumbNum)): ?>
       <span class="topbar__title-num"><?= e($crumbNum) ?></span>
@@ -31,6 +32,7 @@ if (!empty($user['role']) && $user['role'] === 'admin' && \App\Service\Updater::
       </a>
     <?php endif; ?>
   </h1>
+  <?php if (!empty($crumbSub)): ?><p class="topbar__sub"><?= e($crumbSub) ?></p></div><?php endif; ?>
   <div class="topbar__rhs">
     <?php if (!empty($user['name'])): ?>
       <div class="user-menu" data-user-menu>

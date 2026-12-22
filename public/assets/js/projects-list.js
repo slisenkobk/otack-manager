@@ -63,7 +63,7 @@ document.addEventListener('keydown', e => {
   search.focus();
 });
 
-// Below 1360px the filters fold behind one button: a popover on desktop, a block on phones.
+// Below 1440px the filters fold behind one button: a popover on desktop, a block on phones.
 const bar = document.querySelector('[data-filter-bar]');
 const toggle = bar?.querySelector('[data-action="toggle-filters"]');
 if (toggle) {

@@ -128,6 +128,7 @@ return [
     'projects.pin_aria'           => 'Закріпити',
     'projects.list.filters' => 'Фільтри',
     'projects.list.pinned' => 'Закріплено',
+    'projects.list.subtitle'            => 'Усі ваші проєкти в одному місці',
     'projects.list.tabs_aria'           => 'Статуси проєктів',
     'projects.list.tab.all'             => 'Усі',
     'projects.list.tab.active'          => 'Активні',

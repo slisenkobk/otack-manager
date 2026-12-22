@@ -127,6 +127,7 @@ return [
     'projects.pin_aria'           => 'Przypnij',
     'projects.list.filters' => 'Filtry',
     'projects.list.pinned' => 'Przypięty',
+    'projects.list.subtitle'            => 'Wszystkie Twoje projekty w jednym miejscu',
     'projects.list.tabs_aria'           => 'Statusy projektów',
     'projects.list.tab.all'             => 'Wszystkie',
     'projects.list.tab.active'          => 'Aktywne',
