@@ -40,11 +40,14 @@ test('quick-add then drag from To Do to Done', async ({ page }) => {
 
   // Drag "First task" from To Do to Done (third column)
   const card = page.locator('.kanban-card', { hasText: 'First task' });
-  const doneList = page.locator('.kanban-col').nth(2).locator('.kanban-list');
+  // Done is empty, so it is a narrow strip: drop onto the column itself.
+  const doneColumn = page.locator('.kanban-col').nth(2);
+  await expect(doneColumn).toHaveClass(/is-strip/);
+  await page.waitForTimeout(400); // the strip width transition
 
   // Try dragTo first; SortableJS uses pointer events which Playwright simulates
   const cardBox = await card.boundingBox();
-  const doneBox = await doneList.boundingBox();
+  const doneBox = await doneColumn.boundingBox();
 
   if (cardBox && doneBox) {
     // Use manual mouse drag sequence for reliable SortableJS triggering
@@ -58,13 +61,19 @@ test('quick-add then drag from To Do to Done', async ({ page }) => {
     // Move in small increments to trigger SortableJS drag detection
     await page.mouse.move(startX + 5, startY + 2);
     await page.mouse.move(startX + 20, startY + 5);
-    await page.mouse.move((startX + endX) / 2, (startY + endY) / 2);
-    await page.mouse.move(endX - 20, endY - 5);
-    await page.mouse.move(endX, endY);
+    // The strip takes drops only once the board is in drag mode, and native
+    // drag needs a stream of dragover events rather than a few big jumps.
+    await expect(page.locator('.kanban')).toHaveClass(/is-card-drag/);
+    await page.mouse.move(endX, endY, { steps: 20 });
+    await expect(async () => {
+      await page.mouse.move(endX, endY + 4, { steps: 2 });
+      await page.mouse.move(endX, endY, { steps: 2 });
+      await expect(doneColumn).toHaveClass(/is-over/, { timeout: 200 });
+    }).toPass({ timeout: 5000 });
     await page.mouse.up();
   } else {
     // Fallback to dragTo
-    await card.dragTo(doneList);
+    await card.dragTo(doneColumn);
   }
 
   // Wait for AJAX to finish
