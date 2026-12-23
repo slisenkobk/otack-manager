@@ -13,7 +13,7 @@ foreach ($groups as $id => $group):
   $head = $heads[$id];
 ?>
   <section class="pf-step<?= (string)$id === $open ? ' is-on' : '' ?>"<?= !empty($head['required']) ? ' data-must' : '' ?>>
-    <h2 tabindex="-1"><?= linkify((string)($head['title'] ?? '')) ?></h2>
+    <h2 tabindex="-1"><?= linkify_named((string)($head['title'] ?? '')) ?></h2>
     <?php for ($i = 0, $n = count($group); $i < $n; $i++):
       $f = $group[$i];
       $next = $group[$i + 1] ?? null;
@@ -23,6 +23,6 @@ foreach ($groups as $id => $group):
         </div>
       <?php else: require __DIR__ . '/field.php'; endif; ?>
     <?php endfor; ?>
-    <?php if (($head['note'] ?? '') !== ''): ?><p class="pf-note"><?= linkify((string)$head['note']) ?></p><?php endif; ?>
+    <?php if (($head['note'] ?? '') !== ''): ?><p class="pf-note"><?= linkify_named((string)$head['note']) ?></p><?php endif; ?>
   </section>
 <?php endforeach; ?>

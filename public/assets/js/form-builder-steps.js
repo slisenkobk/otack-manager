@@ -2,7 +2,7 @@
 
 import { UI } from './ui.js';
 import { t } from './utils.js';
-import { h, icon, iconButton, fieldCard } from './form-builder-fields.js';
+import { h, icon, iconButton, fieldCard, plainName } from './form-builder-fields.js';
 
 export function stepCard(ctx, step, number) {
   const { state } = ctx;
@@ -72,7 +72,7 @@ async function removeStep(ctx, step) {
   const count = ctx.state.stepFields(step.id).length;
   if (count) {
     const message = t('js.form_builder.step_delete_confirm')
-      .replace(':name', () => step.title.trim() || step.id)
+      .replace(':name', () => plainName(step.title) || step.id)
       .replace(':count', count);
     if (!await UI.confirm(message, { danger: true, confirmLabel: t('js.form_builder.step_delete') })) return;
   }

@@ -1737,6 +1737,10 @@ Full form detail with parsed field definitions.
 - A field is `{key, type, label, required, options}` plus, on a staged form,
   `step` (id of its step) and, when it depends on an answer above,
   `show_if: {field, option}`. An answer to a hidden field is stored empty.
+- In a field's `label` and a step's `title` and `note`, an `http(s)` URL becomes a
+  link on the public page, and `[text](https://example.com)` a link with its own
+  text. The app shows submissions without the markup; the API returns the text as
+  it was written.
 - `promo_code`, `promo_label` — shown to the visitor on the thank-you screen
   after the submission is saved.
 - `embed_domains` — sites that may show the public page in an iframe. A domain

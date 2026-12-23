@@ -52,3 +52,44 @@ it('linkify turns several links into several anchors', function () {
         linkify("https://a.test і http://b.test/x.\nhttps://c.test")
     );
 });
+
+it('linkify_named gives a link its own text and still links bare addresses', function () {
+    $a = fn(string $url, string $text) => '<a href="' . $url . '" target="_blank" rel="noopener nofollow">' . $text . '</a>';
+    assert_eq(
+        'Чи знаєте ви про ' . $a('https://studio.a.test', 'Otack Studio') . '? Див. ' . linkify_a('https://b.test') . '.',
+        linkify_named('Чи знаєте ви про [Otack Studio](https://studio.a.test)? Див. https://b.test.')
+    );
+    assert_eq(
+        $a('https://a.test/?a=1&amp;b=2', 'A &amp; &lt;b&gt;') . $a('http://b.test', 'B'),
+        linkify_named('[A & <b>](https://a.test/?a=1&b=2)[B](http://b.test)')
+    );
+});
+
+it('linkify_named makes no link from another scheme, a quote or an empty text', function () {
+    foreach (['[x](javascript:alert(1))', '[x](//a.test)', '[x](data:text/html,x)', '[x]', '[x] (y)'] as $s) {
+        assert_eq($s, linkify_named($s), $s);
+    }
+    assert_true(!str_contains(linkify_named('[x](https://a.test/"onclick="alert(1))'), '"onclick'), 'quote stays escaped');
+    assert_true(!str_contains(linkify_named('[ ](https://a.test)'), '> </a>'), 'no invisible link');
+    assert_eq(e("[x](https://a.test)\xC3"), linkify_named("[x](https://a.test)\xC3"));
+});
+
+it('unlink_named leaves the text only', function () {
+    assert_eq('А про Otack Pages? Це [ні] конструктор', unlink_named('А про [Otack Pages](https://a.test/x)? Це [ні] конструктор'));
+    assert_eq('[x](javascript:alert(1))', unlink_named('[x](javascript:alert(1))'));
+});
+
+it('answers and the task body show a question without link markup', function () {
+    $fields = [['key' => 'q', 'type' => 'text', 'label' => 'Про [Otack Studio](https://a.test)?']];
+    assert_eq('Про Otack Studio?', \App\Service\FormSubmissionValidator::answers($fields, ['q' => 'так'])[0]['label']);
+    $body = \App\Service\FormTemplate::renderTaskBody(['title' => 'F'], $fields, ['q' => 'так'], 1);
+    assert_true(str_contains($body, '<strong>Про Otack Studio?:</strong>'), $body);
+});
+
+it('link markup is matched in linear time on a long text', function () {
+    $long = '[' . str_repeat('a', 120000);
+    $t = microtime(true);
+    assert_eq($long, unlink_named($long));
+    assert_eq($long, linkify_named($long));
+    assert_true(microtime(true) - $t < 1.0, 'took ' . round(microtime(true) - $t, 2) . ' s');
+});

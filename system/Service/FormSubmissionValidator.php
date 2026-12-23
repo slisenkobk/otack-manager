@@ -87,7 +87,7 @@ final class FormSubmissionValidator
         foreach ($fields as $f) {
             $v = $data[$f['key']] ?? '';
             if (self::isEmpty($v)) continue;
-            $out[] = ['label' => (string)$f['label'], 'value' => is_array($v) ? implode(', ', $v) : $v];
+            $out[] = ['label' => unlink_named((string)$f['label']), 'value' => is_array($v) ? implode(', ', $v) : $v];
         }
         return $out;
     }

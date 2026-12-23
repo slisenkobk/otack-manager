@@ -20,7 +20,7 @@ $attrs = 'class="pf-input" id="f-' . e($k) . '" name="' . e($k) . '" aria-descri
 <?php endif; ?>
 <?php if ($type === 'radio' || $type === 'checkbox'): ?>
   <fieldset class="pf-q<?= $err !== '' ? ' pf-bad' : '' ?>" data-k="<?= e($k) ?>" data-type="<?= e($type) ?>"<?= $req ? ' data-req' : '' ?><?= $type === 'checkbox' ? ' data-many' : '' ?> aria-describedby="e-<?= e($k) ?>">
-    <legend class="pf-label"><?= linkify((string)$f['label']) ?><?= $optional ?></legend>
+    <legend class="pf-label"><?= linkify_named((string)$f['label']) ?><?= $optional ?></legend>
     <div class="pf-tiles" data-n="<?= count($options) ?>">
       <?php foreach ($options as $option): ?>
         <label class="pf-tile">
@@ -34,7 +34,7 @@ $attrs = 'class="pf-input" id="f-' . e($k) . '" name="' . e($k) . '" aria-descri
   </fieldset>
 <?php else: ?>
   <div class="pf-q<?= $err !== '' ? ' pf-bad' : '' ?>" data-k="<?= e($k) ?>" data-type="<?= e($type) ?>"<?= $req ? ' data-req' : '' ?>>
-    <label class="pf-label" for="f-<?= e($k) ?>"><?= linkify((string)$f['label']) ?><?= $optional ?></label>
+    <label class="pf-label" for="f-<?= e($k) ?>"><?= linkify_named((string)$f['label']) ?><?= $optional ?></label>
     <?php if ($type === 'textarea'): ?>
       <textarea <?= $attrs ?> rows="3"><?= e((string)$val) ?></textarea>
     <?php elseif ($type === 'select'): ?>

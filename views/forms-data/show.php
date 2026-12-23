@@ -32,7 +32,7 @@ $converted = in_array($sub['status'], ['converted_task', 'converted_project'], t
         $v = (string)$v;
       ?>
         <div class="submission-answers__row">
-          <div class="submission-answers__label"><?= e($f['label']) ?></div>
+          <div class="submission-answers__label"><?= e(unlink_named((string)$f['label'])) ?></div>
           <div class="submission-answers__value<?= trim($v) === '' ? ' submission-answers__value--empty' : '' ?>"><?= $v === '' ? e(t('forms_data.empty_value')) : nl2br(e($v)) ?></div>
         </div>
       <?php endforeach; ?>

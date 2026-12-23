@@ -60,6 +60,9 @@ function select(focusKey, options, value, props = {}) {
   return sel;
 }
 
+/** A question or step name without link markup: `[text](https://…)` → `text`. */
+export const plainName = text => text.replace(/\[(?=[^\S\r\n]*[^\[\]\s])([^\[\]\r\n]+)\]\(https?:\/\/[^\s<>"'()]+\)/gi, '$1').trim();
+
 function cell(labelText, control) {
   return h('div', { className: 'field-card__cell' }, h('label', { for: control.id }, labelText), control);
 }
@@ -138,7 +141,7 @@ export function fillWhen(ctx, f, slot) {
     const id = 'fb-' + f.uid + '-when';
     const from = select('f:' + f.uid + ':when', [
       ['', t('js.form_builder.when_always')],
-      ...sources.map(s => [s.key, t('js.form_builder.when_if').replace(':name', () => s.label.trim() || s.key)]),
+      ...sources.map(s => [s.key, t('js.form_builder.when_if').replace(':name', () => plainName(s.label) || s.key)]),
     ], f.show_if?.field || '', { id });
     const row = h('div', { className: 'field-when__row' }, from);
     const apply = option => {
@@ -159,14 +162,14 @@ export function fillWhen(ctx, f, slot) {
   }
   if (note) {
     box.appendChild(h('p', { className: 'field-when__note', role: 'status' },
-      t('js.form_builder.when_reset').replace(':name', () => f.label.trim() || f.key)));
+      t('js.form_builder.when_reset').replace(':name', () => plainName(f.label) || f.key)));
   }
   slot.appendChild(box);
   if (active) slot.querySelector('[data-focus="' + active + '"]')?.focus({ preventScroll: true });
 }
 
 async function removeField(ctx, f) {
-  const name = f.label.trim();
+  const name = plainName(f.label);
   const message = name
     ? t('js.form_builder.field_delete_confirm').replace(':name', () => name)
     : t('js.form_builder.field_delete_empty');

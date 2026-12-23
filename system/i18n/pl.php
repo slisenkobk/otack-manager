@@ -347,7 +347,7 @@ return [
     'forms.steps.toggle'            => 'Wypełnianie etapami',
     'forms.steps.toggle_hint'       => 'Każdy etap to osobny ekran, widać tylko bieżący i postęp',
     'forms.steps.title'             => 'Etapy',
-    'forms.steps.links_hint'        => 'Linki (https://…) w nazwach etapów i pól są klikalne na stronie publicznej.',
+    'forms.steps.links_hint'        => 'Linki (https://…) w nazwach etapów i pól są klikalne na stronie publicznej. Aby link miał własny tekst, wpisz [tekst](https://…).',
     'forms.steps.add'               => 'Dodaj etap',
     'forms.promo.label'             => 'Tekst nad kodem',
     'forms.promo.label_placeholder' => 'Twój kod promocyjny na 20% zniżki',

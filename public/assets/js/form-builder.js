@@ -5,7 +5,7 @@
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
 import { FormState } from './form-builder-state.js';
-import { fieldCard, fillWhen, makeSortable, showError } from './form-builder-fields.js';
+import { fieldCard, fillWhen, makeSortable, plainName, showError } from './form-builder-fields.js';
 import { stepCard } from './form-builder-steps.js';
 import { showEmbedError, showEmbedList } from './embed-domains.js';
 
@@ -105,7 +105,7 @@ class FormBuilder {
   prune() {
     for (const f of this.state.prune()) {
       this.notes.add(f.uid);
-      UI.toast(t('js.form_builder.when_reset').replace(':name', () => f.label.trim() || f.key), 'info');
+      UI.toast(t('js.form_builder.when_reset').replace(':name', () => plainName(f.label) || f.key), 'info');
     }
   }
 

@@ -347,7 +347,7 @@ return [
     'forms.steps.toggle'            => 'Step by step',
     'forms.steps.toggle_hint'       => 'Each step is its own screen, and people see only the current one and their progress',
     'forms.steps.title'             => 'Steps',
-    'forms.steps.links_hint'        => 'Links (https://…) in step and field names become clickable on the public page.',
+    'forms.steps.links_hint'        => 'Links (https://…) in step and field names become clickable on the public page. For a link with its own text, write [text](https://…).',
     'forms.steps.add'               => 'Add step',
     'forms.promo.label'             => 'Text above the code',
     'forms.promo.label_placeholder' => 'Your promo code for 20% off',

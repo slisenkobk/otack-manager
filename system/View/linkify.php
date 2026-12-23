@@ -32,3 +32,30 @@ function linkify(string $text): string
     }
     return $out;
 }
+
+/** `[text](https://…)`: a link with its own text, in question labels, step titles and notes.
+    The lookahead refuses a blank text and keeps the match linear on long input. */
+const NAMED_LINK = '~\[(?=[^\S\r\n]*[^\[\]\s])([^\[\]\r\n]+)\]\((https?://[^\s<>"\'()]+)\)~iu';
+
+/** linkify() that also understands NAMED_LINK. Returns HTML, same rules of use. */
+function linkify_named(string $text): string
+{
+    // Text, link text, URL, text, link text, URL, …
+    $parts = preg_split(NAMED_LINK, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($parts === false) return e($text); // invalid UTF-8
+
+    $out = '';
+    for ($i = 0, $n = count($parts); $i < $n; $i += 3) {
+        $out .= linkify($parts[$i]);
+        if (isset($parts[$i + 2])) {
+            $out .= '<a href="' . e($parts[$i + 2]) . '" target="_blank" rel="noopener nofollow">' . e($parts[$i + 1]) . '</a>';
+        }
+    }
+    return $out;
+}
+
+/** The same text without link markup, for places that show it as plain text. Not escaped. */
+function unlink_named(string $text): string
+{
+    return preg_replace(NAMED_LINK, '$1', $text) ?? $text;
+}

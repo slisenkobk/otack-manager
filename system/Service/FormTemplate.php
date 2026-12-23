@@ -69,7 +69,7 @@ final class FormTemplate
             if (is_array($v)) $v = implode(', ', $v);
             $v = trim((string)$v);
             if ($v === '') continue;
-            $lines[] = '<p><strong>' . htmlspecialchars((string)$f['label'], ENT_QUOTES, 'UTF-8') . ':</strong><br>'
+            $lines[] = '<p><strong>' . htmlspecialchars(unlink_named((string)$f['label']), ENT_QUOTES, 'UTF-8') . ':</strong><br>'
                      . nl2br(htmlspecialchars($v, ENT_QUOTES, 'UTF-8')) . '</p>';
         }
         return implode('', $lines);
