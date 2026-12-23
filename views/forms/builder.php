@@ -227,6 +227,8 @@ foreach (($projects ?? []) as $p) {
     </div>
   </section>
 
+  <?php $row = $form; require APP_ROOT . '/views/partials/embed-domains.php'; ?>
+
 </div>
 
 <script type="application/json" id="builder-state-definition"><?= $island($definition + ['reserved' => \App\Service\FormDefinition::RESERVED_KEYS]) ?></script>

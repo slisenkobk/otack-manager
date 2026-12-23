@@ -6,6 +6,7 @@ use App\Api\V1\ApiResponse;
 use App\Api\V1\FormPayload;
 use App\Service\FormDefinition;
 use App\Service\RolePolicy;
+use App\Http\FrameEmbed;
 use App\Http\Request;
 
 /**
@@ -168,6 +169,7 @@ final class FormsHandler extends BaseHandler
         $base['success_message']     = $f['success_message'] ?? null;
         $base['promo_code']          = $def['promo_code'];
         $base['promo_label']         = $def['promo_label'];
+        $base['embed_domains']       = FrameEmbed::domains($f);
         return $base;
     }
 

@@ -48,6 +48,7 @@ $hasMore   = count($voters) < (int)$total;
     <a class="project-tab<?= $tab === 'stats'   ? ' project-tab--active' : '' ?>" href="/polls/<?= $pollId ?>?tab=stats"><?= e(t('polls.stats_title')) ?></a>
     <a class="project-tab<?= $tab === 'voters'  ? ' project-tab--active' : '' ?>" href="/polls/<?= $pollId ?>?tab=voters"><?= e(t('polls.voters_title')) ?> · <?= (int)$total ?></a>
     <a class="project-tab<?= $tab === 'project' ? ' project-tab--active' : '' ?>" href="/polls/<?= $pollId ?>?tab=project"><?= e(t('polls.project_tab_title')) ?></a>
+    <a class="project-tab<?= $tab === 'embed'   ? ' project-tab--active' : '' ?>" href="/polls/<?= $pollId ?>?tab=embed"><?= e(t('embed.title')) ?></a>
   </div>
 
   <?php if ($tab === 'stats'): ?>
@@ -103,6 +104,15 @@ $hasMore   = count($voters) < (int)$total;
         </button>
       </div>
     </section>
+  <?php elseif ($tab === 'embed'): ?>
+    <div data-poll-embed-edit>
+      <?php $row = $poll; require APP_ROOT . '/views/partials/embed-domains.php'; ?>
+      <div class="poll-show__actions-end">
+        <button type="button" class="btn btn--primary" data-action="save-embed">
+          <i class="fa-solid fa-check"></i> <?= e(t('common.save')) ?>
+        </button>
+      </div>
+    </div>
   <?php else: ?>
     <?php if (!$voters): ?>
       <p class="muted"><?= e(t('polls.voters_empty')) ?></p>

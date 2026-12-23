@@ -147,3 +147,32 @@ api_it('POST /forms names every broken part instead of dropping it', function ()
     }
     assert_eq($before, (int)$pdo->query('SELECT COUNT(*) FROM forms')->fetchColumn());
 });
+
+api_it('forms API: embed_domains is read, written, refused with a path and kept when absent', function () {
+    [,, $tok] = forms_setup();
+    $list = ['example.com', 'localhost'];
+    $f = fw_call('POST', '/forms', $tok, fw_quiz())['json'];
+    assert_eq([], $f['embed_domains']);
+    $patch = fn(array $body) => fw_call('PATCH', '/forms/' . $f['id'], $tok, $body);
+
+    $r = $patch(['embed_domains' => ['https://www.Example.com/page', 'localhost', 'example.com']]);
+    assert_eq([200, $list], [$r['status'], $r['json']['embed_domains']]);
+    assert_eq($list, $patch(['title' => 'Other'])['json']['embed_domains']);
+    assert_eq($list, api_request('GET', '/api/v1/forms/' . $f['id'], ['headers' => ['Authorization: Bearer ' . $tok]])['json']['embed_domains']);
+
+    foreach ([
+        [['a.com', 'bad'], ['embed_domains[1]' => 'invalid']],
+        [['a.com; script-src *'], ['embed_domains[0]' => 'invalid']],
+        [["a.com\r\nX: 1"], ['embed_domains[0]' => 'invalid']],
+        [[7], ['embed_domains[0]' => 'invalid']],
+        ['a.com', ['embed_domains' => 'invalid']],
+        [['x' => 'a.com'], ['embed_domains' => 'invalid']],
+        [null, ['embed_domains' => 'invalid']],
+        [array_map(fn($n) => "s$n.com", range(1, 21)), ['embed_domains' => 'too_many']],
+    ] as [$value, $fields]) {
+        $r = $patch(['title' => 'Must not be saved', 'embed_domains' => $value]);
+        assert_eq([422, $fields], [$r['status'], $r['json']['fields'] ?? null], json_encode($value));
+    }
+    $now = $patch(['embed_domains' => []])['json'];
+    assert_eq(['Other', []], [$now['title'], $now['embed_domains']]);
+});

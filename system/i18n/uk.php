@@ -356,6 +356,14 @@ return [
     'forms.promo.code_placeholder'  => 'Необов’язково, наприклад OTACK20',
     'forms.promo.code_hint'         => 'Показується на екрані подяки, копіюється по кліку. Один код на всю форму.',
 
+    // ─── Embedding of forms and polls on other sites ─────────────────────────
+    'embed.title'             => 'Вбудовування на сайти',
+    'embed.label'             => 'Сайти, де можна показувати',
+    'embed.hint'              => 'Один домен на рядок, наприклад example.com. Піддомени входять автоматично, для тестів вкажіть localhost. Порожній список — на інших сайтах не показується. Пряме посилання працює завжди.',
+    'embed.error.invalid'     => 'Це не домен сайту: :domain',
+    'embed.error.no_idn'      => 'Вкажіть цей домен латиницею (xn--…): :domain',
+    'embed.error.too_many'    => 'Не більше :max доменів',
+
     // ─── Short links ─────────────────────────────────────────────────────────
     'links.search_placeholder' => 'Шукати посилання…',
     'links.new_link'           => 'Нове посилання',

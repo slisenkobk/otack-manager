@@ -149,3 +149,12 @@ api_it('GET /polls/{id}/voters uses id-based cursor with ?after', function () {
     assert_eq(9701, (int)$r2['json']['items'][0]['id']);
     assert_true($r2['json']['next_cursor'] === null, 'next_cursor must be null when no more pages');
 });
+
+api_it('GET /polls/{id} shows the sites that may embed the poll; none by default', function () {
+    [$pdo, $adminTok,,] = polls_setup();
+    polls_seed_poll($pdo, 9020, 1);
+    $get = fn() => api_request('GET', '/api/v1/polls/9020', ['headers' => ['Authorization: Bearer ' . $adminTok]])['json']['embed_domains'] ?? null;
+    assert_eq([], $get());
+    $pdo->exec("UPDATE polls SET embed_domains = '[\"example.com\"]' WHERE id = 9020");
+    assert_eq(['example.com'], $get());
+});

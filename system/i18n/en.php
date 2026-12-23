@@ -355,6 +355,14 @@ return [
     'forms.promo.code_placeholder'  => 'Optional, e.g. OTACK20',
     'forms.promo.code_hint'         => 'Shown on the thank-you screen and copied with one click. One code for the whole form.',
 
+    // ─── Embedding of forms and polls on other sites ─────────────────────────
+    'embed.title'             => 'Embedding',
+    'embed.label'             => 'Sites where it can be shown',
+    'embed.hint'              => 'One domain per line, for example example.com. Its subdomains are included; use localhost for tests. An empty list means no other site can show it. The direct link always works.',
+    'embed.error.invalid'     => 'This is not a site domain: :domain',
+    'embed.error.no_idn'      => 'Enter this domain in Latin form (xn--…): :domain',
+    'embed.error.too_many'    => 'No more than :max domains',
+
     // ─── Short links ─────────────────────────────────────────────────────────
     'links.search_placeholder' => 'Search links…',
     'links.new_link'           => 'New link',

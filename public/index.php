@@ -14,38 +14,12 @@ use App\App;
 use App\Auth\SessionManager;
 use App\Bootstrap\{Container, Events, Routes};
 use App\Database\{Migrations, SchemaBootstrap};
-use App\Http\{Csrf, Request, Response};
+use App\Http\{ContentSecurityPolicy, Csrf, Request, Response};
 
-// Security headers. CSP `style-src` is split per CSP3 (Wave 9.1e / S-6):
-//   - `style-src-elem 'self' 'nonce-X'`  — `<style>` elements: nonce-only.
-//     Rogue `<style>` injection (the highest-value style XSS vector,
-//     since attackers can ship arbitrary CSS incl. `@import`) is fully
-//     blocked. The `app_brand_style_tag()` helper carries the same
-//     nonce so the brand-color override still applies.
-//   - `style-src-attr 'unsafe-inline'`  — inline `style=""` attrs and
-//     JS DOM-style mutations (`el.style.X = …`, `setProperty(...)`).
-//     The Wave 9.1e CSS-5 sweep + dynamic-style bridge removed every
-//     non-nonced inline style at the SOURCE level, but legitimate
-//     JS-driven style writes (tag-picker dropdowns, member-avatar bg,
-//     task-page editor toggle, kanban filter `display:none`, comments
-//     tree pseudo-arms, color-swatch previews, etc.) still need to
-//     work. CSP3 distinguishes element vs attribute style — we keep
-//     the strict half (element) and accept the lax half (attribute).
-//
-// `form-action 'self'` / `base-uri 'self'` (second-layer hardening, agreed
-// 2026-08-27): neither falls back to `default-src`, so without them an
-// injected `<form action="https://evil">` could still post off-site and an
-// injected `<base href="https://evil">` could still re-point every
-// relative URL on the page even after the sanitiser blocks the tag itself.
-// They stay useful as a second line of defence if the sanitiser is ever
-// bypassed again.
-//
-// `frame-ancestors` is 'none' everywhere except the public form / poll flow
-// (/f/{hash}, /p/{hash}), which the studio sites embed — allowlist and path
-// matcher live in App\Http\FrameEmbed. No X-Frame-Options is sent by the app.
-$nonce = csp_nonce();
-$frameAncestors = \App\Http\FrameEmbed::frameAncestors(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src-elem 'self' 'nonce-$nonce'; style-src-attr 'unsafe-inline'; script-src 'self' 'nonce-$nonce'; font-src 'self'; connect-src 'self'; frame-ancestors $frameAncestors; form-action 'self'; base-uri 'self'");
+// Security headers. No page may be framed until the public form / poll
+// controllers open their own response (FrameEmbed::allow); the policy itself is
+// explained in ContentSecurityPolicy.
+ContentSecurityPolicy::send();
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: strict-origin-when-cross-origin");
 
@@ -53,6 +27,7 @@ header("Referrer-Policy: strict-origin-when-cross-origin");
 ini_set('error_log', APP_ROOT . '/data/errors.log');
 set_exception_handler(function (\Throwable $e) {
     error_log((string)$e);
+    ContentSecurityPolicy::send(); // a form or poll page may have opened itself before failing
     if (\App\App::env('APP_DEBUG') === 'true') {
         \App\Http\Response::html('<pre>' . htmlspecialchars((string)$e) . '</pre>', 500);
     } else {

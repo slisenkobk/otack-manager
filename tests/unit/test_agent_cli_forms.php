@@ -16,9 +16,9 @@ it('form-create posts the JSON from stdin, form-update patches, forms and form r
         assert_eq('http://x/f/h', json_decode(_cli('form 5', $home, '', 'manager')['out'], true)['url']);
         $r = _cli('form-create', $home, '{"title":"Квіз","kind":"quiz"}', 'manager');
         assert_eq(0, $r['code'], $r['err']);
-        assert_eq(0, _cli('form-update 6', $home, '{"promo_code":"A"}', 'manager')['code']);
+        assert_eq(0, _cli('form-update 6', $home, '{"promo_code":"A","embed_domains":["a.com"]}', 'manager')['code']);
         $writes = array_values(array_filter(_requestLog($log), fn($q) => $q['method'] !== 'GET'));
-        assert_eq([['title' => 'Квіз', 'kind' => 'quiz'], ['promo_code' => 'A']], array_column($writes, 'body'));
+        assert_eq([['title' => 'Квіз', 'kind' => 'quiz'], ['promo_code' => 'A', 'embed_domains' => ['a.com']]], array_column($writes, 'body'));
     });
 });
 

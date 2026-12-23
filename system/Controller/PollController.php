@@ -99,7 +99,7 @@ final class PollController extends BaseController
             return;
         }
         $tab = (string)($req->query['tab'] ?? 'stats');
-        if (!in_array($tab, ['stats', 'voters', 'project'], true)) $tab = 'stats';
+        if (!in_array($tab, ['stats', 'voters', 'project', 'embed'], true)) $tab = 'stats';
         $this->renderStats($poll, $tab);
     }
 

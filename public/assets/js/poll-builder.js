@@ -1,5 +1,6 @@
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
+import { showEmbedError, showEmbedList } from './embed-domains.js';
 
 const builder = document.querySelector('[data-poll-builder]');
 if (builder) {
@@ -12,6 +13,7 @@ if (builder) {
   const contactLabelEl = builder.querySelector('[data-contact-label]');
   const choiceLabelEl  = builder.querySelector('[data-choice-label]');
   const optionsList    = builder.querySelector('[data-options-list]');
+  const embedEl        = builder.querySelector('[data-embed-domains]');
 
   // Choice options support: add/remove rows, with at least 2 enforced at save.
   builder.querySelector('[data-action=add-option]').addEventListener('click', () => {
@@ -42,6 +44,7 @@ if (builder) {
       fields:        fields,
       project_id:    projectHidden?.value ? parseInt(projectHidden.value, 10) : null,
       success_message: (successEl?.value || '').trim(),
+      embed_domains: embedEl.value,
     };
     if (!payload.title) { UI.toast(t('js.toast.title_required'), 'error'); titleEl.focus(); return; }
     if (countValidOptions(fields) < 2) {
@@ -55,7 +58,11 @@ if (builder) {
         const res = await api(url, { method: 'POST', body: JSON.stringify(payload) });
         UI.toast(t('js.toast.poll_saved'), 'success');
         if (!pollId && res?.id) location.href = '/polls/' + res.id;
-      } catch (e) { logSilent(e, 'poll-builder.save'); }
+        if (embedEl.value === payload.embed_domains) showEmbedList(builder, res);
+      } catch (e) {
+        showEmbedError(builder, e);
+        logSilent(e, 'poll-builder.save');
+      }
     });
   });
 

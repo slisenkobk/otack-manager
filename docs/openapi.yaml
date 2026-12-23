@@ -319,6 +319,7 @@ components:
             success_message: { type: [string, 'null'] }
             promo_code: { type: [string, 'null'], description: Shown on the thank-you screen of a saved submission }
             promo_label: { type: [string, 'null'] }
+            embed_domains: { $ref: '#/components/schemas/EmbedDomains' }
     FormField:
       type: object
       required: [key, type, label, required, options]
@@ -409,6 +410,14 @@ components:
         success_message: { type: [string, 'null'], maxLength: 2000 }
         promo_code: { type: [string, 'null'], maxLength: 64 }
         promo_label: { type: [string, 'null'], maxLength: 200 }
+        embed_domains:
+          allOf: [{ $ref: '#/components/schemas/EmbedDomains' }]
+          description: 'Replaced whole; default is an empty list. A pasted URL is reduced to its domain.'
+    EmbedDomains:
+      type: array
+      maxItems: 20
+      items: { type: string, example: example.com }
+      description: Sites that may show the page in an iframe. Subdomains are included; localhost and 127.0.0.1 work on any port. Empty = no other site.
     SubmissionListItem:
       type: object
       required: [id, form_id, status]
@@ -477,6 +486,7 @@ components:
               type: string
               example: email
             success_message: { type: [string, 'null'] }
+            embed_domains: { $ref: '#/components/schemas/EmbedDomains' }
             activated_at: { type: [string, 'null'] }
             closed_at: { type: [string, 'null'] }
             summary_task_id: { type: [integer, 'null'] }

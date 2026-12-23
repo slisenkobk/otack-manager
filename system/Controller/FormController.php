@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controller;
 
+use App\Http\FrameEmbed;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\ValidationException;
@@ -114,9 +115,19 @@ final class FormController extends BaseController
                 Response::json(['error' => 'Forbidden'], 403); return;
             }
         }
-        $saved = $this->writer->save($this->user, ['title' => $clean['title']] + $data, $id);
+        // A page opened before this field existed does not send it: the list stays.
+        $embed = [];
+        if (isset($data['embed_domains'])) {
+            [$domains, $error] = FrameEmbed::parse($data['embed_domains']);
+            if ($error) {
+                $message = FrameEmbed::message($error);
+                Response::json(['error' => $message, 'fields' => ['embed_domains' => $message]], 422); return;
+            }
+            $embed = ['embed_domains' => $domains];
+        }
+        $saved = $this->writer->save($this->user, ['title' => $clean['title']] + $embed + $data, $id);
         // The builder takes the definition back: keys and steps may have changed.
-        Response::json(['ok' => true, 'id' => $saved['id']] + $saved['definition']);
+        Response::json(['ok' => true, 'id' => $saved['id']] + $saved['definition'] + $embed);
     }
 
     public function regenerateHash(Request $req, array $params): void {
@@ -153,7 +164,7 @@ final class FormController extends BaseController
 
     /**
      * Clone an existing form. Same title (with "(copy)" suffix), same fields,
-     * steps and promo code, same footer + integration settings, but a fresh
+     * steps and promo code, same footer, sites and integration settings, but a fresh
      * hash so the public URL is new and the original form's link stays live.
      */
     public function copy(Request $req, array $params): void {
@@ -194,7 +205,8 @@ final class FormController extends BaseController
             $copyAutoTask,
             $copyTaskTpl,
             $copySuccess,
-            $definition
+            $definition,
+            FrameEmbed::domains($src)
         );
 
         $this->activity->log('form.created', (int)$this->user['id'], null, null,

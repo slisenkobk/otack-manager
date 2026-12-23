@@ -4,6 +4,7 @@ namespace App\Api\V1\Handlers;
 
 use App\Api\V1\ApiResponse;
 use App\Service\RolePolicy;
+use App\Http\FrameEmbed;
 use App\Http\Request;
 
 /**
@@ -70,6 +71,7 @@ final class PollsHandler extends BaseHandler
         $out['footer'] = json_decode((string)($poll['footer_json'] ?? '{}'), true) ?: [];
         $out['contact_field']   = (string)($poll['contact_field'] ?? 'email');
         $out['success_message'] = $poll['success_message'] ?? null;
+        $out['embed_domains']   = FrameEmbed::domains($poll);
         $out['activated_at']    = $poll['activated_at'] ?? null;
         $out['closed_at']       = $poll['closed_at'] ?? null;
         $out['summary_task_id'] = isset($poll['summary_task_id']) && $poll['summary_task_id'] !== null

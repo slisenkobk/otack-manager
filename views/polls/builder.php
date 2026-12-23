@@ -202,6 +202,7 @@ foreach (($projects ?? []) as $p) {
     </div>
   </section>
 
+  <?php $row = $poll; require APP_ROOT . '/views/partials/embed-domains.php'; ?>
 
 </div>
 

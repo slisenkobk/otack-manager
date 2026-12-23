@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controller;
 
+use App\Http\FrameEmbed;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\ActivityLogRepository;
@@ -52,7 +53,10 @@ final class PublicFormController extends BaseController
         if ($form) $this->renderForm($form);
     }
 
-    /** Published form by the hash in the URL; renders "not available" and returns null otherwise. */
+    /**
+     * Published form by the hash in the URL; renders "not available" and returns
+     * null otherwise. Found = every answer below may be framed by the form's sites.
+     */
     private function findOpenForm(array $params): ?array {
         $hash = (string)($params['hash'] ?? '');
         $form = preg_match(self::HASH_RE, $hash) ? $this->forms->findByHash($hash) : null;
@@ -60,6 +64,7 @@ final class PublicFormController extends BaseController
             Response::html($this->view->render('public/form-not-found', [], null));
             return null;
         }
+        FrameEmbed::allow($form);
         $this->applyFormLocale($form);
         return $form;
     }

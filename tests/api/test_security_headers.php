@@ -36,20 +36,19 @@ api_it('CSP header includes form-action and base-uri (and every prior directive)
     assert_true(str_contains((string)$csp, "base-uri 'self'"), "base-uri must be 'self' (got: $csp)");
 });
 
-// Public form / poll embedding: /f/{hash} and /p/{hash} (GET page + POST
-// result incl. thank-you, same path) allow framing by FrameEmbed::PARENT_DOMAINS; every other
-// surface keeps frame-ancestors 'none'. No X-Frame-Options anywhere (CSP
-// frame-ancestors supersedes it, and the app never sent one).
-function sec_headers(string $method, string $path): array {
+// Framing: every surface sends frame-ancestors 'none' unless a public form or
+// poll was found (that part is in test_embed_domains.php). No X-Frame-Options
+// anywhere (CSP frame-ancestors supersedes it, and the app never sent one).
+function sec_headers(string $method, string $path, array $post = ['ts' => 0]): array {
     $ctx = stream_context_create(['http' => [
         'method' => $method, 'ignore_errors' => true, 'timeout' => 5, 'follow_location' => 0,
         'header' => ['Content-Type: application/x-www-form-urlencoded'],
-        'content' => $method === 'POST' ? 'ts=0' : '',
+        'content' => $method === 'POST' ? http_build_query($post) : '',
     ]]);
-    @file_get_contents('http://localhost:8765' . $path, false, $ctx);
-    $out = ['csp' => null, 'xfo' => null];
+    $body = (string)@file_get_contents('http://localhost:8765' . $path, false, $ctx);
+    $out = ['csp' => null, 'xfo' => null, 'count' => 0, 'body' => $body];
     foreach ($http_response_header ?? [] as $h) {
-        if (stripos($h, 'content-security-policy:') === 0) $out['csp'] = trim(substr($h, 24));
+        if (stripos($h, 'content-security-policy:') === 0) { $out['csp'] = trim(substr($h, 24)); $out['count']++; }
         if (stripos($h, 'x-frame-options:') === 0) $out['xfo'] = trim(substr($h, 16));
     }
     return $out;
@@ -62,19 +61,9 @@ function sec_frame_ancestors(?string $csp): ?string {
     return null;
 }
 
-api_it('public form + poll pages (GET, POST/thank-you) allow framing by our own sites only', function () {
-    $allow = "'self' https://neoweblab.eu https://*.neoweblab.eu"
-        . ' https://shop.otack.com.ua https://*.shop.otack.com.ua https://shop.otack.eu https://*.shop.otack.eu';
-    foreach ([['GET', '/f/hash-embed1'], ['POST', '/f/hash-embed1'], ['GET', '/p/poll-embed1'], ['POST', '/p/poll-embed1']] as [$m, $p]) {
-        $h = sec_headers($m, $p);
-        assert_eq($allow, sec_frame_ancestors($h['csp']), "$m $p frame-ancestors");
-        assert_true(str_contains((string)$h['csp'], "form-action 'self'"), "$m $p form-action");
-        assert_eq(null, $h['xfo'], "$m $p must not send X-Frame-Options");
-    }
-});
-
-api_it("login, admin pages and the API keep frame-ancestors 'none'", function () {
-    foreach ([['GET', '/login'], ['GET', '/dashboard'], ['GET', '/forms'], ['GET', '/api/v1/ping'], ['GET', '/f/x/../../login']] as [$m, $p]) {
+api_it("login, admin pages, the API and unknown hashes keep frame-ancestors 'none'", function () {
+    foreach ([['GET', '/login'], ['GET', '/dashboard'], ['GET', '/forms'], ['GET', '/api/v1/ping'], ['GET', '/f/x/../../login'],
+        ['GET', '/f/hash-embed1'], ['POST', '/f/hash-embed1'], ['GET', '/p/poll-embed1'], ['POST', '/p/poll-embed1']] as [$m, $p]) {
         $h = sec_headers($m, $p);
         assert_eq("'none'", sec_frame_ancestors($h['csp']), "$m $p frame-ancestors");
         assert_eq(null, $h['xfo'], "$m $p X-Frame-Options (app never sent one)");

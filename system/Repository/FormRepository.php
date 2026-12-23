@@ -14,6 +14,7 @@ final class FormRepository
     /**
      * @param array{kind?:string, steps?:?array, promo_code?:?string, promo_label?:?string} $definition
      *        the quiz / step part of FormDefinition::normalise(); omitted = plain one-page form
+     * @param list<string> $embedDomains hosts from FrameEmbed::parse()
      */
     public function create(
         string $title,
@@ -26,7 +27,8 @@ final class FormRepository
         bool $autoCreateTask = false,
         ?string $taskTitleTemplate = null,
         ?string $successMessage = null,
-        array $definition = []
+        array $definition = [],
+        array $embedDomains = []
     ): int {
         $now  = iso_now_utc();
         $hash = self::generateHash();
@@ -36,8 +38,8 @@ final class FormRepository
             $hash = self::generateHash();
         }
         $stmt = $this->pdo->prepare(
-            'INSERT INTO forms (hash, title, description, fields_json, footer_json, locale, status, project_id, auto_create_task, task_title_template, success_message, kind, steps_json, promo_code, promo_label, created_by, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, "published", ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO forms (hash, title, description, fields_json, footer_json, locale, status, project_id, auto_create_task, task_title_template, success_message, kind, steps_json, promo_code, promo_label, embed_domains, created_by, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, "published", ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
             $hash,
@@ -54,6 +56,7 @@ final class FormRepository
             isset($definition['steps']) ? json_encode($definition['steps'], JSON_UNESCAPED_UNICODE) : null,
             $definition['promo_code'] ?? null,
             $definition['promo_label'] ?? null,
+            json_encode($embedDomains),
             $createdBy,
             $now,
             $now,
@@ -82,7 +85,7 @@ final class FormRepository
             'footer_json' => true, 'status' => true, 'locale' => true,
             'project_id' => true, 'auto_create_task' => true, 'task_title_template' => true,
             'success_message' => true, 'kind' => true, 'steps_json' => true,
-            'promo_code' => true, 'promo_label' => true,
+            'promo_code' => true, 'promo_label' => true, 'embed_domains' => true,
         ];
         $set = []; $vals = [];
         foreach ($fields as $k => $v) {

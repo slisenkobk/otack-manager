@@ -355,6 +355,14 @@ return [
     'forms.promo.code_placeholder'  => 'Opcjonalnie, np. OTACK20',
     'forms.promo.code_hint'         => 'Widoczny na ekranie z podziękowaniem, kopiuje się jednym kliknięciem. Jeden kod na cały formularz.',
 
+    // ─── Embedding of forms and polls on other sites ─────────────────────────
+    'embed.title'             => 'Osadzanie na stronach',
+    'embed.label'             => 'Strony, na których można pokazywać',
+    'embed.hint'              => 'Jedna domena w wierszu, na przykład example.com. Subdomeny są uwzględnione, do testów wpisz localhost. Pusta lista oznacza, że żadna inna strona tego nie pokaże. Bezpośredni link działa zawsze.',
+    'embed.error.invalid'     => 'To nie jest domena strony: :domain',
+    'embed.error.no_idn'      => 'Wpisz tę domenę w zapisie łacińskim (xn--…): :domain',
+    'embed.error.too_many'    => 'Nie więcej niż :max domen',
+
     // ─── Short links ─────────────────────────────────────────────────────────
     'links.search_placeholder' => 'Szukaj linków…',
     'links.new_link'           => 'Nowy link',

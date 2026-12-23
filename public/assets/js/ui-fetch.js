@@ -25,8 +25,10 @@ export async function api(url, opts = {}) {
   let data = null;
   try { data = await res.json(); } catch (e) { logSilent(e, 'api.parseJson'); }
   if (!res.ok) {
-    throw toasted(data?.error
+    const err = toasted(data?.error
       || t('js.error.request', 'Request failed (code :status)').replace(':status', res.status));
+    err.fields = data?.fields; // per-field messages of a 422, for the form that sent it
+    throw err;
   }
   return data;
 }

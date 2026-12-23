@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\App;
+use App\Http\FrameEmbed;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\ActivityLogRepository;
@@ -190,10 +191,13 @@ final class PublicPollController extends BaseController
 
     // ─── helpers ────────────────────────────────────────────────────────────
 
+    /** Found = every answer of this request may be framed by the poll's sites. */
     private function resolvePoll(string $hash): ?array
     {
         if (!preg_match(self::HASH_RE, $hash)) return null;
-        return $this->polls->findByHash($hash);
+        $poll = $this->polls->findByHash($hash);
+        if ($poll) FrameEmbed::allow($poll);
+        return $poll;
     }
 
     /**

@@ -60,6 +60,6 @@ $customMessage = isset($poll['success_message']) ? trim((string)$poll['success_m
       <?php endif; ?>
     <?php endif; ?>
   </div>
-<?= \App\Http\FrameEmbed::scriptTag(($variant ?? '') === 'already-voted' || !($saved ?? true) ? null : 'nwl-poll-voted') ?>
+<?= \App\Http\FrameEmbed::scriptTag($poll, ($variant ?? '') === 'already-voted' || !($saved ?? true) ? null : 'nwl-poll-voted') ?>
 </body>
 </html>

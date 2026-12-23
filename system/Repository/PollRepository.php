@@ -66,6 +66,7 @@ final class PollRepository
         ];
     }
 
+    /** @param list<string> $embedDomains hosts from FrameEmbed::parse() */
     public function create(
         string $title,
         ?string $description,
@@ -75,7 +76,8 @@ final class PollRepository
         string $locale = 'en',
         string $contactField = self::CONTACT_EMAIL,
         ?int $projectId = null,
-        ?string $successMessage = null
+        ?string $successMessage = null,
+        array $embedDomains = []
     ): int {
         $now  = iso_now_utc();
         $hash = self::generateHash();
@@ -84,8 +86,8 @@ final class PollRepository
             $hash = self::generateHash();
         }
         $stmt = $this->pdo->prepare(
-            'INSERT INTO polls (hash, title, description, fields_json, footer_json, contact_field, locale, success_message, status, project_id, created_by, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, "' . self::STATUS_DRAFT . '", ?, ?, ?, ?)'
+            'INSERT INTO polls (hash, title, description, fields_json, footer_json, contact_field, locale, success_message, embed_domains, status, project_id, created_by, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, "' . self::STATUS_DRAFT . '", ?, ?, ?, ?)'
         );
         $stmt->execute([
             $hash,
@@ -96,6 +98,7 @@ final class PollRepository
             $contactField,
             $locale,
             $successMessage,
+            json_encode($embedDomains),
             $projectId,
             $createdBy,
             $now,
@@ -127,7 +130,7 @@ final class PollRepository
         $allowed = [
             'title' => true, 'description' => true, 'fields_json' => true,
             'footer_json' => true, 'contact_field' => true, 'locale' => true,
-            'success_message' => true, 'project_id' => true,
+            'success_message' => true, 'embed_domains' => true, 'project_id' => true,
         ];
         $set = []; $vals = [];
         foreach ($fields as $k => $v) {

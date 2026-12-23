@@ -177,6 +177,7 @@ final class Routes
         $router->post('/polls/{id}/activate', 'PollLifecycle@activate');
         $router->post('/polls/{id}/close', 'PollLifecycle@close');
         $router->post('/polls/{id}/project', 'PollLifecycle@updateProject');
+        $router->post('/polls/{id}/embed-domains', 'PollLifecycle@updateEmbedDomains');
         $router->post('/polls/{id}/create-summary-task', 'PollSummary@createSummaryTask');
         $router->get('/api/polls/{id}/voters', 'Poll@votersJson');
 

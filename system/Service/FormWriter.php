@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Service;
 
+use App\Http\FrameEmbed;
 use App\Repository\ActivityLogRepository;
 use App\Repository\FormRepository;
 use App\Repository\ProjectMemberRepository;
@@ -31,7 +32,8 @@ final class FormWriter
     ) {}
 
     /**
-     * @param array    $data full payload; `title` is checked by the caller
+     * @param array    $data full payload; `title` and `embed_domains` are checked by the caller.
+     *                       Without `embed_domains` an existing form keeps its list.
      * @param int|null $id   null = create
      * @return array{id:int, definition:array} definition as FormDefinition::normalise() returns it
      */
@@ -48,6 +50,8 @@ final class FormWriter
         $success = mb_substr(trim((string)($data['success_message'] ?? '')), 0, 2000);
         $success = $success === '' ? null : $success;
 
+        $domains = FrameEmbed::parse($data['embed_domains'] ?? [])[0];
+
         if ($id !== null) {
             $this->forms->update($id, [
                 'title'               => $title,
@@ -63,12 +67,12 @@ final class FormWriter
                 'steps_json'          => $definition['steps'] === null ? null : json_encode($definition['steps'], JSON_UNESCAPED_UNICODE),
                 'promo_code'          => $definition['promo_code'],
                 'promo_label'         => $definition['promo_label'],
-            ]);
+            ] + (isset($data['embed_domains']) ? ['embed_domains' => json_encode($domains)] : []));
             $this->record('updated', $actor, $id, $title);
         } else {
             $id = $this->forms->create(
                 $title, $description !== '' ? $description : null, $definition['fields'], $footer,
-                (int)$actor['id'], $locale, $projectId, $autoCreateTask, $taskTpl, $success, $definition
+                (int)$actor['id'], $locale, $projectId, $autoCreateTask, $taskTpl, $success, $definition, $domains
             );
             $this->record('created', $actor, $id, $title);
         }

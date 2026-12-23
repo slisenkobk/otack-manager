@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Api\V1;
 
+use App\Http\FrameEmbed;
 use App\Service\FormDefinition;
 use App\Service\FormWriter;
 
@@ -56,7 +57,7 @@ final class FormPayload
     private function checkTexts(bool $isPatch, array $body): void
     {
         // null is not "keep" and not "clear" here; taken as either it would wipe data.
-        foreach (['fields', 'footer', 'locale'] as $k) {
+        foreach (['fields', 'footer', 'locale', 'embed_domains'] as $k) {
             if (array_key_exists($k, $body) && $body[$k] === null) $this->fail($k, 'invalid');
         }
         foreach (self::STRINGS as $k => $max) {
@@ -73,6 +74,8 @@ final class FormPayload
         $this->checkBool($body, 'auto_create_task', '');
         if (($body['auto_create_task'] ?? false) === true && empty($this->data['project_id'])) $this->fail('auto_create_task', 'project_required');
 
+        $this->checkEmbedDomains($body['embed_domains'] ?? []);
+
         $footer = $body['footer'] ?? [];
         if (!is_array($footer)) { $this->fail('footer', 'invalid'); return; }
         foreach (FormWriter::FOOTER_FLAGS as $k) $this->checkBool($footer, $k, 'footer.');
@@ -81,6 +84,13 @@ final class FormPayload
             if (!is_string($footer[$k])) $this->fail("footer.$k", 'invalid');
             elseif (mb_strlen($footer[$k]) > ($k === 'note' ? 10000 : 500)) $this->fail("footer.$k", 'too_long');
         }
+    }
+
+    private function checkEmbedDomains(mixed $domains): void
+    {
+        if (!is_array($domains) || !array_is_list($domains)) { $this->fail('embed_domains', 'invalid'); return; }
+        $error = FrameEmbed::parse($domains)[1];
+        if ($error) $this->fail('embed_domains' . ($error['at'] === null ? '' : "[{$error['at']}]"), $error['code']);
     }
 
     /** @param bool $ownSteps the steps came with the request, not from the stored form */

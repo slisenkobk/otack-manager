@@ -38,10 +38,14 @@ JSON
   task of that project.
 - Nothing is shown below the form unless `footer` says so, e.g.
   `{"show_email": true, "email": "…"}`.
+- `"embed_domains": ["example.com"]`: sites that may show the form in an
+  iframe, subdomains included; `localhost` for tests. Without it no other site
+  can; the direct link always works.
 
-`form-update <id>` keeps the keys that are not sent. `fields` and `steps` are
-replaced whole: take them from `form <id>`, edit, send the full list. Keep the
-`key` of an existing question, its stored answers live under it.
+`form-update <id>` keeps the keys that are not sent. `fields`, `steps` and
+`embed_domains` are replaced whole: take them from `form <id>`, edit, send the
+full list. Keep the `key` of an existing question, its stored answers live
+under it.
 
 A 422 names the broken part (`fields[1].show_if: unknown_field`) and saves
 nothing. Deleting a form and replacing its link are done in the web UI.

@@ -38,8 +38,9 @@ We do **not** defend against:
 
 ## 2. Content-Security-Policy
 
-The CSP is set at the top of [`public/index.php`](../public/index.php) before any
-output:
+The CSP is built in
+[`App\Http\ContentSecurityPolicy`](../system/Http/ContentSecurityPolicy.php) and
+sent at the top of [`public/index.php`](../public/index.php) before any output:
 
 ```
 default-src 'self';
@@ -51,10 +52,14 @@ connect-src 'self';
 frame-ancestors 'none'
 ```
 
-Exception: public forms and polls (`/f/{hash}`, `/p/{hash}`) send
-`frame-ancestors 'self'` plus the hosts of `FrameEmbed::PARENT_DOMAINS` and
-their subdomains (neoweblab.eu, shop.otack.com.ua, shop.otack.eu) so the studio
-sites and the Otack Shop landings can open them in an iframe. Allowlist + path matcher:
+Exception: a public form or poll (`/f/{hash}`, `/p/{hash}`) sends
+`frame-ancestors 'self'` plus the sites from its own list, the `embed_domains`
+column edited in its builder. An empty list, the default, leaves only `'self'`.
+The public controllers replace the header once they have found the form or poll;
+an unknown hash and an exception page keep `'none'`. A domain allows `https` on
+itself and its subdomains; `localhost` and `127.0.0.1` allow `http` and `https`
+on any port. Entries are checked on save and again when read from the database,
+before they reach the header:
 [`App\Http\FrameEmbed`](../system/Http/FrameEmbed.php).
 
 `style-src 'unsafe-inline'` is intentional for now — Quill, drag-and-drop, and a

@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Controller\Concerns\AssertsPollAccess;
+use App\Http\FrameEmbed;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\ActivityLogRepository;
@@ -52,7 +53,7 @@ final class PollLifecycleController extends BaseController
     }
 
     /**
-     * The only field still editable once a poll has been activated — admins
+     * Editable once a poll has been activated, like updateEmbedDomains(): admins
      * may attach/detach a project (e.g. they forgot to set one before
      * activating). The poll body, contact gate and choices stay frozen.
      */
@@ -73,6 +74,22 @@ final class PollLifecycleController extends BaseController
         $this->activity->log('poll.project_changed', (int)$this->user['id'], $projectId, null,
             "changed attached project on poll '{$poll['title']}'", ['poll_id' => (int)$poll['id']]);
         Response::json(['ok' => true, 'project_id' => $projectId]);
+    }
+
+    /** Sites that may show the poll; can change at any time, votes are not affected. */
+    public function updateEmbedDomains(Request $req, array $params): void
+    {
+        $poll = $this->loadOwn($params); if (!$poll) return;
+        [$domains, $error] = FrameEmbed::parse($req->jsonBody([])['embed_domains'] ?? null);
+        if ($error) {
+            $message = FrameEmbed::message($error);
+            Response::json(['error' => $message, 'fields' => ['embed_domains' => $message]], 422);
+            return;
+        }
+        $this->polls->update((int)$poll['id'], ['embed_domains' => json_encode($domains)]);
+        $this->activity->log('poll.updated', (int)$this->user['id'], null, null,
+            "changed embedding sites of poll '{$poll['title']}'", ['poll_id' => (int)$poll['id']]);
+        Response::json(['ok' => true, 'embed_domains' => $domains]);
     }
 
     public function close(Request $req, array $params): void

@@ -63,6 +63,6 @@ require __DIR__ . '/form/head.php';
     <?php endif; ?>
   </div>
 </div>
-<?= \App\Http\FrameEmbed::scriptTag() ?>
+<?= \App\Http\FrameEmbed::scriptTag($form) ?>
 </body>
 </html>

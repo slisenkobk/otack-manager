@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Controller\Concerns\AssertsPollAccess;
+use App\Http\FrameEmbed;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\ActivityLogRepository;
@@ -78,6 +79,18 @@ final class PollSaveController extends BaseController
         $successRaw     = trim((string)($data['success_message'] ?? ''));
         $successMessage = $successRaw === '' ? null : mb_substr($successRaw, 0, 2000);
 
+        // A page opened before this field existed does not send it: the list stays.
+        $domains = null;
+        if (isset($data['embed_domains'])) {
+            [$domains, $error] = FrameEmbed::parse($data['embed_domains']);
+            if ($error) {
+                $message = FrameEmbed::message($error);
+                Response::json(['error' => $message, 'fields' => ['embed_domains' => $message]], 422);
+                return;
+            }
+        }
+        $embed = $domains === null ? [] : ['embed_domains' => $domains];
+
         if (!empty($params['id'])) {
             $id = (int)$params['id'];
             $existing = $this->polls->findById($id);
@@ -95,13 +108,13 @@ final class PollSaveController extends BaseController
                 'locale'          => $locale,
                 'project_id'      => $projectId,
                 'success_message' => $successMessage,
-            ]);
+            ] + array_map('json_encode', $embed));
             $this->activity->log('poll.updated', (int)$this->user['id'], null, null,
                 "updated poll '$title'", ['poll_id' => $id]);
             $this->events->fire('poll.updated', [
                 'poll_id' => $id, 'title' => $title, 'actor_name' => $this->user['name'],
             ]);
-            Response::json(['ok' => true, 'id' => $id]);
+            Response::json(['ok' => true, 'id' => $id] + $embed);
             return;
         }
 
@@ -114,14 +127,15 @@ final class PollSaveController extends BaseController
             $locale,
             $contactField,
             $projectId,
-            $successMessage
+            $successMessage,
+            $domains ?? []
         );
         $this->activity->log('poll.created', (int)$this->user['id'], null, null,
             "created poll '$title'", ['poll_id' => $id]);
         $this->events->fire('poll.created', [
             'poll_id' => $id, 'title' => $title, 'actor_name' => $this->user['name'],
         ]);
-        Response::json(['ok' => true, 'id' => $id]);
+        Response::json(['ok' => true, 'id' => $id] + $embed);
     }
 
     public function copy(Request $req, array $params): void
@@ -144,7 +158,8 @@ final class PollSaveController extends BaseController
             (string)($src['locale'] ?? 'en'),
             (string)($src['contact_field'] ?? PollRepository::CONTACT_EMAIL),
             $projectId,
-            !empty($src['success_message']) ? (string)$src['success_message'] : null
+            !empty($src['success_message']) ? (string)$src['success_message'] : null,
+            FrameEmbed::domains($src)
         );
         $this->activity->log('poll.created', (int)$this->user['id'], null, null,
             "duplicated poll '{$src['title']}' as '$newTitle'",

@@ -6,6 +6,8 @@ function _pollPdo(): PDO {
     $pdo = \App\Database\Connection::open('sqlite::memory:');
     apply_migration($pdo, dirname(__DIR__, 2) . '/system/Database/migrations/20260603_010_polls.php');
     apply_migration($pdo, dirname(__DIR__, 2) . '/system/Database/migrations/20260603_020_poll_votes.php');
+    apply_migration($pdo, dirname(__DIR__, 2) . '/system/Database/migrations/20260529_020_forms.php');
+    apply_migration($pdo, dirname(__DIR__, 2) . '/system/Database/migrations/20261223_010_embed_domains.php');
     return $pdo;
 }
 

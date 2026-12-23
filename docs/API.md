@@ -1724,7 +1724,8 @@ Full form detail with parsed field definitions.
   "task_title_template": "New lead: {{name}}",
   "success_message": "Thanks!",
   "promo_code": null,
-  "promo_label": null
+  "promo_label": null,
+  "embed_domains": ["example.com"]
 }
 ```
 
@@ -1738,6 +1739,10 @@ Full form detail with parsed field definitions.
   `show_if: {field, option}`. An answer to a hidden field is stored empty.
 - `promo_code`, `promo_label` — shown to the visitor on the thank-you screen
   after the submission is saved.
+- `embed_domains` — sites that may show the public page in an iframe. A domain
+  includes its subdomains and means `https`; `localhost` and `127.0.0.1` work
+  over `http` and `https` on any port. An empty list means no other site can
+  show the page; the direct link always works.
 
 ---
 
@@ -1750,7 +1755,7 @@ Create a form or a quiz. The public page at `url` works at once.
 **Request body:** `title` and, for a form, `fields` are required. The other
 keys are those of the detail shape: `kind`, `description`, `locale`, `steps`,
 `footer`, `project_id`, `auto_create_task`, `task_title_template`,
-`success_message`, `promo_code`, `promo_label`.
+`success_message`, `promo_code`, `promo_label`, `embed_domains`.
 
 A quiz that ends with a promo code:
 
@@ -1784,6 +1789,10 @@ A quiz that ends with a promo code:
   condition of its own.
 - `footer` is empty unless sent: nothing is shown below the form.
 - HTML in `description` and `footer.note` is sanitised.
+- `embed_domains` is an array of up to 20 strings, empty unless sent. A pasted
+  URL is reduced to its domain (`https://www.Example.com/page` is stored as
+  `example.com`). An entry that is not a domain is an error with its index:
+  `{"embed_domains[1]": "invalid"}`.
 
 **Response 201:** the detail shape.
 
@@ -1797,7 +1806,8 @@ reach is `{"project_id": "not_found"}`.
 #### `PATCH /forms/{id}`
 
 Change a form. Keys absent from the body keep their values; `footer` is merged
-key by key; `fields` and `steps` are replaced whole, so send the full lists.
+key by key; `fields`, `steps` and `embed_domains` are replaced whole, so send
+the full lists.
 A `GET` response can be edited and sent back: `id`, `hash`, `url` and other
 read-only keys are ignored.
 
@@ -1924,6 +1934,7 @@ Full poll with stats.
   "footer": { /* footer block */ },
   "contact_field": "email",
   "success_message": "Thanks for voting!",
+  "embed_domains": [],
   "activated_at": "2026-06-01T12:00:00Z",
   "closed_at": null,
   "summary_task_id": null,
@@ -1936,6 +1947,8 @@ Full poll with stats.
   }
 }
 ```
+
+`embed_domains` — as for forms (section 5.8). It is edited in the poll builder.
 
 `stats.options` always lists every option, including zero-vote ones — useful
 for rendering full bars.

@@ -1,6 +1,7 @@
 import { skeletonRows, whileLoading } from './skeleton.js';
 import { api, UI } from './ui.js';
 import { logSilent, t, withButtonBusy } from './utils.js';
+import { showEmbedError, showEmbedList } from './embed-domains.js';
 
 // Card list interactions (mirrors forms-index.js).
 document.querySelectorAll('.card[data-poll-id], tr[data-poll-id]').forEach(card => {
@@ -148,4 +149,23 @@ if (projectEditor) {
       } catch (e) { logSilent(e, 'polls.saveProject'); }
     });
   });
+}
+
+// Embedding tab: the sites can change at any time, also while people vote.
+const embedEditor = document.querySelector('[data-poll-embed-edit]');
+if (embedEditor) {
+  const save = embedEditor.querySelector('[data-action=save-embed]');
+  save.addEventListener('click', () => withButtonBusy(save, async () => {
+    try {
+      const res = await api('/polls/' + showRoot.dataset.pollId + '/embed-domains', {
+        method: 'POST',
+        body: JSON.stringify({ embed_domains: embedEditor.querySelector('[data-embed-domains]').value }),
+      });
+      showEmbedList(embedEditor, res);
+      UI.toast(t('js.toast.poll_saved'), 'success');
+    } catch (e) {
+      showEmbedError(embedEditor, e);
+      logSilent(e, 'polls.saveEmbed');
+    }
+  }));
 }

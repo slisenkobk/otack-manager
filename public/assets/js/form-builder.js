@@ -7,6 +7,7 @@ import { logSilent, t, withButtonBusy } from './utils.js';
 import { FormState } from './form-builder-state.js';
 import { fieldCard, fillWhen, makeSortable, showError } from './form-builder-fields.js';
 import { stepCard } from './form-builder-steps.js';
+import { showEmbedError, showEmbedList } from './embed-domains.js';
 
 const json = id => {
   try { return JSON.parse(document.getElementById(id)?.textContent || 'null'); } catch { return null; }
@@ -169,6 +170,7 @@ class FormBuilder {
       success_message: value('[data-success-message]'),
       promo_code: value('[data-promo-code]'),
       promo_label: value('[data-promo-label]'),
+      embed_domains: value('[data-embed-domains]'),
     };
   }
 
@@ -215,6 +217,7 @@ class FormBuilder {
         this.accept(res, sent);
       });
     } catch (e) {
+      showEmbedError(this.root, e);
       logSilent(e, 'form-builder.save');
     } finally {
       this.saving = false;
@@ -229,6 +232,7 @@ class FormBuilder {
     this.state.load({ ...res, reserved: this.state.reserved });
     this.q('[data-promo-code]').value = res.promo_code || '';
     this.q('[data-promo-label]').value = res.promo_label || '';
+    showEmbedList(this.root, res);
     const hadNotes = this.notes.size > 0;
     this.notes.clear();
     if (JSON.stringify(this.state.payload()) !== before) this.render();
